@@ -1,6 +1,6 @@
 // Service worker: oyun dosyalarını iPad'e kaydeder, böylece hızlı açılır.
 // Oyunu güncellediğinde SURUM'u değiştir (v2, v3...) ki yeni dosyalar insin.
-const SURUM = "bizim-ev-v21";
+const SURUM = "bizim-ev-v22";
 const DOSYALAR = [
   "./", "./index.html", "./css/stil.css", "./manifest.webmanifest",
   "./kutuphane/phaser.min.js", "./kutuphane/firebase.js",
@@ -9,7 +9,7 @@ const DOSYALAR = [
   "./js/grafik/evCiz.js", "./js/grafik/sehirCiz.js", "./js/grafik/binaIciCiz.js",
   "./js/grafik/ikonCiz.js", "./js/grafik/yazi.js",
   "./js/motor/haritaSahnesi.js", "./js/motor/karakter.js", "./js/motor/dokunmatik.js", "./js/motor/yolBul.js",
-  "./js/haritalar/ev.js", "./js/haritalar/sehir.js", "./js/haritalar/binalar.js", "./js/meslekler.js", "./js/oyunlar/disciOyunu.js", "./js/oyunlar/baristaOyunu.js", "./js/oyunlar/cicekciOyunu.js", "./js/mektup.js", "./js/foto.js", "./js/gunIsigi.js", "./js/hava.js", "./js/anilar.js", "./js/bahce.js",
+  "./js/haritalar/ev.js", "./js/haritalar/sehir.js", "./js/haritalar/binalar.js", "./js/meslekler.js", "./js/oyunlar/disciOyunu.js", "./js/oyunlar/baristaOyunu.js", "./js/oyunlar/cicekciOyunu.js", "./js/mektup.js", "./js/foto.js", "./js/gunIsigi.js", "./js/hava.js", "./js/anilar.js", "./js/bahce.js", "./js/rehber.js",
   "./varliklar/karakterler/oyuncu1.png", "./varliklar/karakterler/oyuncu2.png",
   "./ikonlar/ikon-180.png", "./ikonlar/ikon-192.png", "./ikonlar/ikon-512.png",
 ];

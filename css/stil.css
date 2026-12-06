@@ -179,3 +179,9 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 #anilar-liste .ani-ikon { font-size: 26px; width: 34px; text-align: center; }
 #anilar-liste .ani-metin { display: flex; flex-direction: column; }
 #anilar-liste small { color: #8a6a7a; font-weight: 700; }
+/* Nasıl oynanır */
+#rehber { z-index: 10; width: min(400px, 88vw); text-align: center; align-items: center; background: #fff8ec; }
+#rehber-ikon { font-size: 54px; line-height: 1; animation: rozetZipla 1.6s ease-in-out infinite; }
+#rehber-metin { margin: 0; font-size: 17px; line-height: 1.45; min-height: 5.2em; }
+#rehber-noktalar { color: #e0607e; letter-spacing: 2px; }
+#rehber .dugmeler button:disabled { opacity: .35; }

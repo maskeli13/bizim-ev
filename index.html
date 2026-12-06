@@ -41,10 +41,20 @@
     <label>🎵 Müzik <input id="ayar-muzik" type="range" min="0" max="100" /></label>
     <label>🔊 Efektler <input id="ayar-efekt" type="range" min="0" max="100" /></label>
     <button id="ayar-anilar">📖 Anı defterimiz</button>
+    <button id="ayar-rehber">❓ Nasıl oynanır</button>
     <button id="ayar-tamekran">⛶ Tam ekran</button>
     <button id="ayar-karakter">👤 Karakter değiştir</button>
     <p class="ipucu">Dokun: yürü / kullan. Basılı tutup sürükle: joystick.</p>
     <button id="ayar-kapat">Kapat</button>
+  </div>
+
+  <!-- Nasıl oynanır rehberi -->
+  <div id="rehber" class="panel" hidden>
+    <div id="rehber-ikon"></div>
+    <h2 id="rehber-baslik"></h2>
+    <p id="rehber-metin"></p>
+    <div id="rehber-noktalar"></div>
+    <div class="dugmeler"><button id="rehber-gec">Geç</button><button id="rehber-geri">◀</button><button id="rehber-ileri">İleri ▶</button></div>
   </div>
 
   <!-- Anı defteri -->

@@ -22,6 +22,7 @@ import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { mobilyaDokulari } from "./mobilyalar.js";
 import { bahceYukle, bahceYenile } from "./bahce.js";
+import { rehberAc, ilkAcilisRehberi } from "./rehber.js";
 import { aniDefteriAc, ozelGunKontrol } from "./anilar.js";
 import { fotoDokulari, fotoYukle, fotoGeldi } from "./foto.js";
 import { mektupDokulari, mektuplarDegisti, mektupRozetiKur } from "./mektup.js";
@@ -59,6 +60,8 @@ async function baslat() {
   mektupRozetiKur(() => Ortak.sahne);
   fotoYukle();
   ozelGunKontrol();
+  document.getElementById("ayar-rehber").onclick = () => { document.getElementById("ayarlar").hidden = true; rehberAc(); };
+  ilkAcilisRehberi();
   document.getElementById("ayar-anilar").onclick = () => { document.getElementById("ayarlar").hidden = true; aniDefteriAc(); };
   mektuplarDegisti();
   UI.ayarlarHazirla();
