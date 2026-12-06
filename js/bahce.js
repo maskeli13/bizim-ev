@@ -13,6 +13,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { aniKaydet } from "./anilar.js";
 import { gorevIlerle } from "./gorevler.js";
+import { mevsimBilgi, mevsim } from "./mevsim.js";
 
 const DK = 60 * 1000;
 export const SU_SURESI = 6 * 60 * DK; // sulandıktan sonra bu kadar büyür
@@ -44,7 +45,7 @@ export const bahcedeMi = (s, r) => s >= BAHCE.sol && s < BAHCE.sol + BAHCE.w && 
 export function buyume(p, simdi = Date.now()) {
   const b = BITKILER[p.bitki];
   if (!b) return 0;
-  const sulu = Math.max(0, Math.min(simdi, p.sonSulama + SU_SURESI) - p.guncelleme);
+  const sulu = Math.max(0, Math.min(simdi, p.sonSulama + SU_SURESI) - p.guncelleme) * mevsimBilgi().buyume;
   return Math.min(1, (p.ilerleme + sulu) / b.sure);
 }
 const isliMi = (p, simdi = Date.now()) => simdi - p.sonSulama < SU_SURESI;
@@ -59,7 +60,9 @@ export function bahceOlustur(sahne) {
   sahne.bahce = null;
   if (sahne.def.ad !== "sehir") return;
   const x0 = BAHCE.sol * 16, y0 = BAHCE.ust * 16;
-  sahne.add.image(x0, y0, "bahceTarla").setOrigin(0).setDepth(1);
+  const tarla = sahne.add.image(x0, y0, "bahceTarla").setOrigin(0).setDepth(1);
+  const ton = { kis: 0xe4ecf8, sonbahar: 0xf8e0a0 }[mevsim()];
+  if (ton) tarla.setTint(ton);
   const tabela = sahne.textures.exists("tabelaBahce") ? sahne.add.image(x0 + 40, y0 - 6, "tabelaBahce").setDepth(y0) : null;
   const kareler = {};
   for (let r = BAHCE.ust; r < BAHCE.ust + BAHCE.h; r++) {
@@ -127,7 +130,7 @@ export function parselMenusu(sahne, s, r) {
   const p = parseller()[k];
   const simdi = Date.now();
   if (!p) {
-    return UI.menuAc("Boş toprak 🌱 Ne ekelim? (ekince sulanır)", Object.entries(BITKILER).map(([id, b]) => ({
+    return UI.menuAc(`Boş toprak 🌱 Ne ekelim? (ekince sulanır) · ${mevsimBilgi().ikon} ${mevsimBilgi().ad}: bitkiler ${mevsimBilgi().buyume > 1 ? "daha hızlı" : mevsimBilgi().buyume < 1 ? "daha yavaş" : "normal"} büyür`, Object.entries(BITKILER).map(([id, b]) => ({
       yazi: `${b.ad} — ${b.tohum} ₺ · ${sureYazi(b.sure)}`,
       fn: () => {
         if (Durum.kayit.para < b.tohum) { efekt("hata"); return UI.bildirim(`Paran yetmiyor 💸 (${b.tohum} ₺ lazım)`); }

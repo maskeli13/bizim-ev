@@ -6,6 +6,7 @@ import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
 import { selfieCek } from "../selfie.js";
 import { yemekPisir } from "../yemek.js";
+import { zeminiBoya, agacMevsimi, mevsimKur, mevsimBilgi } from "../mevsim.js";
 import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
 import { Ag } from "../ag.js";
@@ -100,6 +101,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     cerceveGuncelle(this);
     gunIsigiKur(this);
     havaKur(this);
+    mevsimKur(this);
     sevgililerKur(this);
 
     // --- Sinema perdesi ---
@@ -115,7 +117,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     // --- Kontroller ---
     this.dokunmatik = new Dokunmatik(this, (x, y) => this.dokunuldu(x, y));
 
-    UI.haritaAdi(d.baslik);
+    UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
     muzikCal(d.muzik);
     this.sayaclar = { gonder: 0, kayit: 0, hud: 0, adim: 0 };
     this.sonGonderilen = "";
@@ -171,6 +173,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         if (kapi) this.kapilar.set(r * G + s, kapi);
       }
     }
+    if (d.ad === "sehir") zeminiBoya(ctx, G, Y, KARE, (s, r) => this._hucre(s, r)[0] === "g");
     doku.refresh();
     this.add.image(0, 0, anahtar).setOrigin(0).setDepth(-100);
   }
@@ -194,7 +197,9 @@ export class HaritaSahnesi extends Phaser.Scene {
       this._alanEngelle(n.alan);
     }
     for (const sus of this.def.susler || []) {
-      const img = this.add.image(sus.x, sus.y, sus.doku);
+      const ms = this.def.ad === "sehir" ? agacMevsimi(this, sus.doku, sus.x, sus.y) : { doku: sus.doku };
+      const img = this.add.image(sus.x, sus.y, ms.doku);
+      if (ms.tint) img.setTint(ms.tint);
       if (sus.orta) img.setOrigin(0.5, 0.5);
       else if (sus.alt || sus.alan) img.setOrigin(0.5, 1);
       else img.setOrigin(0, 0);

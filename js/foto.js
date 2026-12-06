@@ -25,6 +25,7 @@ export function fotoYukle() {
 
 // Sevgilinden (Firebase'den) gelen fotoğraf
 export function fotoGeldi(v, sahne) {
+  if (v === null && Foto.veri) { Foto.veri = null; depo.sil("foto"); cerceveGuncelle(sahne); return; } // sıfırlandı
   if (!v || (Foto.veri && (v.zaman || 0) <= (Foto.veri.zaman || 0))) return;
   const yeniMi = v.kim !== Durum.benimId;
   Foto.veri = v;

@@ -8,6 +8,7 @@
 // ============================================================
 import * as UI from "./arayuz.js";
 import { aniKaydet } from "./anilar.js";
+import { mevsim } from "./mevsim.js";
 
 const HAVA_PARAM = new URLSearchParams(location.search).get("hava");
 
@@ -23,7 +24,7 @@ export function havaDurumu(tarih = new Date()) {
   const ay = tarih.getMonth() + 1;
   const dilim = Math.floor(tarih.getHours() / 3);
   const r = tohumla(`${tarih.getFullYear()}-${ay}-${tarih.getDate()}-${dilim}`);
-  const kis = ay === 12 || ay <= 2, yaz = ay >= 6 && ay <= 8;
+  const m = mevsim(tarih), kis = m === "kis", yaz = m === "yaz";
   if (kis) return r < 0.35 ? "kar" : r < 0.45 ? "yagmur" : "acik";
   if (yaz) return r < 0.08 ? "yagmur" : "acik";
   return r < 0.25 ? "yagmur" : "acik";

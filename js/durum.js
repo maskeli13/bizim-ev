@@ -22,7 +22,7 @@ export const Durum = {
   ses: { muzik: 0.5, efekt: 0.8 },
 };
 
-const yeniKayit = (id) => ({
+export const yeniKayit = (id) => ({
   ihtiyac: { aclik: 80, enerji: 80, mutluluk: 80, sevgi: 80 },
   para: AYARLAR.baslangicParasi,
   gorunum: structuredClone(AYARLAR.karakterler[id].gorunum),
@@ -56,6 +56,7 @@ export function uzakKayitBirlestir(uzak) {
 }
 
 export function durumKaydet() {
+  if (Durum.sifirlaniyor) return; // oyun sıfırlanırken eski kayıt geri yazılmasın
   Durum.kayit.zaman = Date.now();
   depo.yaz(`kayit_${Durum.benimId}`, JSON.stringify(Durum.kayit));
 }
