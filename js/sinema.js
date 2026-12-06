@@ -14,6 +14,7 @@ import { Ag } from "./ag.js";
 import { efekt, muzikCal } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { partnerAd } from "./durum.js";
+import { aniKaydet } from "./anilar.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -164,6 +165,7 @@ async function filmSor() {
   if (!id) { efekt("hata"); return UI.bildirim("Bu bir YouTube linkine benzemiyor 🤔"); }
   efekt("tamam");
   durumGonder({ videoId: id, oynuyor: false, saniye: 0 });
+  aniKaydet("sinema");
   perdeyiAc();
   UI.bildirim(`Film hazır 🍿 ▶ Oynat'a basınca ${partnerAd()} da aynı anda izler`);
 }

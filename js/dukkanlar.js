@@ -7,6 +7,7 @@ import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import { aniKaydet } from "./anilar.js";
 
 const MARKET = [
   { ad: "Yiyecek paketi (5 öğün) 🥕", fiyat: 50, ortak: ["yiyecek", 5], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
@@ -74,7 +75,8 @@ export function kafeMenusu(sahne) {
       kaydet();
       efekt("kalp");
       sahne.ben.ikonGoster("kalp");
-      Ag.olayGonder({ tip: "kahve" }); // harita yok: nerede olursa olsun ulaşır
+      Ag.olayGonder({ tip: "kahve" });
+      aniKaydet("kahve"); // harita yok: nerede olursa olsun ulaşır
       UI.bildirim(`${yonelme(partnerAd())} kahve ısmarladın ☕💕`);
     },
   });

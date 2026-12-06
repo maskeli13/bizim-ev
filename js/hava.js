@@ -7,6 +7,7 @@
 //  Test için adrese ?hava=kar veya ?hava=yagmur ekle.
 // ============================================================
 import * as UI from "./arayuz.js";
+import { aniKaydet } from "./anilar.js";
 
 const HAVA_PARAM = new URLSearchParams(location.search).get("hava");
 
@@ -75,6 +76,7 @@ export function havaKur(sahne) {
     }
     // Ekrana sabit, gece örtüsünün de üstünde (kar geceleyin de parlasın)
     yayici?.setScrollFactor(0).setDepth(4500);
+    if (hava === "kar") aniKaydet("kar");
     if (hava !== "acik" && sonBildirilen !== hava) {
       sonBildirilen = hava;
       setTimeout(() => UI.bildirim(hava === "kar" ? "❄️ Kar yağıyor! Şehir bembeyaz oluyor" : "🌧️ Yağmur yağıyor, ıslanmadan eve koş!"), 1200);

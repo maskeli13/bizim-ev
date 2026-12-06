@@ -21,6 +21,7 @@ import { evcilleriYenile } from "./evcilIslemleri.js";
 import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { mobilyaDokulari } from "./mobilyalar.js";
+import { aniDefteriAc, ozelGunKontrol } from "./anilar.js";
 import { fotoDokulari, fotoYukle, fotoGeldi } from "./foto.js";
 import { mektupDokulari, mektuplarDegisti, mektupRozetiKur } from "./mektup.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
@@ -56,6 +57,8 @@ async function baslat() {
   ortakYukle();
   mektupRozetiKur(() => Ortak.sahne);
   fotoYukle();
+  ozelGunKontrol();
+  document.getElementById("ayar-anilar").onclick = () => { document.getElementById("ayarlar").hidden = true; aniDefteriAc(); };
   mektuplarDegisti();
   UI.ayarlarHazirla();
   UI.hudGoster();

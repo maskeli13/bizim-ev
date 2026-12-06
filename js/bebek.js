@@ -16,6 +16,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { sekillerdenDoku, kutu } from "./grafik/evCiz.js";
 import { KONTUR } from "./grafik/renk.js";
+import { aniKaydet } from "./anilar.js";
 
 export const HAMILELIK_SURESI = 3 * 60 * 60 * 1000; // 3 saat
 const AZALMA = { tokluk: 2, temizlik: 1.5, mutluluk: 1 }; // dakikada
@@ -63,6 +64,7 @@ export function hamilelikBasla(sahne, kutla) {
     const t = simdi();
     OrtakDurum.veri.bebek = { durum: "hamile", baslangic: t, dogum: t + HAMILELIK_SURESI };
     ortakKaydet();
+    aniKaydet("hamilelik");
   }
   if (kutla) {
     efekt("tamam");
@@ -186,6 +188,7 @@ async function dogumYap(sahne) {
   OrtakDurum.veri.esyalar.bez += 5;
   OrtakDurum.veri.esyalar.bebekMamasi += 3;
   ortakKaydet();
+  aniKaydet("bebek", b.ad);
   ihtiyacEkle({ mutluluk: 40, sevgi: 40 });
   durumKaydet();
   UI.bildirim(`Hoş geldin ${b.ad}! 👶 Evde beşiğinde. Hastaneden 5 bez ve 3 mama hediye`);

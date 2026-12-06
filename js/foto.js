@@ -11,6 +11,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { sekillerdenDoku, kutu } from "./grafik/evCiz.js";
+import { aniKaydet } from "./anilar.js";
 
 const PW = 24, PH = 18; // oyundaki piksel fotoğraf
 const CW = PW + 4, CH = PH + 4; // çerçeve
@@ -144,6 +145,7 @@ export async function fotografKoy(sahne) {
     depo.yaz("foto", JSON.stringify(v));
     Ag.fotoGonder(v);
     cerceveGuncelle(sahne);
+    aniKaydet("foto");
     ihtiyacEkle({ mutluluk: 8, sevgi: 5 });
     durumKaydet();
     efekt("kalp");

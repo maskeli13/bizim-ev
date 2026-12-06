@@ -9,6 +9,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { Evcil, HAYVANLAR } from "./motor/evcil.js";
+import { aniKaydet } from "./anilar.js";
 
 const EN_FAZLA = 3;
 const MAMA_PAKETI = { adet: 5, fiyat: 60 };
@@ -155,6 +156,7 @@ async function sahiplen(tip, h) {
   if (!paraYeter(h.fiyat)) return;
   paraEkle(-h.fiyat);
   OrtakDurum.veri.evciller.push({ id: Date.now().toString(36), tip, ad: ad.slice(0, 16), tokluk: 70, mutluluk: 80 });
+  aniKaydet("evcil", ad.slice(0, 16));
   OrtakDurum.veri.esyalar.mama += 3; // yanında hediye mama
   kaydetHepsi();
   efekt("tamam");

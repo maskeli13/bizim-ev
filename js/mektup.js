@@ -13,6 +13,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { sekillerdenDoku, kutu } from "./grafik/evCiz.js";
 import { KONTUR } from "./grafik/renk.js";
+import { aniKaydet } from "./anilar.js";
 
 const EN_FAZLA_MEKTUP = 60;
 const $ = (s) => document.querySelector(s);
@@ -74,6 +75,7 @@ export async function mektupYaz(sahne, cevapMi = false) {
   mektuplar().push({ id: Date.now().toString(36), kimden: Durum.benimId, kime: Durum.partnerId, ad: benimAd(), metin, zaman: Date.now(), okundu: false, ...(acilis ? { acilis } : {}) });
   while (mektuplar().length > EN_FAZLA_MEKTUP) mektuplar().shift();
   ortakKaydet();
+  aniKaydet("mektup");
   Ag.olayGonder({ tip: "mektup" });
   ihtiyacEkle({ sevgi: 8, mutluluk: 4 });
   durumKaydet();

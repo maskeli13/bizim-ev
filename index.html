@@ -40,10 +40,19 @@
     <h2>Ayarlar</h2>
     <label>🎵 Müzik <input id="ayar-muzik" type="range" min="0" max="100" /></label>
     <label>🔊 Efektler <input id="ayar-efekt" type="range" min="0" max="100" /></label>
+    <button id="ayar-anilar">📖 Anı defterimiz</button>
     <button id="ayar-tamekran">⛶ Tam ekran</button>
     <button id="ayar-karakter">👤 Karakter değiştir</button>
     <p class="ipucu">Dokun: yürü / kullan. Basılı tutup sürükle: joystick.</p>
     <button id="ayar-kapat">Kapat</button>
+  </div>
+
+  <!-- Anı defteri -->
+  <div id="anilar" class="panel" hidden>
+    <h2>📖 Anı defterimiz</h2>
+    <p id="anilar-sayac" class="ipucu"></p>
+    <ul id="anilar-liste"></ul>
+    <button id="anilar-kapat">Kapat</button>
   </div>
 
   <!-- Gardırop -->

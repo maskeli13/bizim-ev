@@ -11,6 +11,7 @@ import * as UI from "./arayuz.js";
 import { EvKucuk } from "./haritalar/evKucuk.js";
 import { PARK_YERI } from "./haritalar/sehir.js";
 import { kareMerkezi } from "./motor/karakter.js";
+import { aniKaydet } from "./anilar.js";
 
 const ARABA_HIZI = 2.6; // yürümenin kaç katı
 const ARABA_ADLARI = { arabaKirmizi: "Kırmızı araba", arabaMavi: "Mavi araba", arabaSari: "Sarı araba" };
@@ -38,6 +39,7 @@ export function satilikEvMenusu(sahne, n) {
         if (!paraYeter(n.fiyat)) return;
         paraEkle(-n.fiyat);
         OrtakDurum.veri.evler = [...(OrtakDurum.veri.evler || []), n.evId];
+        aniKaydet("ev");
         kaydet();
         efekt("tamam");
         sahne.kalpYagmuru(12);
@@ -75,6 +77,7 @@ export function galeriMenusu(sahne, n) {
       if (!paraYeter(n.fiyat)) return;
       paraEkle(-n.fiyat);
       OrtakDurum.veri.araba = n.araba;
+      aniKaydet("araba");
       kaydet();
       efekt("tamam");
       UI.bildirim(`${ad} artık sizin! 🚗 Evin yanında park halinde, dokunup binebilirsin`);

@@ -10,6 +10,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { sekillerdenDoku, kutu } from "./grafik/evCiz.js";
 import { KONTUR } from "./grafik/renk.js";
+import { aniKaydet } from "./anilar.js";
 
 export const MOBILYALAR = {
   piyano: {
@@ -100,6 +101,7 @@ export function mobilyaDukkani(sahne) {
       if (Durum.kayit.para < m.fiyat) { efekt("hata"); return UI.bildirim(`Paran yetmiyor 💸 (${m.fiyat} ₺ lazım)`); }
       paraEkle(-m.fiyat);
       OrtakDurum.veri.mobilyalar = [...alinan, id];
+      aniKaydet("mobilya", m.ad.replace(/\s*\p{Extended_Pictographic}.*$/u, ""));
       durumKaydet(); Ag.kayitGonder(Durum.kayit); ortakKaydet();
       efekt("tamam");
       sahne.ben.ikonGoster("yildiz");

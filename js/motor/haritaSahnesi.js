@@ -26,6 +26,7 @@ import { avm, sinema, disci } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
 import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
+import { aniKaydet } from "../anilar.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk };
 
@@ -401,6 +402,7 @@ export class HaritaSahnesi extends Phaser.Scene {
           paraEkle(kazanc);
           ihtiyacEkle({ enerji: -meslek.enerjiMaliyeti, mutluluk: yildiz * 2 - 2 });
           Durum.kayit.kazanilan = (Durum.kayit.kazanilan || 0) + kazanc;
+          aniKaydet("maas", meslek.ad);
           durumKaydet();
           Ag.kayitGonder(Durum.kayit);
         }
@@ -454,6 +456,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       durumKaydet();
     }
     this.etkilesimEfekti(tip, true);
+    if (["saril", "opucuk", "cicek", "cikolata"].includes(tip)) aniKaydet(tip);
     Ag.olayGonder({ tip, harita: this.def.ad });
     if (Ag.yerel) this.time.delayedCall(800, () => this.partner.ikonGoster("kalp"));
   }

@@ -19,6 +19,7 @@
 - **Fotoğrafımız 🖼️:** evdeki çerçeveye dokun, iPad'den gerçek bir fotoğrafınızı seç. Duvarda piksel piksel görünür, dokununca büyük hali açılır; ikinizde de aynı
 - **Gündüz / gece 🌙:** ışık gerçek saate göre değişir; akşamüstü turuncu, gece lacivert. Gece sokak lambaları yanar, evin pencerelerinden gece görünür (denemek için adrese `?saat=22` ekle)
 - **Hava durumu ❄️🌧️:** şehirde bazen yağmur yağar, kışın sık sık kar. Hava tarihe göre hesaplanır, ikinizde de aynı (denemek için `?hava=kar`)
+- **Anı defteri 📖:** ilk sarılma, ilk mektup, bebeğin doğumu, ilk kar... birlikte yaşadığınız ilkler tarihiyle deftere yazılır (⚙️ → Anı defterimiz)
 - **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
