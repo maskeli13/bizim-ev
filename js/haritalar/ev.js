@@ -117,7 +117,7 @@ export default {
         { kare: [14, 13], yon: "on", poz: [244, 200], derinlik: 215 },
         { kare: [17, 13], yon: "on", poz: [267, 200], derinlik: 215 },
       ],
-      eylem: { ad: "TV izle", sure: 6000, ikon: "yildiz", ses: "tv", etki: { mutluluk: 25, enerji: 5 } },
+      eylem: { ad: "TV izle", sure: 6000, ikon: "yildiz", ses: "tv", etki: { mutluluk: 25, enerji: 5 }, izle: "tv" },
       birlikte: { sevgi: 12 },
     },
     tv: { doku: "tv", x: 256, y: 304, alan: [14, 18, 4, 1], yonlendir: "kanepe" },
@@ -131,7 +131,7 @@ export default {
     kitaplik: {
       doku: "kitaplik", x: 40, y: 192, alan: [1, 10, 2, 2],
       yerler: [{ kare: [2, 12], yon: "arka" }],
-      eylem: { ad: "Kitap oku", sure: 5000, ikon: "kitap", ses: "sayfa", etki: { mutluluk: 15 } },
+      eylem: { ad: "Kitap oku", sure: 5000, ikon: "kitap", ses: "sayfa", etki: { mutluluk: 15 }, izle: "kitaplik" },
     },
     cicek: {
       doku: "cicek", x: 216, y: 334, alan: [13, 20, 1, 1],

@@ -33,6 +33,7 @@ import { CicekciOyunu } from "./oyunlar/cicekciOyunu.js";
 import { KasiyerOyunu } from "./oyunlar/kasiyerOyunu.js";
 import { BalikOyunu } from "./oyunlar/balikOyunu.js";
 import { cantaDugmesiKur } from "./envanter.js";
+import { IzleSahnesi } from "./izle.js";
 import "./balik.js";
 import { GalericiOyunu } from "./oyunlar/galericiOyunu.js";
 import { MisirciOyunu } from "./oyunlar/misirciOyunu.js";
@@ -113,7 +114,7 @@ async function baslat() {
     backgroundColor: "#1d1626",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu, BaristaOyunu, CicekciOyunu, KasiyerOyunu, BalikOyunu, GalericiOyunu, MisirciOyunu],
+    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu, BaristaOyunu, CicekciOyunu, KasiyerOyunu, BalikOyunu, GalericiOyunu, MisirciOyunu, IzleSahnesi],
   });
   window.oyun = oyun; // konsoldan kurcalamak için
 

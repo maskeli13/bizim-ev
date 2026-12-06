@@ -23,6 +23,7 @@ import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
+import { izleAc } from "../izle.js";
 import { dogaKur } from "../doga.js";
 import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
@@ -384,6 +385,15 @@ export class HaritaSahnesi extends Phaser.Scene {
       if (n.eylem.oyun === "konsol") {
         this.ben.yon = n.yerler[yerNo].yon;
         return konsolMenusu(this, () => { this.ben.eylemBaslat(id, yerNo); efekt(n.eylem.ses); UI.bildirim(`${n.eylem.ad}…`); });
+      }
+      if (n.eylem.izle && !this._izlendi) {
+        this.ben.yon = n.yerler[yerNo].yon;
+        this._izlendi = true;
+        return izleAc(this, n.eylem.izle, () => {
+          this._izlendi = false;
+          this.ben.eylemBaslat(id, yerNo);
+          UI.bildirim(`${n.eylem.ad}…`);
+        });
       }
       if (n.eylem.oyun === "piyano") {
         this.ben.yon = n.yerler[yerNo].yon;

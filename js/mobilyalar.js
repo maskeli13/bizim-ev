@@ -31,12 +31,12 @@ export const MOBILYALAR = {
     nesne: {
       doku: "akvaryum", x: 408, y: 318, alan: [24, 18, 3, 2],
       yerler: [{ kare: [25, 20], yon: "arka" }],
-      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 } },
+      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 }, izle: "akvaryum" },
     },
     kucuk: {
       doku: "akvaryum", x: 184, y: 78, alan: [10, 3, 3, 2],
       yerler: [{ kare: [11, 5], yon: "arka" }],
-      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 } },
+      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 }, izle: "akvaryum" },
     },
   },
   konsol: {

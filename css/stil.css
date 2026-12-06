@@ -278,3 +278,19 @@ input, textarea { -webkit-user-select: text; user-select: text; touch-action: au
 #hareket-dugmeleri button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 #kos-dugmesi.acik { background: #e8604c; }
 #canta-dugmesi { background: none; border: 0; box-shadow: none; font-size: 22px; padding: 0 2px; min-height: 36px; cursor: pointer; }
+
+/* Kitaplık */
+.kitaplik-raf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 6px; align-items: flex-end; padding: 14px 14px 10px; background: #7a4a2e; border: 4px solid #3a1f14; border-radius: 6px; box-shadow: inset 0 -10px 0 #5a3420, 0 6px 0 rgba(0,0,0,.35); }
+.kitap-sirt { width: clamp(42px, 9vw, 64px); height: clamp(150px, 34vh, 230px); padding: 6px 2px; background: var(--renk); border: 3px solid #1d1626; border-radius: 3px; color: #fff; font-weight: 800; font-size: clamp(11px, 1.6vw, 14px); writing-mode: vertical-rl; text-orientation: mixed; text-shadow: 1px 1px 0 #1d1626; box-shadow: inset 4px 0 0 rgba(255,255,255,.25), inset -4px 0 0 rgba(0,0,0,.2); cursor: pointer; }
+.kitap-sirt:nth-child(2n) { height: clamp(135px, 30vh, 210px); }
+.kitap-sirt:active { transform: translateY(-6px); }
+.kitap-sayfa { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: min(88vw, 520px); min-height: min(52vh, 360px); background: #fff8e8; border: 4px solid #1d1626; border-left: 14px solid var(--renk); border-radius: 6px; padding: 18px 20px 34px; color: #2b2a3d; box-shadow: 0 6px 0 rgba(0,0,0,.35); animation: kartAc .25s ease-out; }
+.kitap-baslik { font-weight: 900; font-size: 1.15em; margin-bottom: 12px; color: var(--renk); text-shadow: 1px 1px 0 #1d1626; }
+.kitap-metin { white-space: pre-line; font-size: clamp(15px, 2.2vw, 19px); line-height: 1.5; }
+.kitap-no { position: absolute; bottom: 8px; right: 14px; opacity: .6; font-size: .85em; }
+/* TV haber bandı */
+.tv-haber { position: absolute; left: 0; right: 0; bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px)); background: #e0304a; color: #fff; font-weight: 800; padding: 6px 0; white-space: nowrap; overflow: hidden; border-top: 3px solid #1d1626; border-bottom: 3px solid #1d1626; }
+.tv-haber::before { content: attr(data-x); }
+.tv-haber { text-indent: 100%; animation: haberKay 22s linear infinite; }
+@keyframes haberKay { from { text-indent: 100vw; } to { text-indent: -260vw; } }
+.izle-perde { position: absolute; inset: 0; background: rgba(20, 14, 28, 0.6); }

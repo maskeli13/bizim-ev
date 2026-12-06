@@ -16,7 +16,7 @@ import { SEVIYE_ADI } from "../baliklar.js";
 
 const SEVIYE_RENK = ["#cfd8dc", "#7ee08a", "#6ab8ff", "#c88aff", "#ffcf4a"];
 
-function balikDokusu(sahne) {
+export function balikDokusu(sahne) {
   if (sahne.textures.exists("balikPiksel")) return;
   const d = sahne.textures.createCanvas("balikPiksel", 14, 8);
   const c = d.context;
