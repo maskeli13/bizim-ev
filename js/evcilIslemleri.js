@@ -164,7 +164,7 @@ async function sahiplen(tip, h) {
 function paraYeter(fiyat) {
   if (Durum.kayit.para >= fiyat) return true;
   efekt("hata");
-  UI.bildirim(`Paran yetmiyor 💸 (${fiyat} ₺ lazım) Dişçide çalışabilirsin`);
+  UI.bildirim(`Paran yetmiyor 💸 (${fiyat} ₺ lazım) Bir işte çalışıp para kazanabilirsin`);
   return false;
 }
 

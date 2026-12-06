@@ -25,14 +25,14 @@ const KAFE = [
 function paraYeter(fiyat) {
   if (Durum.kayit.para >= fiyat) return true;
   efekt("hata");
-  UI.bildirim(`Paran yetmiyor 💸 (${fiyat} ₺ lazım) Dişçide çalışabilirsin`);
+  UI.bildirim(`Paran yetmiyor 💸 (${fiyat} ₺ lazım) Bir işte çalışıp para kazanabilirsin`);
   return false;
 }
 function kaydet() { durumKaydet(); Ag.kayitGonder(Durum.kayit); }
 
 export function marketMenusu(sahne) {
   const es = OrtakDurum.veri.esyalar;
-  UI.menuAc(`Market 🛒 Buzdolabı: ${es.yiyecek} öğün · Bez: ${es.bez} · Bebek maması: ${es.bebekMamasi}`, MARKET.map((u) => ({
+  const secenekler = MARKET.map((u) => ({
     yazi: `${u.ad} — ${u.fiyat} ₺`,
     fn: () => {
       if (!paraYeter(u.fiyat)) return;
@@ -45,7 +45,11 @@ export function marketMenusu(sahne) {
       sahne.ben.ikonGoster("para");
       UI.bildirim(u.mesaj(n));
     },
-  })));
+  }));
+  // İş: çiçekçi (marketin çiçek tezgahı)
+  if (Durum.kayit.meslek === "cicekci") secenekler.unshift({ yazi: "Çiçek tezgahında mesaiye başla 💐", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "cicekci" }) });
+  else secenekler.push({ yazi: "Çiçekçi olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "cicekci" }) });
+  UI.menuAc(`Market 🛒 Buzdolabı: ${es.yiyecek} öğün · Bez: ${es.bez} · Bebek maması: ${es.bebekMamasi}`, secenekler);
 }
 
 export function kafeMenusu(sahne) {

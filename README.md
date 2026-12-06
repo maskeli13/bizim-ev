@@ -8,7 +8,7 @@
 - Kontroller: dokununca oraya yürür. Basılı tutup sürüklersen parmağının altında **joystick** çıkar. Bilgisayarda ok tuşları veya WASD
 - 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**
 - Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**, **Çiçek / çikolata ver**. Aynı eşyayı birlikte kullanınca ekstra sevgi
-- **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik) ve Barista (kahve siparişleri, süt köpürtme). Dişçide resepsiyona, kafede kafeye dokunup başvur
+- **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik), Barista (kahve siparişleri, süt köpürtme) ve Çiçekçi (siparişi aklında tut, buketi hazırla). Dişçide resepsiyona, kafede kafeye, çiçekçi için markete dokunup başvur
 - **Market:** yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
 - **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
 - **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo), **pet shop** (kedi, köpek, mama)

@@ -144,3 +144,7 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 #sinema-dugmeler button { font-size: 15px; padding: 6px 12px; min-height: 40px; }
 #sinema.buyuk { background: rgba(10, 6, 20, .75); pointer-events: auto; }
 .mini-araclar button.yanlis { background: #ff9a9a; }
+/* Çiçekçi: sipariş kartı ve kurdele sırası */
+.mini-gorev.kart { background: #fff4f8; border-color: #e0607e; font-size: 1.05em; animation: kartAc .25s ease-out; }
+@keyframes kartAc { from { transform: translateX(-50%) scale(.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.mini-araclar.mini-kurdeleler { margin-top: 8px; }

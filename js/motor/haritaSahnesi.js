@@ -377,14 +377,15 @@ export class HaritaSahnesi extends Phaser.Scene {
     }
   }
 
-  mesaiBaslat(meslek) {
+  mesaiBaslat(meslek, tur = 0) {
     if (Durum.kayit.ihtiyac.enerji < 15) return UI.bildirim("Çok yorgunsun 😴 Eve gidip biraz uyu");
     const tenler = ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"];
     this.ben.durdur();
     this.scene.pause();
     this.scene.launch(meslek.sahne, {
       ten: Phaser.Utils.Array.GetRandom(tenler),
-      bitince: (kazanc, yildiz, devam) => {
+      tur,
+      bitince: (kazanc, yildiz, devam, sonrakiTur) => {
         this.scene.stop(meslek.sahne);
         if (kazanc > 0) {
           paraEkle(kazanc);
@@ -393,7 +394,7 @@ export class HaritaSahnesi extends Phaser.Scene {
           durumKaydet();
           Ag.kayitGonder(Durum.kayit);
         }
-        if (devam) return this.mesaiBaslat(meslek);
+        if (devam) return this.mesaiBaslat(meslek, sonrakiTur || 0);
         this.scene.resume();
         if (kazanc > 0) { efekt("para"); UI.bildirim(`Mesai bitti! +${kazanc} ₺ 💰`); this.ben.ikonGoster("para"); }
       },
