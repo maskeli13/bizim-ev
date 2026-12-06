@@ -67,7 +67,7 @@ export default {
     buzdolabi: {
       doku: "buzdolabi", x: 28, y: 80, alan: [1, 3, 2, 2],
       yerler: [{ kare: [1, 5], yon: "arka" }],
-      eylem: { ad: "Atıştır", sure: 2500, ikon: "yemek", ses: "yemek", etki: { aclik: 25 } },
+      eylem: { ad: "Atıştır", sure: 2500, ikon: "yemek", ses: "yemek", etki: { aclik: 25 }, tuketir: "yiyecek" },
     },
     ocak: {
       doku: "ocak", x: 52, y: 80, alan: [3, 3, 1, 2],
@@ -86,7 +86,7 @@ export default {
         { kare: [3, 7], yon: "sag", poz: [60, 124], derinlik: 131 },
         { kare: [7, 7], yon: "sol", poz: [116, 124], derinlik: 131 },
       ],
-      eylem: { ad: "Yemek ye", sure: 4000, ikon: "yemek", ses: "yemek", etki: { aclik: 35, mutluluk: 5 } },
+      eylem: { ad: "Yemek ye", sure: 4000, ikon: "yemek", ses: "yemek", etki: { aclik: 35, mutluluk: 5 }, tuketir: "yiyecek" },
       birlikte: { sevgi: 15 },
     },
     sandalye1: { doku: "sandalye", x: 60, y: 126, derinlik: 120 },

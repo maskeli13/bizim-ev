@@ -38,11 +38,11 @@ doldur(10, 50, 30, 1, "p");
 const BINALAR = [
   { id: "ev", doku: "binaEv", w: 10, h: 9, sol: 5, alt: 21, kapiSutun: 7, kapi: "ev:kapi", tabela: ["tabelaEv", -28, -66] },
   { id: "avm", doku: "binaAvm", w: 14, h: 8, sol: 44, alt: 21, kapi: "avm:kapi", tabela: ["tabelaAvm", 0, -110] },
-  { id: "kafe", doku: "binaKafe", w: 6, h: 6, sol: 62, alt: 21, bilgi: "Kafe yakında açılıyor ☕", tabela: ["tabelaKafe", 0, -88] },
+  { id: "kafe", doku: "binaKafe", w: 6, h: 6, sol: 62, alt: 21, ozel: "dukkan", dukkan: "kafe", tabela: ["tabelaKafe", 0, -88] },
   { id: "apt1", doku: "binaApartman1", w: 6, h: 9, sol: 71, alt: 21 },
   { id: "sinema", doku: "binaSinema", w: 9, h: 8, sol: 4, alt: 43, kapi: "sinema:kapi", tabela: ["tabelaSinema", 0, -108] },
   { id: "disci", doku: "binaDisci", w: 7, h: 7, sol: 16, alt: 43, kapi: "disci:kapi", tabela: ["tabelaDisci", 0, -89] },
-  { id: "market", doku: "binaMarket", w: 7, h: 6, sol: 26, alt: 43, bilgi: "Market yakında açılıyor 🛒", tabela: ["tabelaMarket", 0, -80] },
+  { id: "market", doku: "binaMarket", w: 7, h: 6, sol: 26, alt: 43, ozel: "dukkan", dukkan: "market", tabela: ["tabelaMarket", 0, -80] },
   { id: "apt2", doku: "binaApartman2", w: 6, h: 9, sol: 44, alt: 43 },
   { id: "apt3", doku: "binaApartman3", w: 6, h: 9, sol: 52, alt: 43 },
   { id: "apt4", doku: "binaApartman1", w: 6, h: 9, sol: 72, alt: 43 },
@@ -70,6 +70,7 @@ for (const b of BINALAR) {
     kapiKareleri: b.kapi ? kapiSutunlari.map((s) => [s, b.alt - 1]) : [],
     hedefKare: [kapiSutunlari[0], b.alt], // binaya dokununca yürünecek yer
     bilgi: b.bilgi,
+    ozel: b.ozel, dukkan: b.dukkan,
     tabela: b.tabela,
   };
   if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x - 44, y: y + 14, alan: null, bilgi: b.bilgi, tabela: ["tabelaSatilik", 0, -19] };
@@ -147,7 +148,7 @@ function suKarosu(s, r) {
 const NPC_LAFLARI = [
   "Merhaba! 👋", "Bugün hava çok güzel ☀️", "AVM'ye yeni kıyafetler gelmiş!", "Sinemada yeni film var 🍿",
   "Dişçide eleman arıyorlarmış 🦷", "Siz çok tatlı bir çiftsiniz 💕", "Parktaki çeşmeye dilek tuttum ✨",
-  "Kafe ne zaman açılacak acaba ☕", "Kedimi gören oldu mu? 🐱", "İyi günler!",
+  "Kafenin pastaları harika 🍰", "Kedimi gören oldu mu? 🐱", "İyi günler!",
 ];
 
 export default {

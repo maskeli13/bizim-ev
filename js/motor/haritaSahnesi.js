@@ -3,7 +3,7 @@
 //  çiziliyor. Harita değişince sahne yeni haritayla yeniden başlar.
 // ============================================================
 import { AYARLAR } from "../ayarlar.js";
-import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd } from "../durum.js";
+import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
 import { MESLEKLER } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
@@ -11,6 +11,8 @@ import * as UI from "../arayuz.js";
 import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js";
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
+import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
+import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
@@ -304,14 +306,21 @@ export class HaritaSahnesi extends Phaser.Scene {
     const dolu = p?.nesneId === id ? p.yerNo : -1;
     const yerNo = n.yerler.findIndex((_, i) => i !== dolu);
     if (yerNo < 0) return UI.bildirim(`${partnerAd()} şu an kullanıyor`);
+    const tuket = n.eylem.tuketir;
+    if (tuket && !(OrtakDurum.veri.esyalar[tuket] > 0)) { efekt("hata"); return UI.bildirim("Buzdolabı boş 🧊 Marketten yiyecek almalısın 🛒"); }
     const tamam = this.ben.yuru(n.yerler[yerNo].kare, () => {
       if (n.eylem.panel === "gardirop") {
         this.ben.yon = n.yerler[yerNo].yon;
         return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g));
       }
+      if (tuket) {
+        if (!(OrtakDurum.veri.esyalar[tuket] > 0)) return UI.bildirim("Buzdolabı boş 🧊");
+        OrtakDurum.veri.esyalar[tuket]--;
+        ortakKaydet();
+      }
       this.ben.eylemBaslat(id, yerNo);
       if (n.eylem.ses) efekt(n.eylem.ses);
-      UI.bildirim(`${n.eylem.ad}…`);
+      UI.bildirim(tuket ? `${n.eylem.ad}… (${OrtakDurum.veri.esyalar[tuket]} öğün kaldı)` : `${n.eylem.ad}…`);
     });
     if (!tamam) UI.bildirim("Oraya gidemiyorum 🤔");
   }
@@ -320,6 +329,8 @@ export class HaritaSahnesi extends Phaser.Scene {
   ozelEylem(n) {
     if (n.ozel === "dukkan") {
       if (n.dukkan === "hayvan") return hayvanDukkani(this);
+      if (n.dukkan === "market") return marketMenusu(this);
+      if (n.dukkan === "kafe") return kafeMenusu(this);
     }
     const meslek = MESLEKLER[n.is];
     if (n.ozel === "isBasvuru") {
@@ -380,6 +391,8 @@ export class HaritaSahnesi extends Phaser.Scene {
       { yazi: "Sarıl 🤗", fn: () => this.partnereGit("saril") },
       { yazi: "Öpücük 💋", fn: () => this.partnereGit("opucuk") },
       { yazi: "El salla 👋", fn: () => this.etkilesim("elsalla") },
+      ...(Durum.kayit.canta?.cicek > 0 ? [{ yazi: `Çiçek ver 💐 (${Durum.kayit.canta.cicek})`, fn: () => this.partnereGit("cicek") }] : []),
+      ...(Durum.kayit.canta?.cikolata > 0 ? [{ yazi: `Çikolata ver 🍫 (${Durum.kayit.canta.cikolata})`, fn: () => this.partnereGit("cikolata") }] : []),
     ]);
   }
 
@@ -396,6 +409,11 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (tip !== "elsalla" && !yakin) return UI.bildirim("Biraz daha yaklaş 😊");
     const dx = this.partner.x - this.ben.x, dy = this.partner.y - this.ben.y;
     this.ben.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
+    if (tip === "cicek" || tip === "cikolata") {
+      if (!(Durum.kayit.canta?.[tip] > 0)) return;
+      Durum.kayit.canta[tip]--;
+      durumKaydet();
+    }
     this.etkilesimEfekti(tip, true);
     Ag.olayGonder({ tip, harita: this.def.ad });
     if (Ag.yerel) this.time.delayedCall(800, () => this.partner.ikonGoster("kalp"));
@@ -409,6 +427,16 @@ export class HaritaSahnesi extends Phaser.Scene {
     } else if (tip === "opucuk") {
       efekt("opucuk"); this.kalpYagmuru(10); ihtiyacEkle({ sevgi: 40 });
       UI.bildirim(benBaslattim ? "Öpücük verdin 💋" : `${kim} seni öptü 💋`);
+    } else if (tip === "cicek") {
+      efekt("kalp"); this.kalpYagmuru(8); ihtiyacEkle(benBaslattim ? { sevgi: 15 } : { sevgi: 35, mutluluk: 15 });
+      (benBaslattim ? this.partner : this.ben).ikonGoster("cicek");
+      UI.bildirim(benBaslattim ? `${yonelme(partnerAd())} çiçek verdin 💐` : `${kim} sana çiçek verdi 💐`);
+    } else if (tip === "cikolata") {
+      efekt("pop"); this.kalpYagmuru(5); ihtiyacEkle(benBaslattim ? { sevgi: 10 } : { sevgi: 20, mutluluk: 10, aclik: 8 });
+      UI.bildirim(benBaslattim ? `${yonelme(partnerAd())} çikolata verdin 🍫` : `${kim} sana çikolata verdi 🍫`);
+    } else if (tip === "kahve") {
+      efekt("kalp"); ihtiyacEkle({ sevgi: 15, enerji: 15 }); this.ben.ikonGoster("kahve");
+      UI.bildirim(`${kim} sana kafeden kahve ısmarladı ☕💕`);
     } else if (tip === "elsalla") {
       efekt("elsalla"); (benBaslattim ? this.ben : this.partner).ikonGoster("yildiz"); ihtiyacEkle({ mutluluk: 3 });
       if (!benBaslattim) UI.bildirim(`${kim} sana el sallıyor 👋`);
@@ -449,6 +477,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   }
 
   olayGeldi(o) {
+    if (o.tip === "kahve") return this.etkilesimEfekti("kahve", false);
     if (o.harita && o.harita !== this.def.ad) return UI.bildirim(`${partnerAd()} seni özledi 💌 (${HARITALAR[o.harita]?.baslik})`);
     this.etkilesimEfekti(o.tip, false);
   }

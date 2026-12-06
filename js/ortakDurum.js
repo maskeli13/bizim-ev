@@ -12,7 +12,8 @@ import { Ag } from "./ag.js";
 const yeniOrtak = () => ({
   zaman: 0,
   evciller: [], // { id, tip: "kedi_hugo", ad: "Hugo", tokluk, mutluluk }
-  esyalar: { mama: 0 },
+  // mama: evcil hayvan maması, yiyecek: buzdolabındaki öğün, bez / bebekMamasi: bebek için
+  esyalar: { mama: 0, yiyecek: 10, bez: 0, bebekMamasi: 0 },
 });
 
 export const OrtakDurum = { veri: yeniOrtak(), degisince: null };

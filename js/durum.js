@@ -27,6 +27,7 @@ const yeniKayit = (id) => ({
   para: AYARLAR.baslangicParasi,
   gorunum: structuredClone(AYARLAR.karakterler[id].gorunum),
   konum: { harita: "ev", giris: "kapi" },
+  canta: { cicek: 0, cikolata: 0 }, // sevgiline verebileceğin hediyeler
   zaman: 0,
 });
 
@@ -72,3 +73,11 @@ export function paraEkle(miktar) { Durum.kayit.para = Math.max(0, Math.round(Dur
 
 export const benimAd = () => AYARLAR.karakterler[Durum.benimId].ad;
 export const partnerAd = () => AYARLAR.karakterler[Durum.partnerId].ad;
+
+// Türkçe yönelme eki: "Ela" -> "Ela'ya", "Tarık" -> "Tarık'a"
+export function yonelme(ad) {
+  const unluler = [...ad.toLocaleLowerCase("tr")].filter((h) => "aeıioöuü".includes(h));
+  const son = unluler.at(-1) || "e";
+  const ek = "aıou".includes(son) ? "a" : "e";
+  return "aeıioöuü".includes(ad.at(-1).toLocaleLowerCase("tr")) ? `${ad}'y${ek}` : `${ad}'${ek}`;
+}
