@@ -20,6 +20,7 @@ import { evcilDokulariniYukle } from "./motor/evcil.js";
 import { evcilleriYenile } from "./evcilIslemleri.js";
 import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
+import { mobilyaDokulari } from "./mobilyalar.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
@@ -33,6 +34,7 @@ class AcilisSahnesi extends Phaser.Scene {
     binaIciDokulari(this);
     ikonDokulari(this);
     bebekDokulari(this);
+    mobilyaDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};

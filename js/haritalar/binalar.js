@@ -33,8 +33,8 @@ export const avm = {
     { doku: "tabelaHayvan", x: 400, y: 46, derinlik: 2000, orta: true },
   ],
   nesneler: {
-    kiyafet: { doku: "dukkanKiyafet", x: 80, y: 104, alan: [2, 3, 6, 3], hedefKare: [5, 6], bilgi: "Kıyafet dükkanı çok yakında açılıyor 👗" },
-    mobilya: { doku: "dukkanMobilya", x: 240, y: 104, alan: [12, 3, 6, 3], hedefKare: [15, 6], bilgi: "Mobilya dükkanı çok yakında açılıyor 🛋️" },
+    kiyafet: { doku: "dukkanKiyafet", x: 80, y: 104, alan: [2, 3, 6, 3], hedefKare: [5, 6], ozel: "dukkan", dukkan: "kiyafet" },
+    mobilya: { doku: "dukkanMobilya", x: 240, y: 104, alan: [12, 3, 6, 3], hedefKare: [15, 6], ozel: "dukkan", dukkan: "mobilya" },
     hayvan: { doku: "dukkanHayvan", x: 400, y: 104, alan: [22, 3, 6, 3], hedefKare: [25, 6], ozel: "dukkan", dukkan: "hayvan" },
     merdiven: { doku: "yuruyenMerdiven", x: 448, y: 240, alan: [26, 11, 3, 4], bilgi: "Üst kat yapım aşamasında 🚧" },
     bitki1: { doku: "bitki", x: 120, y: 200, alan: [7, 12, 1, 1] },
@@ -43,8 +43,8 @@ export const avm = {
     bank2: { doku: "bank", x: 304, y: 196, alan: [18, 12, 2, 1] },
   },
   sabitNpc: [
-    { kare: [5, 7], yon: "on", laf: "Hoş geldiniz! Yeni sezon kıyafetler yolda 💕" },
-    { kare: [15, 7], yon: "on", laf: "Evinize yeni mobilya mı lazım? Az kaldı!" },
+    { kare: [5, 7], yon: "on", laf: "Yeni sezon renkler geldi! Dükkana dokun 💕" },
+    { kare: [15, 7], yon: "on", laf: "Piyano, akvaryum, oyun konsolu… Dükkana dokun 🛋️" },
     { kare: [24, 7], yon: "on", laf: "Bir dost sahiplenmeye ne dersin? Dükkana dokun 🐾" },
   ],
   npc: { adet: 5, alanlar: ["."], laflar: ["Bu AVM çok büyük!", "İndirim var mı acaba?", "Sinemaya gidiyoruz 🍿", "Ayakkabı bakıyorum 👟"] },

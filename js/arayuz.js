@@ -3,7 +3,7 @@
 //  bildirimler, menüler, konuşma balonları, gardırop
 // ============================================================
 import { AYARLAR } from "./ayarlar.js";
-import { Durum, depo, sesAyariKaydet } from "./durum.js";
+import { Durum, depo, sesAyariKaydet, durumKaydet, paraEkle } from "./durum.js";
 import { sesSeviyesi, efekt } from "./ses.js";
 import { onizlemeCiz } from "./grafik/sayfaKarakter.js";
 
@@ -137,8 +137,19 @@ const SECENEKLER = {
 const yolAl = (o, yol) => yol.split(".").reduce((a, k) => a[k], o);
 const yolYaz = (o, yol, v) => { const k = yol.split("."); k.slice(0, -1).reduce((a, x) => a[x], o)[k.at(-1)] = v; };
 
-export function gardiropAc(gorunum, kaydet) {
+export const RENK_FIYATI = 80;
+// Sahip olunan saç / üst renkleri (Durum.kayit.dolap). Başta asıl renk + ilk ikisi.
+function dolap() {
+  const d = (Durum.kayit.dolap ||= {});
+  for (const [yol, degerler] of Object.values(SECENEKLER)) if (yol !== "ten") d[yol] ||= degerler.slice(0, 3);
+  return d;
+}
+const sahipMi = (yol, v) => yol === "ten" || dolap()[yol].includes(v);
+
+// magaza: true ise AVM kıyafet dükkanı (kilitli renkler satın alınır)
+export function gardiropAc(gorunum, kaydet, magaza = false) {
   const panel = $("#gardirop");
+  panel.querySelector("h2").textContent = magaza ? `Kıyafet dükkanı 🛍️ Yeni renk ${RENK_FIYATI} ₺` : "Gardırop";
   const g = structuredClone(gorunum);
   const onizleme = $("#gardirop-onizleme");
   const govde = $("#gardirop-secenekler");
@@ -154,8 +165,23 @@ export function gardiropAc(gorunum, kaydet) {
       if (adlar) d.textContent = adlar[i];
       else if (v === null) d.textContent = "Asıl";
       else { d.className = "renk"; d.style.background = v; }
+      const kilitle = () => { const k = !sahipMi(yol, v); d.classList.toggle("kilitli", k); if (v !== null && !adlar) d.textContent = k ? "🔒" : ""; };
+      kilitle();
       const sec = () => kutu.querySelectorAll("button").forEach((b, j) => b.classList.toggle("secili", degerler[j] === yolAl(g, yol)));
-      d.onclick = () => { efekt("tik"); yolYaz(g, yol, v); sec(); ciz(); };
+      d.onclick = () => {
+        if (!sahipMi(yol, v)) {
+          if (!magaza) { efekt("hata"); return bildirim(`Bu renk AVM'deki kıyafet dükkanında (${RENK_FIYATI} ₺) 🛍️`); }
+          if (Durum.kayit.para < RENK_FIYATI) { efekt("hata"); return bildirim(`Paran yetmiyor 💸 (${RENK_FIYATI} ₺)`); }
+          paraEkle(-RENK_FIYATI);
+          dolap()[yol].push(v);
+          durumKaydet();
+          barlariGuncelle(Durum.kayit.ihtiyac, Durum.kayit.para);
+          efekt("para");
+          bildirim("Satın aldın 🛍️ Artık gardırobunda da var");
+          kilitle();
+        } else efekt("tik");
+        yolYaz(g, yol, v); sec(); ciz();
+      };
       kutu.appendChild(d);
       queueMicrotask(sec);
     });

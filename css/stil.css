@@ -67,6 +67,7 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 .gsatir > div { display: flex; flex-wrap: wrap; gap: 4px; }
 .gsatir button { font-size: 13px; padding: 4px 8px; min-height: 32px; box-shadow: 0 2px 0 #1d1626; border-width: 2px; background: #f4f4f4; }
 .gsatir button.renk { width: 30px; padding: 0; }
+.gsatir button.kilitli { opacity: .55; font-size: 11px; }
 .gsatir button.secili { outline: 3px solid #e0607e; outline-offset: 1px; background-color: #ffd1dc; }
 .gsatir button.renk.secili { background-color: inherit; }
 .dugmeler { display: flex; gap: 10px; justify-content: flex-end; }

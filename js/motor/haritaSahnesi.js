@@ -20,6 +20,7 @@ import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
+import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk };
@@ -41,6 +42,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   create() {
     Ortak.sahne = this;
     const d = this.def;
+    mobilyalariYerlestir(d); // evde: alınan mobilyalar
     this.G = d.plan[0].length;
     this.Y = d.plan.length;
     this.nesneler = d.nesneler;
@@ -350,6 +352,8 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "dukkan") {
       if (n.dukkan === "hayvan") return hayvanDukkani(this);
+      if (n.dukkan === "mobilya") return mobilyaDukkani(this);
+      if (n.dukkan === "kiyafet") return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g), true);
       if (n.dukkan === "market") return marketMenusu(this);
       if (n.dukkan === "kafe") return kafeMenusu(this);
     }
