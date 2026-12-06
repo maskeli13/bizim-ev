@@ -5,6 +5,7 @@
 //  2) Müşteri banknotla öder: para üstünü paralara dokunarak hazırla
 //  3) "Para üstünü ver" — doğruysa müşteri mutlu.
 // ============================================================
+import { kazancYazisi } from "../meslekler.js";
 import { efekt } from "../ses.js";
 import { karakterDokusuUret, rastgeleGorunum, kareNo } from "../grafik/sayfaKarakter.js";
 
@@ -21,6 +22,7 @@ export class KasiyerOyunu extends Phaser.Scene {
 
   init(veri) {
     this.geriDon = veri.bitince;
+    this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.tur = veri.tur || 0;
     const adet = Math.min(5, 2 + Math.floor(this.tur / 2) + (Math.random() < 0.5 ? 1 : 0));
     this.sepet = Phaser.Utils.Array.Shuffle([...URUNLER]).slice(0, adet).map(([ad, fiyat], i) => ({ id: i, ad, fiyat, okundu: false }));
@@ -188,7 +190,7 @@ export class KasiyerOyunu extends Phaser.Scene {
         <div>${!basarili ? "Müdür kasayı başkasına verdi 😢" : yildiz === 3 ? "Hızlı ve kusursuz! Müdür seni övdü 😍" : yildiz === 2 ? "Güzel iş 😊" : "Biraz yavaştı ama oldu 🙂"}</div>
         <div>${this.sepet.length} ürün · Toplam ${this.toplam} ₺ · Para üstü ${this.odenen - this.toplam} ₺</div>
         <div>Süre: ${Math.round(sn)} sn · Hata: ${this.hata}</div>
-        <div class="mini-kazanc">+${kazanc} ₺</div>
+        <div class="mini-kazanc">${kazancYazisi(kazanc, this.kademe)}</div>
         <div class="dugmeler"><button data-s="bitir">Mesaiyi bitir</button><button data-s="devam">Sonraki müşteri ➜</button></div>
       </div>`;
     kok.querySelector('[data-s="bitir"]').onclick = () => { efekt("tik"); this._cik(kazanc, yildiz, false); };

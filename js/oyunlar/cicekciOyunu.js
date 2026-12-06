@@ -6,6 +6,7 @@
 //  Çiçekleri ekle, kurdeleyi seç, "Paketle"ye bas.
 //  "👀 Siparişe bak" kartı tekrar açar ama küçük bir ceza yazar.
 // ============================================================
+import { kazancYazisi } from "../meslekler.js";
 import { efekt } from "../ses.js";
 import { karakterDokusuUret, rastgeleGorunum, kareNo } from "../grafik/sayfaKarakter.js";
 
@@ -47,6 +48,7 @@ export class CicekciOyunu extends Phaser.Scene {
 
   init(veri) {
     this.geriDon = veri.bitince;
+    this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.tur = (veri.tur || 0);
     this.siparis = siparisUret(this.tur);
     this.buket = {}; // eklenen çiçekler
@@ -282,7 +284,7 @@ export class CicekciOyunu extends Phaser.Scene {
         <div>${!basarili ? "Müşteri buketi beğenmedi, gitti 😢" : yildiz === 3 ? "Müşteri bayıldı, bahşiş bıraktı! 😍" : yildiz === 2 ? "Çok güzel olmuş, teşekkürler 😊" : "Biraz uğraştırdı ama oldu 🙂"}</div>
         <div>Sipariş: ${this._siparisYazi()}</div>
         <div>Süre: ${Math.round(sn)} sn · Hata: ${this.hata} · Bakış: ${this.bakma}</div>
-        <div class="mini-kazanc">+${kazanc} ₺</div>
+        <div class="mini-kazanc">${kazancYazisi(kazanc, this.kademe)}</div>
         <div class="dugmeler"><button data-s="bitir">Mesaiyi bitir</button><button data-s="devam">Sonraki müşteri ➜</button></div>
       </div>`;
     kok.querySelector('[data-s="bitir"]').onclick = () => { efekt("tik"); this._cik(kazanc, yildiz, false); };

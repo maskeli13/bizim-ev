@@ -5,6 +5,7 @@
 //  ekle. "Süt köpürt" adımında ibre yeşil bölgedeyken "Durdur"a bas.
 //  Hız ve dikkat yıldız kazandırır.
 // ============================================================
+import { kazancYazisi } from "../meslekler.js";
 import { efekt } from "../ses.js";
 import { karakterDokusuUret, rastgeleGorunum, kareNo } from "../grafik/sayfaKarakter.js";
 
@@ -35,6 +36,7 @@ export class BaristaOyunu extends Phaser.Scene {
 
   init(veri) {
     this.geriDon = veri.bitince;
+    this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.tarif = veri.tarif ? TARIFLER.find((t) => t.ad === veri.tarif) : Phaser.Utils.Array.GetRandom(TARIFLER);
     this.adim = 0;
     this.hata = 0;
@@ -256,7 +258,7 @@ export class BaristaOyunu extends Phaser.Scene {
         <div class="mini-yildiz">${"⭐".repeat(yildiz)}${"☆".repeat(3 - yildiz)}</div>
         <div>${yildiz === 3 ? "Müşteri bayıldı, bahşiş bıraktı! 😍" : yildiz === 2 ? "Müşteri memnun 😊" : "Biraz geç oldu ama içti 🙂"}</div>
         <div>Süre: ${Math.round(sn)} sn · Hata: ${this.hata}</div>
-        <div class="mini-kazanc">+${kazanc} ₺</div>
+        <div class="mini-kazanc">${kazancYazisi(kazanc, this.kademe)}</div>
         <div class="dugmeler"><button data-s="bitir">Mesaiyi bitir</button><button data-s="devam">Sonraki müşteri ➜</button></div>
       </div>`;
     kok.querySelector('[data-s="bitir"]').onclick = () => { efekt("tik"); this._cik(kazanc, yildiz, false); };

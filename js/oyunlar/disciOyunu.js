@@ -6,6 +6,7 @@
 //   3) Temizlik  : fırçayla plakları ov → suyla çalkala
 //  Hızlı ve hatasız bitirirsen daha çok para (ve yıldız) kazanırsın.
 // ============================================================
+import { kazancYazisi } from "../meslekler.js";
 import { efekt } from "../ses.js";
 import { KONTUR, tonla } from "../grafik/renk.js";
 
@@ -96,6 +97,7 @@ export class DisciOyunu extends Phaser.Scene {
 
   init(veri) {
     this.geriDon = veri.bitince; // (kazanc, yildiz) => {}
+    this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.ten = veri.ten || "#f2c79b";
     this.gorev = veri.gorev || Phaser.Utils.Array.GetRandom(GOREVLER);
     this.adim = 0;
@@ -386,7 +388,7 @@ export class DisciOyunu extends Phaser.Scene {
         <div class="mini-yildiz">${"⭐".repeat(yildiz)}${"☆".repeat(3 - yildiz)}</div>
         <div>Hasta çok memnun! 😁</div>
         <div>Süre: ${Math.round(sn)} sn · Hata: ${this.hata}</div>
-        <div class="mini-kazanc">+${Math.round(kazanc)} ₺</div>
+        <div class="mini-kazanc">${kazancYazisi(Math.round(kazanc), this.kademe)}</div>
         <div class="dugmeler"><button data-s="bitir">Mesaiyi bitir</button><button data-s="devam">Sonraki hasta ➜</button></div>
       </div>`;
     kok.querySelector('[data-s="bitir"]').onclick = () => { efekt("tik"); this._cik(kazanc, yildiz, false); };

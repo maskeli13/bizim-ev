@@ -77,3 +77,9 @@ export function kariyerYazisi(kayit, id) {
   const bonus = Math.round((k.kademe.carpan - 1) * 100);
   return `${k.kademe.ad}${bonus ? ` (+%${bonus} maaş)` : ""}${k.sonraki ? ` · ${k.sonraki.ad} için ${k.kalan} iş daha` : " · en üst kademe 🏆"}`;
 }
+
+// Mini oyun sonuç ekranı için: "+91 ₺" ya da "+100 ₺ (Çırak bonusu dahil)"
+export function kazancYazisi(kazanc, kademe) {
+  if (!kademe || kademe.carpan <= 1) return `+${kazanc} ₺`;
+  return `+${Math.round(kazanc * kademe.carpan)} ₺ <small>(${kademe.ad} bonusu +%${Math.round((kademe.carpan - 1) * 100)} dahil)</small>`;
+}

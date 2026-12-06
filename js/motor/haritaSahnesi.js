@@ -4,7 +4,7 @@
 // ============================================================
 import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
-import { MESLEKLER, isTamamlandi, kariyerYazisi } from "../meslekler.js";
+import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
 import * as UI from "../arayuz.js";
@@ -410,6 +410,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.scene.launch(meslek.sahne, {
       ten: Phaser.Utils.Array.GetRandom(tenler),
       tur,
+      kademe: kariyer(Durum.kayit, Durum.kayit.meslek).kademe,
       bitince: (kazanc, yildiz, devam, sonrakiTur) => {
         this.scene.stop(meslek.sahne);
         let terfi = null;
