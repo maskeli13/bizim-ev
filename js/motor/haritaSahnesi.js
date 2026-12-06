@@ -24,6 +24,7 @@ import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
 import { izleAc } from "../izle.js";
+import { yanGorevGuncelle, yanGorevHaritaya, kediDokunuldu } from "../yanGorev.js";
 import { dogaKur } from "../doga.js";
 import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
@@ -109,6 +110,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     havaKur(this);
     mevsimKur(this);
     kuryeBekleyen(this);
+    yanGorevHaritaya(this);
     sevgililerKur(this);
 
     // --- Sinema perdesi ---
@@ -314,6 +316,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (bebekDokunuldu(this, x, y)) return;
     if (bahceDokunuldu(this, x, y)) return;
     if (golDokunuldu(this, x, y)) return;
+    if (kediDokunuldu(this, x, y)) return;
 
     for (const npc of this.npcler) {
       if (icinde(npc.sprite)) {
@@ -719,6 +722,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     evcilleriGuncelle(this, dt);
     bahceGuncelle(this, dt);
     kuryeGuncelle(this);
+    yanGorevGuncelle(this, dt);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
     if (this.parkArabasi) parkArabasiGuncelle(this);
     if (this.def.ad === "sehir" && OrtakDurum.veri.araba) farGuncelle(this, isikDurumu().lambalar);

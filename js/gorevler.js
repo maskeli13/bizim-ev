@@ -9,6 +9,7 @@ import { Durum, paraEkle, durumKaydet, partnerAd, yonelme } from "./durum.js";
 import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import { yanGorevSecenekleri } from "./yanGorev.js";
 
 export const GOREVLER = [
   { id: "saril", yazi: () => `${partnerAd()} ile sarıl 🤗`, hedef: 1, odul: 40 },
@@ -79,7 +80,8 @@ export function gorevleriAc() {
     return { yazi: `${n >= t.hedef ? "✅" : "⬜"} ${t.yazi()}${t.hedef > 1 ? ` (${n}/${t.hedef})` : ""} · ${t.odul} ₺`, fn: () => {} };
   });
   efekt("sayfa");
-  UI.menuAc(`📋 Günlük görevler (${biten}/3) · Hepsini bitirirsen +100 ₺ bonus. Yarın yenileri gelir`, satirlar);
+  const yan = yanGorevSecenekleri(gorevleriAc);
+  UI.menuAc(`📋 Günlük görevler (${biten}/3) · Hepsini bitirirsen +100 ₺ bonus${yan.length ? " · ❗ Yan görevin var" : ""}`, [...yan, ...satirlar]);
 }
 
 export function gorevRozetiGuncelle() {
