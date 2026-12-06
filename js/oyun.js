@@ -4,7 +4,7 @@
 //        tüm çizimleri üret -> kaldığın haritadan başla
 // ============================================================
 import { AYARLAR } from "./ayarlar.js";
-import { Durum, durumYukle, durumKaydet, uzakKayitBirlestir } from "./durum.js";
+import { Durum, IHTIYACLAR, durumYukle, durumKaydet, uzakKayitBirlestir } from "./durum.js";
 import { Ag, agBaslat } from "./ag.js";
 import { sesKilidiAc } from "./ses.js";
 import * as UI from "./arayuz.js";
@@ -136,5 +136,15 @@ async function baslat() {
 }
 
 baslat();
+
+// 🧪 TEST MODU — sadece adrese ?hile=1 eklenince: sınırsız para ve dolu ihtiyaçlar.
+// Normal adreste hiçbir etkisi yok. Ela'ya vermeden önce ⚙️ → Oyunu sıfırla ile test verisini sil.
+if (new URLSearchParams(location.search).has("hile")) {
+  setInterval(() => {
+    if (!Durum.kayit) return;
+    Durum.kayit.para = Math.max(Durum.kayit.para, 99999);
+    for (const ad of IHTIYACLAR) Durum.kayit.ihtiyac[ad] = 100;
+  }, 500);
+}
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
