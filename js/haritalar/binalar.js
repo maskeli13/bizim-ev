@@ -158,7 +158,7 @@ export const kafe = {
     X: { doku: "esik", kapi: "sehir:kafeKapisi" },
   },
   girisler: { kapi: { kare: [8, 10], yon: "arka" } },
-  susler: [{ doku: "menuTahtasi", x: 72, y: 6 }, { doku: "tabelaKafeIc", x: 200, y: 24, orta: true }],
+  susler: [{ doku: "menuTahtasi", x: 72, y: 6 }, { doku: "tabelaKafeIc", x: 180, y: 24, orta: true }, { doku: "pencere", x: 226, y: 6 }],
   nesneler: {
     bar: { doku: "kafeBar", x: 88, y: 112, alan: [3, 5, 6, 2], hedefKare: [5, 7], ozel: "dukkan", dukkan: "kafe" },
     bitki1: { doku: "bitki", x: 24, y: 160, alan: [1, 9, 1, 1] },

@@ -19,7 +19,7 @@
 - **Mektuplar 💌:** evin önündeki posta kutusundan birbirinize mektup yazın. İstersen mektubu **14 Şubat'a kilitle**: o gün gelene kadar mühürlü kalır. Yeni mektup gelince üst çubukta 💌 belirir
 - **Fotoğrafımız 🖼️:** evdeki çerçeveye dokun, iPad'den gerçek bir fotoğrafınızı seç. Duvarda piksel piksel görünür, dokununca büyük hali açılır; ikinizde de aynı
 - **Gündüz / gece 🌙:** ışık gerçek saate göre değişir; akşamüstü turuncu, gece lacivert. Gece sokak lambaları yanar, evin pencerelerinden gece görünür (denemek için adrese `?saat=22` ekle)
-- **Hava durumu ❄️🌧️:** şehirde bazen yağmur yağar, kışın sık sık kar. Hava tarihe göre hesaplanır, ikinizde de aynı (denemek için `?hava=kar`)
+- **Hava durumu ❄️🌧️:** hava 2 saatte bir değişir; kışın yarı yarıya kar, sonbaharda sık yağmur. Evde ve kafede pencereden dışarıda yağan kar/yağmur görünür. Hava tarihe göre hesaplanır, ikinizde de aynı (denemek için `?hava=kar`)
 - **Anı defteri 📖:** ilk sarılma, ilk mektup, bebeğin doğumu, ilk kar... birlikte yaşadığınız ilkler tarihiyle deftere yazılır (⚙️ → Anı defterimiz)
 - **Günlük görevler 📋:** her gün her birinize 3 küçük görev (sarıl, balık tut, bahçeyi sula...). Bitirince para, üçü de bitince +100 ₺ bonus. Üst çubuktaki 📋 düğmesi
 - **Mevsimler 🌸☀️🍂❄️:** gerçek takvime göre. Sonbaharda ağaçlar turuncu ve yapraklar uçuşur, kışın her yer karlı, ilkbaharda çiçek yaprakları. Bahçe ilkbaharda hızlı, kışın yavaş büyür. Test: `?mevsim=kis`

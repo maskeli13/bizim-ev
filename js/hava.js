@@ -22,12 +22,13 @@ function tohumla(metin) {
 export function havaDurumu(tarih = new Date()) {
   if (HAVA_PARAM) return HAVA_PARAM;
   const ay = tarih.getMonth() + 1;
-  const dilim = Math.floor(tarih.getHours() / 3);
+  const dilim = Math.floor(tarih.getHours() / 2); // 2 saatlik dilimler: hava daha sık değişir
   const r = tohumla(`${tarih.getFullYear()}-${ay}-${tarih.getDate()}-${dilim}`);
   const m = mevsim(tarih), kis = m === "kis", yaz = m === "yaz";
-  if (kis) return r < 0.35 ? "kar" : r < 0.45 ? "yagmur" : "acik";
-  if (yaz) return r < 0.08 ? "yagmur" : "acik";
-  return r < 0.25 ? "yagmur" : "acik";
+  if (kis) return r < 0.5 ? "kar" : r < 0.65 ? "yagmur" : "acik";
+  if (yaz) return r < 0.12 ? "yagmur" : "acik";
+  if (m === "sonbahar") return r < 0.4 ? "yagmur" : "acik";
+  return r < 0.33 ? "yagmur" : "acik";
 }
 
 function dokular(sahne) {
@@ -45,9 +46,48 @@ function dokular(sahne) {
   }
 }
 
+// İç mekanda: pencerelerin camından dışarıdaki kar/yağmur görünür
+function pencereHavasi(sahne) {
+  const pencereler = (sahne.def.susler || []).filter((s) => s.doku === "pencere");
+  if (!pencereler.length) return;
+  let simdiki = null, parcalar = [];
+  const kur = () => {
+    const hava = havaDurumu();
+    if (hava === simdiki) return;
+    simdiki = hava;
+    parcalar.forEach((p) => p.destroy());
+    parcalar = [];
+    if (hava === "acik") return;
+    for (const p of pencereler) {
+      const cx = p.x + 8, cy = p.y + 3, cw = 24, ch = 25; // camın perdeler arası
+      const maske = sahne.make.graphics({ add: false }).fillRect(cx, cy, cw, ch);
+      const kar = hava === "kar";
+      const ton = sahne.add.rectangle(cx, cy, cw, ch, kar ? 0xc8d4e4 : 0x3a4a6a, kar ? 0.55 : 0.55).setOrigin(0).setDepth(1);
+      const yayici = sahne.add.particles(0, 0, kar ? "karTanesi" : "yagmurDamlasi", kar
+        ? { x: { min: cx - 4, max: cx + cw + 4 }, y: cy - 3, lifespan: 2600, speedY: { min: 9, max: 16 }, speedX: { min: -4, max: 4 }, scale: { min: 0.5, max: 0.9 }, frequency: 140 }
+        : { x: { min: cx - 6, max: cx + cw }, y: cy - 6, lifespan: 260, speedY: { min: 110, max: 140 }, speedX: -14, alpha: { min: 0.7, max: 1 }, frequency: 22 });
+      yayici.setDepth(2).setMask(maske.createGeometryMask());
+      // denizlikte biriken kar
+      if (kar) parcalar.push(sahne.add.rectangle(cx, cy + ch - 2, cw, 2, 0xffffff, 0.9).setOrigin(0).setDepth(3));
+      parcalar.push(ton, yayici, maske);
+    }
+  };
+  kur();
+  sahne.time.addEvent({ delay: 60000, loop: true, callback: kur });
+}
+
 let sonBildirilen = null;
 export function havaKur(sahne) {
-  if (sahne.def.ad !== "sehir") return;
+  if (sahne.def.ad !== "sehir") {
+    dokular(sahne);
+    pencereHavasi(sahne);
+    const hava = havaDurumu();
+    if (hava !== "acik" && sonBildirilen !== hava) {
+      sonBildirilen = hava;
+      setTimeout(() => UI.bildirim(hava === "kar" ? "❄️ Dışarıda kar yağıyor! Pencereden bak" : "🌧️ Dışarıda yağmur var, içerisi sıcacık"), 1200);
+    }
+    return;
+  }
   dokular(sahne);
   let yayici = null, sisi = null, simdiki = null;
   const W = sahne.scale.width, H = sahne.scale.height;
