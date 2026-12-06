@@ -12,6 +12,7 @@ import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js"
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
 import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
+import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } from "../evcilIslemleri.js";
@@ -69,6 +70,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Evcil hayvanlar (sadece evde) ---
     evcilleriOlustur(this);
+
+    // --- Bebek (beşik evde) ---
+    bebekOlustur(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
@@ -251,6 +255,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     if (icinde(this.partner.sprite)) return this.partnerMenusu();
     if (evcilDokunuldu(this, x, y)) return;
+    if (bebekDokunuldu(this, x, y)) return;
 
     for (const npc of this.npcler) {
       if (icinde(npc.sprite)) {
@@ -397,6 +402,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       { yazi: "Öpücük 💋", fn: () => this.partnereGit("opucuk") },
       { yazi: "El salla 👋", fn: () => this.etkilesim("elsalla") },
       ...(Durum.kayit.canta?.cicek > 0 ? [{ yazi: `Çiçek ver 💐 (${Durum.kayit.canta.cicek})`, fn: () => this.partnereGit("cicek") }] : []),
+      ...(bebekTeklifEdilebilir(this) ? [{ yazi: "Bebeğimiz olsun mu? 👶", fn: () => this.partnereGit("bebek") }] : []),
       ...(Durum.kayit.canta?.cikolata > 0 ? [{ yazi: `Çikolata ver 🍫 (${Durum.kayit.canta.cikolata})`, fn: () => this.partnereGit("cikolata") }] : []),
     ]);
   }
@@ -414,6 +420,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (tip !== "elsalla" && !yakin) return UI.bildirim("Biraz daha yaklaş 😊");
     const dx = this.partner.x - this.ben.x, dy = this.partner.y - this.ben.y;
     this.ben.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
+    if (tip === "bebek") return bebekTeklifEt(this);
     if (tip === "cicek" || tip === "cikolata") {
       if (!(Durum.kayit.canta?.[tip] > 0)) return;
       Durum.kayit.canta[tip]--;
@@ -483,6 +490,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   olayGeldi(o) {
     if (o.tip === "kahve") return this.etkilesimEfekti("kahve", false);
+    if (o.tip === "bebekTeklif") return bebekTeklifiGeldi(this);
+    if (o.tip === "bebekEvet") return hamilelikBasla(this, true);
+    if (o.tip === "bebekHayir") return UI.bildirim(`${partnerAd()} biraz daha beklemek istiyor 🙂`);
     if (o.harita && o.harita !== this.def.ad) return UI.bildirim(`${partnerAd()} seni özledi 💌 (${HARITALAR[o.harita]?.baslik})`);
     this.etkilesimEfekti(o.tip, false);
   }
@@ -548,6 +558,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
     evcilleriGuncelle(this, dt);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
+    bebekGuncelle(this, dt);
 
     // İhtiyaçlar zamanla azalır
     for (const ad of IHTIYACLAR) ihtiyacEkle({ [ad]: -(AYARLAR.azalmaHizi[ad] * dt) / 60000 });

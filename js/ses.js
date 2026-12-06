@@ -91,6 +91,7 @@ const EFEKTLER = {
   tamam: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.15, "triangle", 0.12, i * 0.08)),
   elsalla: () => ton(700, 0.15, "sine", 0.12, 0, 1100),
   // Dişçi mini oyunu
+  aglama: () => { ton(620, 0.35, "sawtooth", 0.05, 0, 470); ton(650, 0.45, "sawtooth", 0.05, 0.45, 440); ton(600, 0.5, "sawtooth", 0.04, 1.0, 420); },
   igne: () => { ton(1800, 0.05, "sine", 0.08); gurultu(0.08, 6000, "highpass", 0.06, 0.03); },
   cit: () => { ton(2400, 0.03, "square", 0.08); ton(1600, 0.04, "square", 0.06, 0.03); },
   gicirti: () => ton(300 + Math.random() * 200, 0.08, "sawtooth", 0.06, 0, 200),

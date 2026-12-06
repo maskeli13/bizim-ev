@@ -19,6 +19,7 @@ import { OrtakDurum, ortakYukle, ortakGeldi } from "./ortakDurum.js";
 import { evcilDokulariniYukle } from "./motor/evcil.js";
 import { evcilleriYenile } from "./evcilIslemleri.js";
 import { sinemaDurumuGeldi } from "./sinema.js";
+import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
@@ -31,6 +32,7 @@ class AcilisSahnesi extends Phaser.Scene {
     limezuUygula(this); // kodla çizilenlerin yerine LimeZu görselleri
     binaIciDokulari(this);
     ikonDokulari(this);
+    bebekDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};
@@ -56,7 +58,7 @@ async function baslat() {
   Ag.on("olay", (o) => Ortak.sahne?.olayGeldi(o));
   Ag.on("ortak", ortakGeldi);
   Ag.on("sinema", sinemaDurumuGeldi);
-  OrtakDurum.degisince = () => Ortak.sahne && evcilleriYenile(Ortak.sahne);
+  OrtakDurum.degisince = () => { if (Ortak.sahne) { evcilleriYenile(Ortak.sahne); bebekYenile(Ortak.sahne); } };
   Ag.on("baglanti", (bagli) => { if (!bagli) UI.partnerDurumu("İnternet bağlantısı yok…", false); });
 
   // Oyun çözünürlüğü: kısa kenar 270 piksel (Stardew gibi iri pikseller),

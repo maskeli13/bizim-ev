@@ -111,6 +111,7 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 .onizleme { width: 64px; height: 128px; image-rendering: pixelated; }
 
 @media (max-width: 700px) { #bilgi { display: none; } }
+#bebek-rozet { font-size: 13px; font-weight: 800; white-space: nowrap; background: rgba(255,255,255,.12); border-radius: 6px; padding: 2px 6px; }
 
 /* Mini oyunlar */
 #mini { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: max(70px, calc(env(safe-area-inset-top) + 64px)) 10px max(12px, env(safe-area-inset-bottom)); }
