@@ -452,7 +452,8 @@ export class HaritaSahnesi extends Phaser.Scene {
       }]);
     }
     if (n.ozel === "mesai") {
-      if (Durum.kayit.meslek !== n.is) return UI.bildirim(n.is === "disci" ? "Önce resepsiyondan işe başvur 📝" : "Önce bu işe başvurmalısın 📝");
+      // İşe girmemişse uyarmak yerine doğrudan başvuru menüsünü aç
+      if (Durum.kayit.meslek !== n.is) return this.ozelEylem({ ozel: "isBasvuru", is: n.is });
       if (meslek.dunya) return kuryeBaslat(this);
       this.mesaiBaslat(meslek);
     }
