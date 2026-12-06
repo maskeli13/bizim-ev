@@ -1,0 +1,6 @@
+.git
+wrangler.jsonc
+.assetsignore
+araclar
+node_modules
+*.py
