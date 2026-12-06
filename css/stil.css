@@ -294,3 +294,4 @@ input, textarea { -webkit-user-select: text; user-select: text; touch-action: au
 .tv-haber { text-indent: 100%; animation: haberKay 22s linear infinite; }
 @keyframes haberKay { from { text-indent: 100vw; } to { text-indent: -260vw; } }
 .izle-perde { position: absolute; inset: 0; background: rgba(20, 14, 28, 0.6); }
+.ms-ikon img { width: 28px; height: 28px; image-rendering: pixelated; }

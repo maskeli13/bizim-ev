@@ -52,17 +52,18 @@ export function cantaAc() {
     const t = ESYALAR[id];
     const takili = (t.tur === "olta" && Durum.kayit.olta === id) || (t.tur === "yem" && Durum.kayit.yem === id);
     const adet = t.tur === "olta" || t.tur === "alet" ? "" : ` ×${e[id]}`;
-    return { yazi: `${t.ikon} ${t.ad}${adet}${takili ? " ✓" : ""}`, fn: () => esyaMenusu(id) };
+    return { yazi: `${t.resim ? "" : `${t.ikon} `}${t.ad}${adet}${takili ? " ✓" : ""}`, resim: t.resim, fn: () => esyaMenusu(id) };
   });
   const c = Durum.kayit.canta || {};
   if (c.cicek) secenekler.push({ yazi: `🌹 Çiçek ×${c.cicek} (sevgiline dokunup ver)`, fn: cantaAc });
   if (c.cikolata) secenekler.push({ yazi: `🍫 Çikolata ×${c.cikolata} (sevgiline dokunup ver)`, fn: cantaAc });
   const satilik = idler.filter((id) => ["balik", "cop", "urun"].includes(ESYALAR[id].tur) && ESYALAR[id].satis);
+  // tur sırası: aletler, tohumlar...
   if (satilik.length) {
     const toplam = satilik.reduce((a, id) => a + ESYALAR[id].satis * e[id], 0);
     secenekler.push({ yazi: `💰 Balık ve ürünlerin hepsini sat — ${toplam} ₺`, fn: () => { for (const id of satilik) sat(id, e[id], true); efekt("para"); UI.bildirim(`Hepsi satıldı +${toplam} ₺ 💰`); kaydet(); } });
   }
-  if (!secenekler.length) secenekler.push({ yazi: "🎒 Çantan boş. Balık tut, dükkanlardan alet al!", fn: () => {} });
+  if (!secenekler.length) secenekler.push({ yazi: "🎒 Çantan boş. Balık tut, Necla'dan tohum ve alet al!", fn: () => {} });
   UI.menuAc(`Çantam 🎒 · ${idler.length} çeşit eşya`, secenekler);
 }
 

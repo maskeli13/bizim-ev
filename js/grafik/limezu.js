@@ -20,7 +20,10 @@ export const LIMEZU_DOSYALARI = [
   // Market içi
   "tezgahTuruncu", "tezgahYesil", "tezgahMavi", "tezgahPembe", "kasaTezgahi", "kara_tahta",
   "ikon_elma", "ikon_domates", "ikon_karpuz", "ikon_balkabagi", "ikon_cilek", "ikon_marul", "ikon_portakal",
-  "ikon_havuc", "ikon_ekmek", "ikon_peynir", "ikon_kruvasan", "ikon_yumurta", "ikon_uzum",
+  "ikon_havuc", "ikon_ekmek", "ikon_peynir", "ikon_kruvasan", "ikon_yumurta", "ikon_uzum", "ikon_misir",
+  // Aletler ve tohum torbaları
+  "ikon_kurek", "ikon_sulama", "ikon_balta", "ikon_canta",
+  "tohum_cilek", "tohum_havuc", "tohum_domates", "tohum_misir", "tohum_karpuz", "tohum_balkabagi",
 ];
 
 export function limezuYukle(sahne) {

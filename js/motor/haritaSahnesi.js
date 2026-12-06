@@ -29,7 +29,7 @@ import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
 import { kuryeBaslat, kuryeGuncelle, kuryeBekleyen } from "../kurye.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
-import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
+import { bahceOlustur, bahceDokunuldu, bahceGuncelle, ciftciDukkani } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
@@ -430,6 +430,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
+    if (n.ozel === "ciftci") return ciftciDukkani(this);
     if (n.ozel === "misirMenu") {
       const isimde = Durum.kayit.meslek === "misirci";
       return UI.menuAc(`Mısır tezgahı 🍿 · Paran: ${Durum.kayit.para} ₺`, [

@@ -62,7 +62,7 @@ export function marketMenusu(sahne, reyon) {
   }));
   // Bahçeden toplanan ürünler (manavda)
   if (!reyon || reyon === "manav") {
-    const sepettekiler = Object.values(OrtakDurum.veri.sepet || {}).reduce((a, x) => a + x, 0);
+    const sepettekiler = Object.values(OrtakDurum.veri.sepet || {}).reduce((a, x) => a + x, 0) + Object.entries(Durum.kayit.envanter || {}).filter(([id]) => id.startsWith("urun_")).reduce((a, [, n]) => a + n, 0);
     secenekler.unshift({ yazi: `🧺 Bahçe ürünlerini sat${sepettekiler ? ` (${sepettekiler})` : ""}`, fn: () => urunSatisMenusu(sahne) });
   }
   // İş: çiçekçi (marketin çiçek tezgahı)

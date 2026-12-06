@@ -93,7 +93,8 @@ export function menuAc(baslik, secenekler, vazgec) {
     d.className = "menu-secenek";
     const { ikon, metin, fiyat } = secenekParcala(s.yazi);
     d.innerHTML = `<span class="ms-ikon"></span><span class="ms-metin"></span>${fiyat ? '<span class="ms-fiyat"></span>' : ""}`;
-    d.querySelector(".ms-ikon").textContent = ikon;
+    if (s.resim) { const im = document.createElement("img"); im.src = s.resim; im.alt = ""; d.querySelector(".ms-ikon").appendChild(im); }
+    else d.querySelector(".ms-ikon").textContent = ikon;
     d.querySelector(".ms-metin").textContent = metin;
     if (fiyat) d.querySelector(".ms-fiyat").textContent = fiyat;
     if (/✓|✅/.test(s.yazi)) d.classList.add("tamam");

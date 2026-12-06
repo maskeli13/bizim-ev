@@ -8,6 +8,8 @@
 //           k kaldırım, p patika, w su (yürünemez), X kapı
 // ============================================================
 
+import { tarlaBul } from "../tarlalar.js";
+
 const G = 80, Y = 56;
 const plan = Array.from({ length: Y }, () => Array(G).fill("g"));
 const doldur = (s, r, w, h, harf) => {
@@ -127,13 +129,16 @@ sus("cop", 36, 20); sus("cop", 41, 42);
 doldur(65, 47, 1, 8, "p"); doldur(65, 54, 7, 1, "p");
 // Balıkçı Rıza'nın tezgahı (gölün solunda): olta, yem, balık satışı
 nesneler.balikci = { doku: "tezgahMavi", x: 46 * 16 + 24, y: 49 * 16 + 4, alan: [46, 47, 3, 2], hedefKare: [47, 50], ozel: "balikci", urunler: ["ikon_balik", "ikon_balik", "ikon_balik"] };
+// Çiftçi Necla'nın tezgahı (tarlaların yanında): tohum, alet, ürün alımı
+nesneler.ciftci = { doku: "tezgahYesil", x: 72 * 16 + 24, y: 7 * 16 + 4, alan: [72, 5, 3, 2], hedefKare: [73, 7], ozel: "ciftci", urunler: ["tohum_cilek", "ikon_kurek", "ikon_sulama", "tohum_karpuz"] };
 // Arabamızın park yeri (evin sağı)
 export const PARK_YERI = { x: 18 * 16 + 8, y: 20 * 16 + 20, kare: [18, 20] };
 // Gölün etrafına ağaçlar
 for (const [s, r] of [[50, 49], [63, 48], [50, 53], [56, 48]]) sus(r % 2 ? "husSari" : "cicekAgaci", s, r);
 for (const [s, r, d] of [[51, 51, "kaya1"], [62, 51, "kaya2"], [46, 52, "kaya2"], [12, 53, "kaya1"]]) susler.push({ doku: d, x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });
 
-// Rastgele ağaçlar (boş çimenlere, deterministik)
+// Rastgele ağaçlar (boş çimenlere, deterministik); tarlaların üstüne/yakınına ağaç gelmesin
+const tarlaYakin = (s, r) => { for (let ds = -2; ds <= 2; ds++) for (let dr = -1; dr <= 4; dr++) if (tarlaBul(s + ds, r - dr)) return true; return false; };
 let t = 11;
 const rnd = () => ((t = (t * 9301 + 49297) % 233280) / 233280);
 const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 2 && Math.abs(x.alan[1] - r) < 2) ||
@@ -141,10 +146,10 @@ const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 
 for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5]]) {
   for (let i = 0; i < adet; i++) {
     const s = s0 + Math.floor(rnd() * w), r = r0 + Math.floor(rnd() * h);
-    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
+    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r) && !tarlaYakin(s, r)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
   }
 }
-for (const [s, r] of [[46, 8], [58, 6], [70, 9]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });
+for (const [s, r] of [[46, 11], [58, 11], [72, 11]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });
 
 // Gölet: kenarlarda çimenle birleşen LimeZu su karoları
 function suKarosu(s, r) {
@@ -176,6 +181,7 @@ export default {
   girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" } },
   susler,
   nesneler,
-  sabitNpc: [{ kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
+  sabitNpc: [{ kare: [75, 6], yon: "sol", nesne: "ciftci", laf: "Tohum, kürek, sulama kabı… Toprak bekler! 🌱", gorunum: { sayfa: "oyuncu2", sac: "#8a5a2a", ust: "#6aa84f", ten: "#e0ac7e" } },
+    { kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
   npc: { adet: 14, alanlar: ["k", "p"], laflar: NPC_LAFLARI },
 };
