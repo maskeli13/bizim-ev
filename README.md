@@ -32,7 +32,7 @@
 - **14 Şubat 💝:** o gün her yerde kalpler uçuşur, evde yatağın önünde hediye kutusu belirir. Kutudaki mesajı `js/ayarlar.js` → `sevgililerSurprizi` içine yaz (denemek için `?tarih=02-14`)
 - **Gölet 🎣:** şehirdeki göle dokun, balık tut (Çek'i basılı tut, balığı yeşil kutuda tut). 6 tür balık, nadir altın ve kalpli balık; ortak koleksiyon
 - **Komşular 🏘️:** şehirde adı olan 8 komşu var (Ayşe teyze, Mehmet amca...). Sohbet edip arkadaş ol; bazen senden çiçek, çikolata ya da yemek isterler, getirirsen para verirler
-- **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
+- **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; göletin yanındaki galeri binasına girip 5 arabadan birini (pembe kabrio ve yeşil cip dahil) alıp şehirde hızlı gezersiniz
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
 

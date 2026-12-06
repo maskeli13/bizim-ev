@@ -182,3 +182,32 @@ export const kafe = {
     };
   });
 });
+
+// ---------- ARABA GALERİSİ (içi) ----------
+// Arabalar podyumlarda; arabaya ya da danışmana dokununca satın alma menüsü.
+export const galeri = {
+  ad: "galeri",
+  baslik: "Galeri",
+  muzik: "avm",
+  plan: icPlan(20, 12, "."),
+  karolar: {
+    ".": { doku: "galeriZemin" }, D: { duvar: "duvarGaleri" }, K: { doku: "kenar", engel: true },
+    X: { doku: "esik", kapi: "sehir:galeriKapisi" },
+  },
+  girisler: { kapi: { kare: [9, 10], yon: "arka" } },
+  susler: [{ doku: "tabelaGaleriIc", x: 160, y: 24, orta: true }],
+  nesneler: {
+    masa: { doku: "galeriMasasi", x: 40, y: 176, alan: [1, 9, 3, 2], hedefKare: [4, 10], ozel: "galeri", ozelGaleri: true },
+    bitki1: { doku: "bitki", x: 296, y: 80, alan: [18, 4, 1, 1] },
+  },
+  sabitNpc: [
+    { kare: [2, 8], yon: "on", nesne: "masa", laf: "Hoş geldiniz! Hayalinizdeki araba burada 🚗✨", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#2e3a5c", ten: "#e0ac7e" } },
+  ],
+  npc: { adet: 1, alanlar: ["."], laflar: ["Pembe olan çok tatlı ya 💕", "Yeşil cip kampa gitmek için birebir ⛺", "Fiyatlar biraz tuzlu 😅"] },
+};
+// Podyumlar ve arabalar: üst sırada 3, alt sırada 2
+[["arabaKirmizi", 3, 5, 2400], ["arabaMavi", 9, 5, 2000], ["arabaSari", 15, 5, 2800], ["arabaPembe", 6, 8, 3500], ["arabaYesil", 13, 8, 3200]]
+  .forEach(([doku, s, r, fiyat], i) => {
+    galeri.susler.push({ doku: "podyum", x: s * 16 + 8, y: r * 16 + 22, alt: true, derinlik: r * 16 - 4 });
+    galeri.nesneler[`araba${i}`] = { doku, x: s * 16 + 8, y: r * 16 + 16, alan: [s - 1, r, 3, 1], hedefKare: [s, r + 1], ozel: "galeri", araba: doku, fiyat };
+  });

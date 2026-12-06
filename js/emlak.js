@@ -14,7 +14,7 @@ import { kareMerkezi } from "./motor/karakter.js";
 import { aniKaydet } from "./anilar.js";
 
 const ARABA_HIZI = 2.6; // yürümenin kaç katı
-const ARABA_ADLARI = { arabaKirmizi: "Kırmızı araba", arabaMavi: "Mavi araba", arabaSari: "Sarı araba" };
+const ARABA_ADLARI = { arabaKirmizi: "Kırmızı araba", arabaMavi: "Mavi araba", arabaSari: "Sarı araba", arabaPembe: "Pembe kabrio", arabaYesil: "Yeşil cip" };
 const tl = (n) => `${n.toLocaleString("tr-TR")} ₺`;
 
 export const evSahibiMi = (id) => OrtakDurum.veri.evler?.includes(id);
@@ -45,7 +45,7 @@ export function satilikEvMenusu(sahne, n) {
         sahne.kalpYagmuru(12);
         UI.bildirim("Tebrikler, yeni eviniz hayırlı olsun! 🏡🎉");
         // Tabelanın kalkması için şehri olduğun yerden yeniden kur
-        sahne.time.delayedCall(900, () => sahne.scene.restart({ harita: "sehir", xy: [sahne.ben.x, sahne.ben.y] }));
+        if (sahne.def.ad === "sehir") sahne.time.delayedCall(900, () => sahne.scene.restart({ harita: "sehir", xy: [sahne.ben.x, sahne.ben.y] }));
       },
     },
   ]);
@@ -71,6 +71,7 @@ export function galeriMenusu(sahne, n) {
   const ad = ARABA_ADLARI[n.araba];
   const bizim = OrtakDurum.veri.araba;
   if (bizim === n.araba) return UI.bildirim(`Bu ${ad.toLowerCase()} zaten sizin 🚗 Evin yanında park halinde`);
+  if (n.ozelGaleri) return galeriVitrini(sahne); // satış danışmanı: tüm arabalar tek menüde
   UI.menuAc(`${ad} 🚗 ${tl(n.fiyat)}${bizim ? ` — Eski arabanızın yerine geçer` : ""}`, [{
     yazi: `Satın al — ${tl(n.fiyat)}`,
     fn: () => {
@@ -81,9 +82,19 @@ export function galeriMenusu(sahne, n) {
       kaydet();
       efekt("tamam");
       UI.bildirim(`${ad} artık sizin! 🚗 Evin yanında park halinde, dokunup binebilirsin`);
-      sahne.time.delayedCall(900, () => sahne.scene.restart({ harita: "sehir", xy: [sahne.ben.x, sahne.ben.y] }));
+      if (sahne.def.ad === "sehir") sahne.time.delayedCall(900, () => sahne.scene.restart({ harita: "sehir", xy: [sahne.ben.x, sahne.ben.y] }));
     },
   }]);
+}
+
+// Galerideki danışman: bütün arabaları tek menüde gösterir
+export function galeriVitrini(sahne) {
+  const bizim = OrtakDurum.veri.araba;
+  const arabalar = Object.values(sahne.def.nesneler).filter((n) => n.ozel === "galeri" && n.araba);
+  UI.menuAc(`Galeri 🚗 · Hangisi gözüne çarptı? · Paran: ${tl(Durum.kayit.para)}`, arabalar.map((n) => ({
+    yazi: `🚗 ${ARABA_ADLARI[n.araba]}${bizim === n.araba ? " (sizin)" : ""} — ${n.fiyat} ₺`,
+    fn: () => galeriMenusu(sahne, n),
+  })));
 }
 
 // ---------- Araba: park, binme, inme ----------

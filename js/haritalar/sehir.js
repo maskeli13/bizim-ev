@@ -45,6 +45,7 @@ const BINALAR = [
   { id: "market", doku: "binaMarket", w: 7, h: 6, sol: 26, alt: 43, kapi: "market:kapi", tabela: ["tabelaMarket", 0, -80] },
   { id: "apt2", doku: "binaApartman2", w: 6, h: 9, sol: 44, alt: 43 },
   { id: "apt3", doku: "binaApartman3", w: 6, h: 9, sol: 52, alt: 43 },
+  { id: "galeri", doku: "binaGaleri", w: 10, h: 6, sol: 66, alt: 54, kapi: "galeri:kapi", tabela: ["tabelaGaleri", 0, -82] },
   { id: "apt4", doku: "binaApartman1", w: 6, h: 9, sol: 72, alt: 43 },
 ];
 
@@ -93,9 +94,9 @@ const KENAR_AGACLARI = ["agac", "agacBuyuk", "cam", "agac", "agacKucuk", "cam"];
 const kenarAgaci = (i) => KENAR_AGACLARI[(i * 7) % KENAR_AGACLARI.length];
 for (let s = 0; s < G; s += 3) {
   if (s < 36 || s > 41) sus(kenarAgaci(s), s, 0);
-  if ((s < 36 || s > 41) && (s < 48 || s > 65)) sus(s % 2 ? "cicekAgaci" : kenarAgaci(s + 1), s, Y - 1); // gölün önü açık kalsın
+  if ((s < 36 || s > 41) && (s < 48 || s > 77)) sus(s % 2 ? "cicekAgaci" : kenarAgaci(s + 1), s, Y - 1); // gölün önü açık kalsın
 }
-for (let s = 48; s <= 65; s += 2) susler.push({ doku: s % 4 ? "cimTutam1" : "cimTutam2", x: s * 16 + 8, y: (Y - 1) * 16 + 16, alan: [s, Y - 1, 2, 1] });
+for (let s = 48; s <= 77; s += 2) if (s < 66 || s > 75) susler.push({ doku: s % 4 ? "cimTutam1" : "cimTutam2", x: s * 16 + 8, y: (Y - 1) * 16 + 16, alan: [s, Y - 1, 2, 1] });
 for (let r = 3; r < Y; r += 3) { if (r < 20 || (r > 25 && r < 42) || r > 47) { sus(kenarAgaci(r), 0, r); sus(kenarAgaci(r + 2), G - 1, r); } }
 // Park
 // Evin önündeki posta kutusu: birbirinize mektup yazın 💌
@@ -120,15 +121,12 @@ for (let s = 4; s < G; s += 9) if (s < 35 || s > 42) {
 }
 for (let r = 4; r < Y; r += 9) if (r < 20 || (r > 25 && r < 42) || r > 47) sus("sokakLambasi", 37, r);
 sus("cop", 36, 20); sus("cop", 41, 42);
-// Araba galerisi (alt şerit): arabalara dokununca satın alınır
-[["arabaKirmizi", 66, 2400], ["arabaMavi", 70, 2000], ["arabaSari", 74, 2800]].forEach(([doku, s, fiyat], i) => {
-  nesneler[`galeri${i}`] = { doku, x: s * 16, y: 47 * 16 + 26, alan: [s - 1, 47, 3, 1], hedefKare: [s, 48], ozel: "galeri", araba: doku, fiyat };
-});
-susler.push({ doku: "tabelaGaleri", x: 70 * 16, y: 46 * 16 + 4, derinlik: 2000, orta: true });
+// Araba galerisi binasına kaldırımdan patika (bina yolun altında, kapısı aşağı bakıyor)
+doldur(65, 47, 1, 8, "p"); doldur(65, 54, 7, 1, "p");
 // Arabamızın park yeri (evin sağı)
 export const PARK_YERI = { x: 18 * 16 + 8, y: 20 * 16 + 20, kare: [18, 20] };
 // Gölün etrafına ağaçlar
-for (const [s, r] of [[50, 49], [63, 49], [50, 53], [63, 53], [56, 48]]) sus(r % 2 ? "husSari" : "cicekAgaci", s, r);
+for (const [s, r] of [[50, 49], [63, 48], [50, 53], [56, 48]]) sus(r % 2 ? "husSari" : "cicekAgaci", s, r);
 for (const [s, r, d] of [[51, 51, "kaya1"], [62, 51, "kaya2"], [46, 52, "kaya2"], [12, 53, "kaya1"]]) susler.push({ doku: d, x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });
 
 // Rastgele ağaçlar (boş çimenlere, deterministik)

@@ -107,7 +107,7 @@ export function sehirDokulari(sahne) {
     r(28, 8, 8, 20, KONTUR); r(29, 9, 6, 18, "#c8c8d4"); r(22, 4, 20, 6, KONTUR); r(23, 5, 18, 4, "#5fb8ff");
     r(30, 0, 4, 5, "#bfe3ff"); r(24, 10, 2, 8, "#bfe3ff"); r(38, 10, 2, 8, "#bfe3ff");
   });
-  for (const [ad, renk] of [["arabaKirmizi", "#e8453c"], ["arabaMavi", "#3f7fd9"], ["arabaSari", "#ffd23f"]]) {
+  for (const [ad, renk] of [["arabaKirmizi", "#e8453c"], ["arabaMavi", "#3f7fd9"], ["arabaSari", "#ffd23f"], ["arabaPembe", "#ff8fb1"], ["arabaYesil", "#3fa86a"]]) {
     S(ad, 40, 26, [
       ...kutu(8, 0, 24, 12, renk), [10, 2, 9, 8, "#bfe3ff"], [21, 2, 9, 8, "#bfe3ff"],
       ...kutu(0, 8, 40, 12, renk), [2, 10, 4, 3, "#ffe680"], [34, 10, 4, 3, "#ff8080"],
@@ -162,6 +162,21 @@ export function sehirDokulari(sahne) {
     for (let i = 0; i < 12; i++) r(1 + i * 8, 15, 8, 12, i % 2 ? "#ffffff" : "#e8453c");
     for (let i = 0; i < 12; i++) r(1 + i * 8 + 2, 27, 4, 3, i % 2 ? "#ffffff" : "#e8453c");
     r(10, 2, 76, 12, KONTUR); r(11, 3, 74, 10, "#5a3a2a");
+  });
+  // Araba galerisi: koyu cephe, kocaman vitrin camı, içeride araba
+  cizimDokusu(sahne, "binaGaleri", 160, 96, (r) => {
+    binaGovdesi(r, 160, 96, "#2e3a5c", 20, { pencereler: [], camKapi: true, kapiW: 26, kapiH: 30, kapiRenk: "#8a9aa8" });
+    r(0, 6, 160, 18, KONTUR); r(1, 7, 158, 16, "#1d2440"); r(1, 7, 158, 2, "#3f7fd9");
+    for (const vx of [6, 96]) {
+      r(vx, 30, 58, 50, KONTUR); r(vx + 1, 31, 56, 48, "#bfe3ff"); r(vx + 1, 31, 56, 6, "#e6f6ff");
+      r(vx + 6, 70, 46, 6, "#8a9aa8"); // podyum
+    }
+    // vitrindeki arabalar (sol kırmızı, sağ sarı)
+    for (const [vx, renk] of [[15, "#e8453c"], [105, "#ffd23f"]]) {
+      r(vx + 8, 52, 24, 10, KONTUR); r(vx + 9, 53, 22, 8, renk); r(vx + 11, 54, 8, 6, "#d6efff"); r(vx + 21, 54, 8, 6, "#d6efff");
+      r(vx, 60, 40, 11, KONTUR); r(vx + 1, 61, 38, 9, renk); r(vx + 5, 68, 8, 6, KONTUR); r(vx + 27, 68, 8, 6, KONTUR);
+    }
+    r(20, 24, 4, 6, "#ffd23f"); r(136, 24, 4, 6, "#ffd23f"); // spot ışıklar
   });
   // Market
   cizimDokusu(sahne, "binaMarket", 112, 96, (r) => {

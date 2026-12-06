@@ -33,13 +33,13 @@ import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, partnerEvcilGuncelle } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
-import { avm, sinema, disci, market, kafe } from "../haritalar/binalar.js";
+import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
 import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe, galeri };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
