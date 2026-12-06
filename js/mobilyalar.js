@@ -94,7 +94,7 @@ export function mobilyalariYerlestir(def) {
 // ---------- AVM mobilya dükkanı ----------
 export function mobilyaDukkani(sahne) {
   const alinan = OrtakDurum.veri.mobilyalar || [];
-  UI.menuAc("Mobilya dükkanı 🛋️ Aldıkların eve konur", Object.entries(MOBILYALAR).map(([id, m]) => ({
+  const secenekler = Object.entries(MOBILYALAR).map(([id, m]) => ({
     yazi: alinan.includes(id) ? `${m.ad} ✓ evde` : `${m.ad} — ${m.fiyat.toLocaleString("tr-TR")} ₺`,
     fn: () => {
       if (alinan.includes(id)) return UI.bildirim(`${m.ad} zaten evinizde 🏡`);
@@ -107,5 +107,9 @@ export function mobilyaDukkani(sahne) {
       sahne.ben.ikonGoster("yildiz");
       UI.bildirim(`${m.ad} eve gönderildi 🚚 Eve gidince göreceksin`);
     },
-  })));
+  }));
+  // İş: kasiyer
+  if (Durum.kayit.meslek === "kasiyer") secenekler.unshift({ yazi: "Kasada mesaiye başla 🧾", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "kasiyer" }) });
+  else secenekler.push({ yazi: "Kasiyer olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "kasiyer" }) });
+  UI.menuAc("Mobilya dükkanı 🛋️ Aldıkların eve konur", secenekler);
 }

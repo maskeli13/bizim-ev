@@ -27,4 +27,12 @@ export const MESLEKLER = {
     enerjiMaliyeti: 5,
     ipucu: "Markete dokunup çiçek tezgahında mesaiye başla 💐",
   },
+  kasiyer: {
+    ad: "Kasiyer",
+    yer: "avm",
+    sahne: "kasiyerOyunu",
+    aciklama: "Ürünleri okut, para üstünü doğru ver. Müşteri başına 50-150 ₺.",
+    enerjiMaliyeti: 5,
+    ipucu: "AVM'de mobilya dükkanına dokunup kasada mesaiye başla 🧾",
+  },
 };
