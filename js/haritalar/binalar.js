@@ -96,15 +96,15 @@ export const disci = {
   girisler: { kapi: { kare: [10, 13], yon: "arka" } },
   susler: [{ doku: "disPosteri", x: 200, y: 8 }, { doku: "saat", x: 140, y: 14 }],
   nesneler: {
-    resepsiyon: { doku: "resepsiyon", x: 64, y: 160, alan: [2, 8, 4, 2], hedefKare: [4, 10], bilgi: "Dişçide iş başvurusu çok yakında 🦷" },
-    koltuk: { doku: "disciKoltugu", x: 264, y: 112, alan: [14, 5, 3, 2], hedefKare: [15, 7], bilgi: "Diş çekme ve tel takma mini oyunu bir sonraki aşamada geliyor 🦷✨" },
+    resepsiyon: { doku: "resepsiyon", x: 64, y: 160, alan: [2, 8, 4, 2], hedefKare: [4, 10], ozel: "isBasvuru", is: "disci" },
+    koltuk: { doku: "disciKoltugu", x: 264, y: 112, alan: [14, 5, 3, 2], hedefKare: [15, 7], ozel: "mesai", is: "disci" },
     dolap: { doku: "dolapBeyaz", x: 320, y: 90, alan: [19, 3, 2, 2] },
     bitki: { doku: "bitki", x: 24, y: 80, alan: [1, 3, 1, 2] },
     bekleme1: { doku: "sandalye", x: 120, y: 200, alan: [7, 11, 1, 1] },
     bekleme2: { doku: "sandalye", x: 136, y: 200, alan: [8, 11, 1, 1] },
   },
   sabitNpc: [
-    { kare: [3, 7], yon: "on", laf: "Randevunuz var mı? 😊", gorunum: { ten: "#f2c79b", sac: { stil: "topuz", renk: "#3b2a20" }, ust: { tip: "kazak", renk: "#4ab3a8" }, alt: { tip: "pantolon", renk: "#2a7a70" }, ayakkabi: "#f4f4f4", aksesuar: null } },
-    { kare: [12, 6], yon: "on", laf: "Ben Doktor Ayşe. Yakında burada asistanım olabilirsin!", gorunum: { ten: "#e0ac7e", sac: { stil: "kisa", renk: "#1d1626" }, ust: { tip: "ceket", renk: "#f4f4f4" }, alt: { tip: "pantolon", renk: "#4a6a8a" }, ayakkabi: "#f4f4f4", aksesuar: "gozluk" } },
+    { kare: [3, 7], yon: "on", laf: "İş başvurusu için bana dokun 😊", gorunum: { ten: "#f2c79b", sac: { stil: "topuz", renk: "#3b2a20" }, ust: { tip: "kazak", renk: "#4ab3a8" }, alt: { tip: "pantolon", renk: "#2a7a70" }, ayakkabi: "#f4f4f4", aksesuar: null } },
+    { kare: [12, 6], yon: "on", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { ten: "#e0ac7e", sac: { stil: "kisa", renk: "#1d1626" }, ust: { tip: "ceket", renk: "#f4f4f4" }, alt: { tip: "pantolon", renk: "#4a6a8a" }, ayakkabi: "#f4f4f4", aksesuar: "gozluk" } },
   ],
 };

@@ -3,7 +3,8 @@
 //  çiziliyor. Harita değişince sahne yeni haritayla yeniden başlar.
 // ============================================================
 import { AYARLAR } from "../ayarlar.js";
-import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, benimAd, partnerAd } from "../durum.js";
+import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd } from "../durum.js";
+import { MESLEKLER } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
 import * as UI from "../arayuz.js";
@@ -262,7 +263,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       let enOn = -Infinity;
       for (const [id, sp] of Object.entries(this.nesneSpritelari)) {
         const n = this.def.nesneler[id];
-        if ((n.eylem || n.bilgi || n.kapiKareleri?.length || n.yonlendir) && icinde(sp) && sp.depth > enOn) { enOn = sp.depth; hedefId = id; }
+        if ((n.eylem || n.bilgi || n.ozel || n.kapiKareleri?.length || n.yonlendir) && icinde(sp) && sp.depth > enOn) { enOn = sp.depth; hedefId = id; }
       }
     }
     if (hedefId) return this.nesneyeGit(hedefId);
@@ -279,6 +280,12 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.kapiKareleri?.length) {
       if (!this.ben.yuru(n.kapiKareleri[0])) UI.bildirim("Oraya gidemiyorum 🤔");
       return;
+    }
+    // Özel işler (iş başvurusu, mesai...)
+    if (n.ozel) {
+      const yap = () => this.ozelEylem(n);
+      if (n.hedefKare && this.ben.yuru(n.hedefKare, yap)) return;
+      return yap();
     }
     // Sadece bilgi veren şeyler
     if (!n.eylem) {
@@ -301,6 +308,50 @@ export class HaritaSahnesi extends Phaser.Scene {
       UI.bildirim(`${n.eylem.ad}…`);
     });
     if (!tamam) UI.bildirim("Oraya gidemiyorum 🤔");
+  }
+
+  // ================= İŞ / MESAİ =================
+  ozelEylem(n) {
+    const meslek = MESLEKLER[n.is];
+    if (n.ozel === "isBasvuru") {
+      if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten ${meslek.ad.toLowerCase()}sın. Koltuğa geç! 🦷`);
+      return UI.menuAc(`${meslek.ad} — ${meslek.aciklama}`, [{
+        yazi: "İşe başla ✍️",
+        fn: () => {
+          Durum.kayit.meslek = n.is;
+          durumKaydet();
+          efekt("tamam");
+          UI.bildirim(`Tebrikler! Artık ${meslek.ad.toLowerCase()}sın 🎉`);
+        },
+      }]);
+    }
+    if (n.ozel === "mesai") {
+      if (Durum.kayit.meslek !== n.is) return UI.bildirim("Önce resepsiyondan işe başvur 📝");
+      this.mesaiBaslat(meslek);
+    }
+  }
+
+  mesaiBaslat(meslek) {
+    if (Durum.kayit.ihtiyac.enerji < 15) return UI.bildirim("Çok yorgunsun 😴 Eve gidip biraz uyu");
+    const tenler = ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"];
+    this.ben.durdur();
+    this.scene.pause();
+    this.scene.launch(meslek.sahne, {
+      ten: Phaser.Utils.Array.GetRandom(tenler),
+      bitince: (kazanc, yildiz, devam) => {
+        this.scene.stop(meslek.sahne);
+        if (kazanc > 0) {
+          paraEkle(kazanc);
+          ihtiyacEkle({ enerji: -meslek.enerjiMaliyeti, mutluluk: yildiz * 2 - 2 });
+          Durum.kayit.kazanilan = (Durum.kayit.kazanilan || 0) + kazanc;
+          durumKaydet();
+          Ag.kayitGonder(Durum.kayit);
+        }
+        if (devam) return this.mesaiBaslat(meslek);
+        this.scene.resume();
+        if (kazanc > 0) { efekt("para"); UI.bildirim(`Mesai bitti! +${kazanc} ₺ 💰`); this.ben.ikonGoster("para"); }
+      },
+    });
   }
 
   gorunumDegisti(g) {

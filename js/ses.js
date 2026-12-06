@@ -90,6 +90,14 @@ const EFEKTLER = {
   bildirim: () => { ton(660, 0.08, "sine", 0.12); ton(880, 0.15, "sine", 0.12, 0.08); },
   tamam: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.15, "triangle", 0.12, i * 0.08)),
   elsalla: () => ton(700, 0.15, "sine", 0.12, 0, 1100),
+  // Dişçi mini oyunu
+  igne: () => { ton(1800, 0.05, "sine", 0.08); gurultu(0.08, 6000, "highpass", 0.06, 0.03); },
+  cit: () => { ton(2400, 0.03, "square", 0.08); ton(1600, 0.04, "square", 0.06, 0.03); },
+  gicirti: () => ton(300 + Math.random() * 200, 0.08, "sawtooth", 0.06, 0, 200),
+  pop: () => { ton(400, 0.08, "sine", 0.2, 0, 1200); gurultu(0.05, 2000, "bandpass", 0.2, 0.02); },
+  ay: () => { ton(700, 0.12, "triangle", 0.15, 0, 1100); ton(1000, 0.25, "triangle", 0.12, 0.1, 500); },
+  firca: () => gurultu(0.09, 4000, "bandpass", 0.12),
+  matkap: () => ton(900, 0.6, "sawtooth", 0.04, 0, 1100),
 };
 
 export function efekt(ad) {

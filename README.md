@@ -14,6 +14,9 @@
 - Tüm müzik ve ses efektleri kodla üretiliyor (dosya yok, lisans yok)
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
 
+**2. aşama (devam ediyor):**
+- **Dişçi asistanlığı:** Dişçideki resepsiyona dokun, işe başvur. Sonra koltuğa dokun, mesai başlasın. Üç çeşit hasta geliyor: diş çekme (iğne → kerpetenle sallayarak çek → pamuk), tel takma (braket → tel → lastik rengi) ve temizlik (fırçayla ov → su). Hızlı ve hatasız bitirirsen 3 yıldız ve daha çok para kazanırsın. Her hasta enerji harcatır.
+
 **Sıradaki aşamalar:** 2) para kazanma, meslekler ve mini oyunlar (ilk olarak dişçi), AVM'de alışveriş · 3) sinemada YouTube linkiyle birlikte film izleme · 4) ev ve araba satın alma, evcil hayvan, bebek
 
 **Maliyet: 0 TL.** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Görseller kodla çizildiği için lisans sorunu yok.
@@ -35,6 +38,8 @@
 | `js/motor/karakter.js` | Yürüme, animasyon, kafa üstü ikonlar |
 | `js/motor/dokunmatik.js` | Dokunma ve joystick |
 | `js/ses.js` | Ses efektleri ve müzikler |
+| `js/meslekler.js` | Meslek listesi (yeni iş eklemek için) |
+| `js/oyunlar/disciOyunu.js` | Dişçi mini oyunu |
 | `js/durum.js` | Kayıt sistemi (ihtiyaçlar, para, görünüm) |
 | `js/ag.js` | Firebase bağlantısı |
 | `js/arayuz.js`, `css/stil.css` | Üst bar, ayarlar, gardırop, bildirimler |

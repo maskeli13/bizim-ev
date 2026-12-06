@@ -14,6 +14,7 @@ import { sehirDokulari } from "./grafik/sehirCiz.js";
 import { binaIciDokulari } from "./grafik/binaIciCiz.js";
 import { ikonDokulari } from "./grafik/ikonCiz.js";
 import { HaritaSahnesi, HARITALAR, Ortak } from "./motor/haritaSahnesi.js";
+import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
 class AcilisSahnesi extends Phaser.Scene {
@@ -64,7 +65,7 @@ async function baslat() {
     backgroundColor: "#1d1626",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [AcilisSahnesi, HaritaSahnesi],
+    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu],
   });
   window.oyun = oyun; // konsoldan kurcalamak için
 
