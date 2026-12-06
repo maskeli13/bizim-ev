@@ -10,6 +10,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { yanGorevSecenekleri } from "./yanGorev.js";
+import { hikayeOlay, hikayeSecenekleri } from "./hikaye.js";
 
 export const GOREVLER = [
   { id: "saril", yazi: () => `${partnerAd()} ile sarıl 🤗`, hedef: 1, odul: 40 },
@@ -50,6 +51,7 @@ export function bugununGorevleri() {
 
 export function gorevIlerle(id) {
   if (!Durum.kayit) return;
+  hikayeOlay(id);
   const g = bugununGorevleri();
   if (!g.liste.includes(id)) return;
   const tanim = GOREVLER.find((x) => x.id === id);
@@ -81,7 +83,7 @@ export function gorevleriAc() {
   });
   efekt("sayfa");
   const yan = yanGorevSecenekleri(gorevleriAc);
-  UI.menuAc(`📋 Günlük görevler (${biten}/3) · Hepsini bitirirsen +100 ₺ bonus${yan.length ? " · ❗ Yan görevin var" : ""}`, [...yan, ...satirlar]);
+  UI.menuAc(`📋 Görevler · Günlük: ${biten}/3 · Hepsini bitirirsen +100 ₺ bonus`, [...hikayeSecenekleri(), ...yan, ...satirlar]);
 }
 
 export function gorevRozetiGuncelle() {

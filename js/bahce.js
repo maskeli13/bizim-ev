@@ -94,7 +94,7 @@ export function bahceOlustur(sahne) {
   for (const [id, t] of Object.entries(TARLALAR)) {
     const x0 = t.sol * 16, y0 = t.ust * 16;
     if (t.hazir) {
-      const tarla = sahne.add.image(x0, y0, "bahceTarla").setOrigin(0).setDepth(1);
+      const tarla = sahne.add.image(x0, y0, "bahceTarla", "__BASE").setOrigin(0).setDepth(1);
       if (ton) tarla.setTint(ton);
       if (sahne.textures.exists("tabelaBahce")) sahne.add.image(x0 + 40, y0 - 6, "tabelaBahce").setDepth(y0);
     } else {

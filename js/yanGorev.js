@@ -12,6 +12,7 @@ import * as UI from "./arayuz.js";
 import { BALIKLAR, balikVarMi, ortamBilgisi } from "./baliklar.js";
 import { BITKILER } from "./bahce.js";
 import { sayi, sil } from "./envanter.js";
+import { gorevIlerle } from "./gorevler.js";
 
 const SANS = 0.05;
 const BEKLEME = 45000; // aynı kişi en erken bu kadar sonra tekrar durdurur
@@ -119,6 +120,7 @@ export function yanGorevBitir(mesaj) {
   if (!g) return;
   Durum.kayit.yanGorev = null;
   paraEkle(g.odul);
+  gorevIlerle("yanGorev");
   const d = (Durum.kayit.dostluk ||= {});
   d[g.veren] = (d[g.veren] || 0) + 2;
   ihtiyacEkle({ mutluluk: 10 });

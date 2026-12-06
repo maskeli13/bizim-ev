@@ -25,6 +25,7 @@ import { havaKur } from "../hava.js";
 import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
 import { izleAc } from "../izle.js";
 import { yanGorevGuncelle, yanGorevHaritaya, kediDokunuldu } from "../yanGorev.js";
+import { hikayeOlay, hikayeGuncelle, girisSinematigi, rehberMenusu } from "../hikaye.js";
 import { dogaKur } from "../doga.js";
 import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
@@ -134,6 +135,9 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.sonGonderilen = "";
     this._partnerDurumYaz();
     Ag.canliGonder({ ...this.ben.durum(), harita: d.ad, gorunum: Durum.kayit.gorunum });
+    this.sinematik = false;
+    if (d.ad === "sehir" && !Durum.kayit.girisSinematik) girisSinematigi(this);
+    else hikayeOlay(`harita:${d.ad}`);
   }
 
   // Ekran boyutu değişince de çağrılır (iPad'i yan/dik çevirince)
@@ -281,6 +285,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       npc.laflar = [t.laf];
       npc.sabit = true;
       npc.nesne = t.nesne; // dokununca bu nesnenin işi açılsın (ör. resepsiyon → iş başvurusu)
+      npc.rehber = t.rehber; // Melis ve Arda (hikaye)
       this.npcler.push(npc);
     });
   }
@@ -306,7 +311,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   }
 
   dokunuldu(x, y) {
-    if (this.gecisYapiliyor) return;
+    if (this.gecisYapiliyor || this.sinematik) return;
     UI.menuKapat();
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
@@ -326,6 +331,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         const dx = this.ben.x - npc.x, dy = this.ben.y - npc.y;
         npc.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
         const konus = (metin) => { const [sx, sy] = this._ekrana(npc.x, npc.y - 36); UI.konusma(sx, sy, metin); };
+        if (npc.rehber) { npc.konusuyor = 4000; konus(npc.laflar[0]); return rehberMenusu(this); }
         if (npc.komsu) { npc.konusuyor = 6000; return komsuDokunuldu(this, npc, konus); }
         if (npc.nesne && this.def.nesneler[npc.nesne]) { konus(Phaser.Utils.Array.GetRandom(npc.laflar)); return this.nesneyeGit(npc.nesne); }
         konus(Phaser.Utils.Array.GetRandom(npc.laflar));
@@ -685,6 +691,11 @@ export class HaritaSahnesi extends Phaser.Scene {
     dt = Math.min(dt, 100);
     if (this.gecisYapiliyor) return;
 
+    if (this.sinematik) { // sinematik: sadece karakterler oynasın
+      this.ben.joystick = null; this.ben.guncelle(dt); this.partner.guncelle(dt);
+      for (const npc of this.npcler) this._npcGuncelle(npc, dt);
+      return;
+    }
     this.ben.joystick = this.dokunmatik.yon();
     const eylem = this.ben.eylem;
     hareketOnce(this);
@@ -723,6 +734,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     bahceGuncelle(this, dt);
     kuryeGuncelle(this);
     yanGorevGuncelle(this, dt);
+    hikayeGuncelle(this, dt);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
     if (this.parkArabasi) parkArabasiGuncelle(this);
     if (this.def.ad === "sehir" && OrtakDurum.veri.araba) farGuncelle(this, isikDurumu().lambalar);

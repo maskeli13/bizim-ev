@@ -58,6 +58,8 @@ class AcilisSahnesi extends Phaser.Scene {
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};
+    // İlk kez açılıyorsa hikaye otobüsten inişle başlar
+    if (!Durum.kayit.girisSinematik) return this.scene.start("harita", { harita: "sehir", giris: "otobus" });
     const harita = HARITALAR[k.harita] ? k.harita : "ev";
     this.scene.start("harita", { harita, giris: k.giris, xy: k.xy });
   }

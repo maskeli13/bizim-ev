@@ -178,10 +178,13 @@ export default {
     "=": { doku: "yayaGecidiYatay" }, '"': { doku: "yayaGecidiDikey" },
     k: { doku: "kaldirim" }, p: { doku: "patika" }, w: { doku: suKarosu, engel: true },
   },
-  girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" } },
+  girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" }, otobus: { kare: [24, 21], yon: "on" } },
   susler,
   nesneler,
-  sabitNpc: [{ kare: [75, 6], yon: "sol", nesne: "ciftci", laf: "Tohum, kürek, sulama kabı… Toprak bekler! 🌱", gorunum: { sayfa: "oyuncu2", sac: "#8a5a2a", ust: "#6aa84f", ten: "#e0ac7e" } },
+  sabitNpc: [
+    { kare: [25, 14], yon: "on", rehber: true, laf: "Merhaba komşular! 👋", gorunum: { sayfa: "oyuncu2", sac: "#d8a040", ust: "#5aa0e0", ten: "#e0ac7e" } },
+    { kare: [26, 14], yon: "on", rehber: true, laf: "Bir şey lazım olursa buradayız 😄", gorunum: { sayfa: "oyuncu1", sac: "#3a2418", ust: "#e07a3a", ten: "#c68a5c" } },
+    { kare: [75, 6], yon: "sol", nesne: "ciftci", laf: "Tohum, kürek, sulama kabı… Toprak bekler! 🌱", gorunum: { sayfa: "oyuncu2", sac: "#8a5a2a", ust: "#6aa84f", ten: "#e0ac7e" } },
     { kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
   npc: { adet: 14, alanlar: ["k", "p"], laflar: NPC_LAFLARI },
 };

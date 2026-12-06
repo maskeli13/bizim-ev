@@ -9,6 +9,7 @@ import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import { gorevIlerle } from "./gorevler.js";
 
 export const KOMSULAR = [
   { ad: "Ayşe teyze", laflar: ["Evladım, çok tatlı bir çiftsiniz 🥹", "Bahçenizdeki domatesler ne güzel olmuş!", "Benim zamanımda mektup yazardık 💌"] },
@@ -64,7 +65,7 @@ export function komsuDokunuldu(sahne, npc, konus) {
     fn: () => {
       const d = dostluk();
       const sonSohbet = (Durum.kayit.sonSohbet ||= {});
-      if (sonSohbet[k.ad] !== bugun()) { d[k.ad] = (d[k.ad] || 0) + 1; sonSohbet[k.ad] = bugun(); }
+      if (sonSohbet[k.ad] !== bugun()) { d[k.ad] = (d[k.ad] || 0) + 1; sonSohbet[k.ad] = bugun(); gorevIlerle("sohbet"); }
       ihtiyacEkle({ mutluluk: 4 });
       durumKaydet();
       efekt("bildirim");
