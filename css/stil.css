@@ -189,3 +189,7 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 body:has(#mini:not([hidden])) #bildirim { bottom: auto; top: max(170px, calc(env(safe-area-inset-top) + 164px)); }
 /* Basılı tutulan düğmelerde iPad seçim/menü balonu çıkmasın */
 #mini button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+/* iPad: yazı alanlarında imleç/seçim çalışsın; uzun listeler parmakla kaysın */
+input, textarea { -webkit-user-select: text; user-select: text; touch-action: auto; -webkit-touch-callout: default; }
+#menu, .panel, #anilar-liste, #mektup .kagit { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+#menu { max-height: calc(100vh - 40px); max-width: 92vw; overflow-y: auto; }
