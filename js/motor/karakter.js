@@ -7,6 +7,7 @@ import { AYARLAR } from "../ayarlar.js";
 import { kareNo } from "../grafik/sayfaKarakter.js";
 
 export const KARE = 16;
+const ZIPLA_SURE = 420;
 // Kare (sütun, satır) -> ayak noktası (piksel)
 export const kareMerkezi = ([s, r]) => [s * KARE + 8, r * KARE + 13];
 
@@ -31,6 +32,19 @@ export class Karakter {
     this.hiz = AYARLAR.yurumeHizi;
     this.joystick = null; // { x, y } -1..1
     this.arac = null; // araba kullanıyorsa arabanın dokusu (ör. "arabaKirmizi")
+    this.animCarpan = 1; // koşarken adımlar hızlanır
+    this.ziplaBas = -1e9;
+    this.ziplaSay = 0;
+  }
+
+  // Zıpla (sadece görsel). Zaten havadaysa false döner.
+  zipla() {
+    const t = this.sahne.time.now;
+    if (this.arac || t - this.ziplaBas < ZIPLA_SURE) return false;
+    if (this.eylem) this.eylemBitir();
+    this.ziplaBas = t;
+    this.ziplaSay++;
+    return true;
   }
 
   get kare() {
@@ -153,6 +167,9 @@ export class Karakter {
     this.yon = v.yon || "on";
     this.yuruyor = !!v.yuruyor;
     this.arac = v.arac || null;
+    if (typeof v.zp === "number" && this._sonZp !== undefined && v.zp !== this._sonZp) this.ziplaBas = this.sahne.time.now;
+    this._sonZp = v.zp;
+    this.animCarpan = v.kos ? 1.7 : 1;
     this.derinlik = v.derinlik ?? null;
     const nesne = v.eylem && this.sahne.nesneler[v.eylem];
     this.eylem = nesne ? { nesneId: v.eylem, yerNo: v.yerNo ?? 0, gecen: 0, sure: 1 } : null;
@@ -160,7 +177,7 @@ export class Karakter {
   }
 
   _ciz(dt) {
-    this.animSayac += dt;
+    this.animSayac += dt * (this.animCarpan || 1);
     // Doku yeniden üretilmiş olabilir (gardırop), o yüzden nesneyi karşılaştırıyoruz
     if (this.arac) {
       // Arabadayken: araba görseli (yandan), sağa giderken çevrilir, hafif sallanır
@@ -190,8 +207,13 @@ export class Karakter {
       y -= Math.abs(Math.sin(t / 150)) * 3;
       this.sprite.setFlipX(Math.floor(t / 400) % 2 === 0);
     }
+    // Zıplama: yay çizerek yüksel, gölge küçülsün
+    const zt = (this.sahne.time.now - this.ziplaBas) / ZIPLA_SURE;
+    const havada = zt >= 0 && zt < 1;
+    if (havada) y -= Math.sin(Math.PI * zt) * 10;
     this.sprite.setPosition(Math.round(this.x), Math.round(y));
     this.sprite.setDepth(this.derinlik ?? this.y);
+    this.golge.setScale(havada ? 1 - Math.sin(Math.PI * zt) * 0.4 : 1);
     this.golge.setPosition(Math.round(this.x), Math.round(this.y)).setDepth((this.derinlik ?? this.y) - 0.5);
     this.golge.setVisible(!(this.eylem && this.derinlik));
   }
@@ -204,7 +226,7 @@ export class Karakter {
     return {
       x: Math.round(this.x), y: Math.round(this.y), yon: this.yon, yuruyor: this.yuruyor,
       eylem: this.eylem?.nesneId ?? null, yerNo: this.eylem?.yerNo ?? null, derinlik: this.derinlik,
-      arac: this.arac,
+      arac: this.arac, zp: this.ziplaSay, kos: !!(this.kosuyor && this.yuruyor),
     };
   }
 }

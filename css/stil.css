@@ -270,3 +270,10 @@ input, textarea { -webkit-user-select: text; user-select: text; touch-action: au
 .barista-mesaj { transform: translate(-50%, -100%); background: #fffaf0; border: 3px solid #2b2a3d; border-radius: 10px; padding: 6px 12px; font-size: 16px; transition: opacity .4s; }
 .barista-mesaj.iyi { color: #1d5a20; } .barista-mesaj.kotu { color: #7a1f2e; }
 .barista-mesaj.sonuyor { opacity: 0; }
+
+/* Koşma / zıplama düğmeleri (sağ alt) */
+#hareket-dugmeleri { position: fixed; z-index: 5; right: max(12px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+#hareket-dugmeleri[hidden] { display: none; }
+#hareket-dugmeleri button { width: 56px; height: 56px; border-radius: 50%; font-size: 26px; padding: 0; background: rgba(29, 22, 38, 0.72); border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.35); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+#hareket-dugmeleri button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#kos-dugmesi.acik { background: #e8604c; }

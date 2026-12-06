@@ -22,6 +22,8 @@ import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
+import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
+import { dogaKur } from "../doga.js";
 import { golDokunuldu } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
 import { kuryeBaslat, kuryeGuncelle, kuryeBekleyen } from "../kurye.js";
@@ -120,6 +122,8 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Kontroller ---
     this.dokunmatik = new Dokunmatik(this, (x, y) => this.dokunuldu(x, y));
+    hareketKur(this);
+    dogaKur(this);
 
     UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
     muzikCal(d.muzik);
@@ -668,7 +672,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     this.ben.joystick = this.dokunmatik.yon();
     const eylem = this.ben.eylem;
+    hareketOnce(this);
     const sonuc = this.ben.guncelle(dt);
+    hareketSonra(this, dt);
     if (eylem) {
       const n = this.nesneler[eylem.nesneId];
       const oran = dt / n.eylem.sure;
@@ -680,7 +686,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (sonuc === "bitti") { efekt("tamam"); UI.bildirim("Tamamlandı ✨"); }
 
     // Adım sesi
-    if (this.ben.yuruyor) { this.sayaclar.adim -= dt; if (this.sayaclar.adim <= 0) { efekt("adim"); this.sayaclar.adim = 320; } }
+    if (this.ben.yuruyor) { this.sayaclar.adim -= dt; if (this.sayaclar.adim <= 0) { efekt("adim"); this.sayaclar.adim = this.ben.kosuyor ? 200 : 320; } }
 
     // Kapıya bastın mı?
     const k = Math.floor(this.ben.y / KARE) * this.G + Math.floor(this.ben.x / KARE);
