@@ -1,22 +1,17 @@
 // ============================================================
-//  ARAYÜZ — Ekrandaki HTML parçaları: ihtiyaç barları,
-//  bildirimler, sevgiliye dokununca açılan menü, karakter seçimi
+//  ARAYÜZ — Ekrandaki HTML parçaları: barlar, para, ayarlar,
+//  bildirimler, menüler, konuşma balonları, gardırop
 // ============================================================
 import { AYARLAR } from "./ayarlar.js";
+import { Durum, depo, sesAyariKaydet } from "./durum.js";
+import { sesSeviyesi, efekt } from "./ses.js";
+import { onizlemeCiz } from "./grafik/karakterCiz.js";
 
-const $ = (secici) => document.querySelector(secici);
+const $ = (s) => document.querySelector(s);
 
-// localStorage bazı tarayıcılarda (gizli sekme vb.) hata verebilir; güvenli sarmalayıcı
-export const depo = {
-  al: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  yaz: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
-  sil: (k) => { try { localStorage.removeItem(k); } catch {} },
-};
-
-// "Kim oynuyor?" ekranı. Seçim telefonda/iPad'de hatırlanır.
+// ---------- Karakter seçimi ----------
 export function karakterSec() {
   return new Promise((coz) => {
-    // Adres çubuğunda ?oyuncu=oyuncu2 yazarsan o karakterle açılır (test için kullanışlı)
     const param = new URLSearchParams(location.search).get("oyuncu");
     if (param && AYARLAR.karakterler[param]) return coz(param);
     const kayitli = depo.al("benimId");
@@ -24,75 +19,155 @@ export function karakterSec() {
     const ekran = $("#secim");
     ekran.hidden = false;
     for (const [id, k] of Object.entries(AYARLAR.karakterler)) {
-      const dugme = document.createElement("button");
-      dugme.textContent = k.ad;
-      dugme.style.background = k.renkler.tisort;
-      dugme.onclick = () => {
-        depo.yaz("benimId", id);
-        ekran.hidden = true;
-        coz(id);
-      };
-      $("#secim-dugmeleri").appendChild(dugme);
+      const d = document.createElement("button");
+      const c = document.createElement("canvas");
+      c.width = 16; c.height = 32; c.className = "onizleme";
+      onizlemeCiz(c, k.gorunum);
+      d.append(c, k.ad);
+      d.onclick = () => { depo.yaz("benimId", id); ekran.hidden = true; coz(id); };
+      $("#secim-dugmeleri").appendChild(d);
     }
   });
 }
 
-// İhtiyaç barlarını güncelle (0-100)
-export function barlariGuncelle(ihtiyac) {
+// ---------- Üst bilgi çubuğu ----------
+export function hudGoster() { $("#hud").hidden = false; }
+
+export function barlariGuncelle(ihtiyac, para) {
   for (const [ad, deger] of Object.entries(ihtiyac)) {
     const bar = document.querySelector(`.bar[data-ihtiyac="${ad}"]`);
     if (!bar) continue;
     bar.querySelector(".dolgu").style.width = `${deger}%`;
     bar.classList.toggle("dusuk", deger < 25);
   }
+  $("#para").textContent = `${para} ₺`;
 }
 
-// Sevgilinin çevrimiçi durumu
+export function haritaAdi(ad) { $("#harita-adi").textContent = ad; }
+
 export function partnerDurumu(metin, cevrimici) {
   const el = $("#partner-durum");
   el.textContent = metin;
   el.classList.toggle("cevrimici", cevrimici);
 }
 
-// Kısa süreli bildirim balonu
-let bildirimZamanlayici;
+// ---------- Bildirim ----------
+let bz;
 export function bildirim(metin) {
   const el = $("#bildirim");
   el.textContent = metin;
   el.classList.add("gorunur");
-  clearTimeout(bildirimZamanlayici);
-  bildirimZamanlayici = setTimeout(() => el.classList.remove("gorunur"), 2800);
+  clearTimeout(bz);
+  bz = setTimeout(() => el.classList.remove("gorunur"), 2800);
 }
 
-// Sevgiliye dokununca açılan seçenekler
-// secenekler: [{ yazi: "Sarıl 🤗", fn: () => {...} }, ...]
-export function menuAc(secenekler) {
+// ---------- Seçenek menüsü ----------
+export function menuAc(baslik, secenekler) {
   const menu = $("#menu");
   menu.innerHTML = "";
+  if (baslik) { const b = document.createElement("div"); b.className = "menu-baslik"; b.textContent = baslik; menu.appendChild(b); }
   for (const s of [...secenekler, { yazi: "Vazgeç", fn: () => {} }]) {
     const d = document.createElement("button");
     d.textContent = s.yazi;
-    d.onclick = (e) => {
-      e.stopPropagation();
-      menu.hidden = true;
-      s.fn();
-    };
+    d.onclick = (e) => { e.stopPropagation(); efekt("tik"); menu.hidden = true; s.fn(); };
     menu.appendChild(d);
   }
   menu.hidden = false;
 }
+export const menuKapat = () => ($("#menu").hidden = true);
 
-// Ayarlar düğmesi: karakter değiştir (yanlışlıkla basılmasın diye iki kez dokun)
-export function ayarDugmesi() {
-  let onay = false;
-  $("#degistir").onclick = () => {
-    if (!onay) {
-      onay = true;
-      bildirim("Karakter değiştirmek için ⚙️'ye tekrar dokun");
-      setTimeout(() => (onay = false), 3000);
-      return;
-    }
-    depo.sil("benimId");
-    location.href = location.pathname; // ?oyuncu=... varsa da temizle
+// ---------- Konuşma balonu (NPC'ler için) ----------
+export function konusma(ekranX, ekranY, metin) {
+  const b = document.createElement("div");
+  b.className = "balon";
+  b.textContent = metin;
+  b.style.left = `${ekranX}px`;
+  b.style.top = `${ekranY}px`;
+  document.body.appendChild(b);
+  setTimeout(() => b.classList.add("kayboluyor"), 2600);
+  setTimeout(() => b.remove(), 3000);
+}
+
+// ---------- Ayarlar paneli ----------
+export function ayarlarHazirla() {
+  const panel = $("#ayarlar");
+  $("#ayar-dugmesi").onclick = () => { efekt("tik"); panel.hidden = !panel.hidden; };
+  $("#ayar-kapat").onclick = () => { efekt("tik"); panel.hidden = true; };
+
+  const muzik = $("#ayar-muzik"), efektS = $("#ayar-efekt");
+  muzik.value = Durum.ses.muzik * 100;
+  efektS.value = Durum.ses.efekt * 100;
+  const uygula = () => {
+    Durum.ses = { muzik: muzik.value / 100, efekt: efektS.value / 100 };
+    sesSeviyesi(Durum.ses.muzik, Durum.ses.efekt);
+    sesAyariKaydet();
   };
+  muzik.oninput = uygula;
+  efektS.oninput = uygula;
+  efektS.onchange = () => efekt("tik");
+  uygula();
+
+  // Tam ekran (iPad'de "Ana Ekrana Ekle" ile açınca zaten tam ekrandır)
+  $("#ayar-tamekran").onclick = () => {
+    const el = document.documentElement;
+    const tamEkranda = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (tamEkranda) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else bildirim("Tam ekran için: Paylaş → Ana Ekrana Ekle 📲");
+    } catch { bildirim("Tam ekran için: Paylaş → Ana Ekrana Ekle 📲"); }
+  };
+
+  let onay = false;
+  $("#ayar-karakter").onclick = () => {
+    if (!onay) { onay = true; bildirim("Emin misin? Tekrar dokun"); setTimeout(() => (onay = false), 3000); return; }
+    depo.sil("benimId");
+    location.href = location.pathname;
+  };
+}
+
+// ---------- Gardırop ----------
+const SECENEKLER = {
+  "Saç": ["sac.stil", ["kisa", "uzun", "topuz"], ["Kısa", "Uzun", "Topuz"]],
+  "Saç rengi": ["sac.renk", ["#1d1626", "#3b2a20", "#6b3a26", "#b0412e", "#c98b3a", "#e8d27a", "#9a9a9a", "#e88fb8"]],
+  "Ten": ["ten", ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"]],
+  "Üst": ["ust.tip", ["tisort", "kazak", "ceket", "elbise"], ["Tişört", "Kazak", "Ceket", "Elbise"]],
+  "Üst rengi": ["ust.renk", ["#3f7fd9", "#e0607e", "#5fb35f", "#ffd23f", "#8a5fd0", "#ff8f40", "#4ab3a8", "#f4f4f4", "#333344", "#b0303a"]],
+  "Alt": ["alt.tip", ["pantolon", "sort", "etek"], ["Pantolon", "Şort", "Etek"]],
+  "Alt rengi": ["alt.renk", ["#2e3a59", "#3a2b3f", "#5a4636", "#7a3d6b", "#4a6a8a", "#f4f4f4", "#333344", "#e0607e"]],
+  "Ayakkabı": ["ayakkabi", ["#222034", "#5a3a2a", "#f4f4f4", "#b0303a", "#3f7fd9"]],
+  "Aksesuar": ["aksesuar", [null, "fiyonk", "gozluk"], ["Yok", "Fiyonk", "Gözlük"]],
+};
+const yolAl = (o, yol) => yol.split(".").reduce((a, k) => a[k], o);
+const yolYaz = (o, yol, v) => { const k = yol.split("."); k.slice(0, -1).reduce((a, x) => a[x], o)[k.at(-1)] = v; };
+
+export function gardiropAc(gorunum, kaydet) {
+  const panel = $("#gardirop");
+  const g = structuredClone(gorunum);
+  const onizleme = $("#gardirop-onizleme");
+  const govde = $("#gardirop-secenekler");
+  const ciz = () => onizlemeCiz(onizleme, g);
+  govde.innerHTML = "";
+  for (const [baslik, [yol, degerler, adlar]] of Object.entries(SECENEKLER)) {
+    const satir = document.createElement("div");
+    satir.className = "gsatir";
+    satir.innerHTML = `<span>${baslik}</span>`;
+    const kutu = document.createElement("div");
+    degerler.forEach((v, i) => {
+      const d = document.createElement("button");
+      if (adlar) d.textContent = adlar[i];
+      else { d.className = "renk"; d.style.background = v; }
+      const sec = () => kutu.querySelectorAll("button").forEach((b, j) => b.classList.toggle("secili", degerler[j] === yolAl(g, yol)));
+      d.onclick = () => { efekt("tik"); yolYaz(g, yol, v); sec(); ciz(); };
+      kutu.appendChild(d);
+      queueMicrotask(sec);
+    });
+    satir.appendChild(kutu);
+    govde.appendChild(satir);
+  }
+  ciz();
+  $("#gardirop-tamam").onclick = () => { efekt("tamam"); panel.hidden = true; kaydet(g); };
+  $("#gardirop-iptal").onclick = () => { efekt("tik"); panel.hidden = true; };
+  panel.hidden = false;
 }

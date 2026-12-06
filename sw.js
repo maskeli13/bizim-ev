@@ -1,11 +1,14 @@
 // Service worker: oyun dosyalarını iPad'e kaydeder, böylece hızlı açılır.
 // Oyunu güncellediğinde SURUM'u değiştir (v2, v3...) ki yeni dosyalar insin.
-const SURUM = "bizim-ev-v1";
+const SURUM = "bizim-ev-v2";
 const DOSYALAR = [
   "./", "./index.html", "./css/stil.css", "./manifest.webmanifest",
   "./kutuphane/phaser.min.js", "./kutuphane/firebase.js",
-  "./js/oyun.js", "./js/ayarlar.js", "./js/pikselSanat.js", "./js/ev.js",
-  "./js/yolBul.js", "./js/karakter.js", "./js/senkron.js", "./js/arayuz.js",
+  "./js/oyun.js", "./js/ayarlar.js", "./js/durum.js", "./js/ag.js", "./js/ses.js", "./js/arayuz.js",
+  "./js/grafik/karakterCiz.js", "./js/grafik/evCiz.js", "./js/grafik/sehirCiz.js", "./js/grafik/binaIciCiz.js",
+  "./js/grafik/ikonCiz.js", "./js/grafik/yazi.js",
+  "./js/motor/haritaSahnesi.js", "./js/motor/karakter.js", "./js/motor/dokunmatik.js", "./js/motor/yolBul.js",
+  "./js/haritalar/ev.js", "./js/haritalar/sehir.js", "./js/haritalar/binalar.js",
   "./ikonlar/ikon-180.png", "./ikonlar/ikon-192.png", "./ikonlar/ikon-512.png",
 ];
 

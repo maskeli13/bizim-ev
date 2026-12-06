@@ -1,0 +1,472 @@
+// ============================================================
+//  HARİTA SAHNESİ — Her harita (ev, şehir, AVM...) bu sahneyle
+//  çiziliyor. Harita değişince sahne yeni haritayla yeniden başlar.
+// ============================================================
+import { AYARLAR } from "../ayarlar.js";
+import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, benimAd, partnerAd } from "../durum.js";
+import { Ag } from "../ag.js";
+import { efekt, muzikCal } from "../ses.js";
+import * as UI from "../arayuz.js";
+import { karakterDokusuUret, rastgeleGorunum } from "../grafik/karakterCiz.js";
+import { Karakter, KARE, kareMerkezi } from "./karakter.js";
+import { Dokunmatik } from "./dokunmatik.js";
+import ev from "../haritalar/ev.js";
+import sehir from "../haritalar/sehir.js";
+import { avm, sinema, disci } from "../haritalar/binalar.js";
+
+export const HARITALAR = { ev, sehir, avm, sinema, disci };
+
+// Sahneler arası paylaşılan bilgiler
+export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
+
+export class HaritaSahnesi extends Phaser.Scene {
+  constructor() { super("harita"); }
+
+  init(veri) {
+    this.def = HARITALAR[veri.harita] || ev;
+    this.girisAdi = veri.giris;
+    this.baslangicXY = veri.xy;
+    this.gecisYapiliyor = false;
+  }
+
+  create() {
+    Ortak.sahne = this;
+    const d = this.def;
+    this.G = d.plan[0].length;
+    this.Y = d.plan.length;
+    this.nesneler = d.nesneler;
+
+    this._zeminiCiz();
+    this._nesneleriYerlestir();
+
+    // --- Ben ---
+    const [bx, by, byon] = this._baslangicNoktasi();
+    this.ben = new Karakter(this, "ben", [0, 0]);
+    this.ben.x = bx; this.ben.y = by; this.ben.yon = byon;
+    this.kapidaBasladi = true;
+
+    // --- Sevgilim ---
+    this.partner = new Karakter(this, "partner", d.girisler.kapi?.kare ?? [2, 4]);
+    this.partner.gorunur(false);
+    if (!Ag.yerel) {
+      this.partner.uzak = true;
+      if (Ortak.partnerVeri) this.partnerVerisi(Ortak.partnerVeri);
+    } else if (d.ad === "ev") {
+      const bos = this._rastgeleKare(["."]);
+      [this.partner.x, this.partner.y] = kareMerkezi(bos);
+      this.partner.gorunur(true);
+      this.yapayZekaSayac = 1500;
+    }
+
+    // --- NPC'ler ---
+    this.npcler = [];
+    this._npcleriOlustur();
+
+    // --- Kamera ---
+    const cam = this.cameras.main;
+    const W = this.G * KARE, H = this.Y * KARE;
+    const zoom = Math.min(this.scale.width / W, this.scale.height / H);
+    cam.setZoom(zoom > 1 ? Math.min(zoom, 1.5) : 1);
+    const vw = this.scale.width / cam.zoom, vh = this.scale.height / cam.zoom;
+    cam.setBounds(Math.min(0, (W - vw) / 2), Math.min(0, (H - vh) / 2 - 20), Math.max(W, vw), Math.max(H, vh) + 20);
+    cam.startFollow(this.ben.sprite, true, 0.15, 0.15, 0, 16);
+    cam.setRoundPixels(true);
+    cam.fadeIn(250);
+
+    // --- Kontroller ---
+    this.dokunmatik = new Dokunmatik(this, (x, y) => this.dokunuldu(x, y));
+
+    UI.haritaAdi(d.baslik);
+    muzikCal(d.muzik);
+    this.sayaclar = { gonder: 0, kayit: 0, hud: 0, adim: 0 };
+    this.sonGonderilen = "";
+    this._partnerDurumYaz();
+    Ag.canliGonder({ ...this.ben.durum(), harita: d.ad, gorunum: Durum.kayit.gorunum });
+  }
+
+  // ================= HARİTA ÇİZİMİ =================
+  _hucre(s, r) {
+    const h = this.def.plan[r][s];
+    return h; // "X:sinema:kapi" gibi uzun hücreler de olabilir
+  }
+
+  _zeminiCiz() {
+    const d = this.def, G = this.G, Y = this.Y;
+    const anahtar = `zemin_${d.ad}`;
+    if (this.textures.exists(anahtar)) this.textures.remove(anahtar);
+    const doku = this.textures.createCanvas(anahtar, G * KARE, Y * KARE);
+    const ctx = doku.context;
+    this.engel = new Uint8Array(G * Y);
+    this.kapilar = new Map();
+
+    for (let r = 0; r < Y; r++) {
+      for (let s = 0; s < G; s++) {
+        const hucre = this._hucre(s, r);
+        const harf = hucre[0];
+        let karo = d.karolar[harf];
+        let kapi = null;
+        if (harf === "X") { kapi = hucre.length > 1 ? hucre.slice(2) : karo?.kapi; if (!karo) karo = { doku: "kaldirim" }; }
+        if (!karo) karo = { doku: "kenar", engel: true };
+        if (karo.duvar) {
+          const kaynak = this.textures.get(karo.duvar).getSourceImage();
+          ctx.drawImage(kaynak, 0, Math.min(r, 2) * KARE, KARE, KARE, s * KARE, r * KARE, KARE, KARE);
+          this.engel[r * G + s] = 1;
+        } else {
+          let dokuAdi = karo.doku;
+          if (Array.isArray(dokuAdi)) dokuAdi = dokuAdi[(s * 7 + r * 13 + ((s * r) % 5)) % dokuAdi.length];
+          ctx.drawImage(this.textures.get(dokuAdi).getSourceImage(), s * KARE, r * KARE);
+          if (karo.engel) this.engel[r * G + s] = 1;
+        }
+        if (kapi) this.kapilar.set(r * G + s, kapi);
+      }
+    }
+    doku.refresh();
+    this.add.image(0, 0, anahtar).setOrigin(0).setDepth(-100);
+  }
+
+  _alanEngelle(alan) {
+    if (!alan) return;
+    const [s0, r0, w, h] = alan;
+    for (let r = r0; r < r0 + h; r++) for (let s = s0; s < s0 + w; s++) if (r >= 0 && s >= 0 && r < this.Y && s < this.G) this.engel[r * this.G + s] = 1;
+  }
+
+  _nesneleriYerlestir() {
+    this.nesneSpritelari = {};
+    for (const [id, n] of Object.entries(this.def.nesneler)) {
+      const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y);
+      if (n.ayna) sp.setFlipX(true);
+      this.nesneSpritelari[id] = sp;
+      if (n.ust) this.add.image(n.x, n.y, n.ust).setOrigin(0.5, 1).setDepth(n.ustDerinlik ?? n.y + 1);
+      if (n.tabela) { const [t, dx, dy] = n.tabela; this.add.image(n.x + dx, n.y + dy, t).setDepth(n.y + 1); }
+      this._alanEngelle(n.alan);
+    }
+    for (const sus of this.def.susler || []) {
+      const img = this.add.image(sus.x, sus.y, sus.doku);
+      if (sus.orta) img.setOrigin(0.5, 0.5);
+      else if (sus.alt || sus.alan) img.setOrigin(0.5, 1);
+      else img.setOrigin(0, 0);
+      img.setDepth(sus.derinlik ?? (sus.alan ? sus.y : 0));
+      this._alanEngelle(sus.alan);
+    }
+    // Kapı kareleri her zaman yürünebilir
+    for (const k of this.kapilar.keys()) this.engel[k] = 0;
+  }
+
+  yurunebilir(s, r) {
+    return s >= 0 && r >= 0 && s < this.G && r < this.Y && !this.engel[r * this.G + s];
+  }
+
+  _baslangicNoktasi() {
+    const d = this.def;
+    if (this.baslangicXY) {
+      const [x, y] = this.baslangicXY;
+      if (this.yurunebilir(Math.floor(x / KARE), Math.floor(y / KARE))) return [x, y, "on"];
+    }
+    const g = d.girisler[this.girisAdi] || d.girisler.kapi || d.girisler.baslangic || Object.values(d.girisler)[0];
+    const [x, y] = kareMerkezi(g.kare);
+    return [x, y, g.yon || "on"];
+  }
+
+  _rastgeleKare(harfler, merkez = null, yaricap = 999) {
+    for (let deneme = 0; deneme < 200; deneme++) {
+      const s = merkez ? merkez[0] + Phaser.Math.Between(-yaricap, yaricap) : Phaser.Math.Between(0, this.G - 1);
+      const r = merkez ? merkez[1] + Phaser.Math.Between(-yaricap, yaricap) : Phaser.Math.Between(0, this.Y - 1);
+      if (!this.yurunebilir(s, r) || this.kapilar.has(r * this.G + s)) continue;
+      if (harfler.includes(this._hucre(s, r)[0])) return [s, r];
+    }
+    return this.def.girisler.kapi?.kare ?? [2, 4];
+  }
+
+  // ================= NPC'LER =================
+  _npcleriOlustur() {
+    const d = this.def;
+    let tohum = d.ad.length * 31 + 7;
+    const rnd = () => ((tohum = (tohum * 9301 + 49297) % 233280) / 233280);
+    if (d.npc) {
+      for (let i = 0; i < d.npc.adet; i++) {
+        const anahtar = `npc_${d.ad}_${i}`;
+        karakterDokusuUret(this, anahtar, rastgeleGorunum(rnd));
+        const npc = new Karakter(this, anahtar, this._rastgeleKare(d.npc.alanlar));
+        npc.hiz = 35 + Math.random() * 15;
+        npc.laflar = d.npc.laflar;
+        npc.alanlar = d.npc.alanlar;
+        npc.bekleme = Math.random() * 3000;
+        this.npcler.push(npc);
+      }
+    }
+    (d.sabitNpc || []).forEach((t, i) => {
+      const anahtar = `sabitNpc_${d.ad}_${i}`;
+      karakterDokusuUret(this, anahtar, t.gorunum || rastgeleGorunum(rnd));
+      const npc = new Karakter(this, anahtar, t.kare);
+      npc.yon = t.yon;
+      npc.laflar = [t.laf];
+      npc.sabit = true;
+      this.npcler.push(npc);
+    });
+  }
+
+  _npcGuncelle(npc, dt) {
+    if (npc.sabit || npc.konusuyor > 0) { npc.konusuyor = (npc.konusuyor || 0) - dt; npc.guncelle(dt); return; }
+    if (!npc.yol.length) {
+      npc.bekleme -= dt;
+      if (npc.bekleme <= 0) {
+        npc.bekleme = 2000 + Math.random() * 5000;
+        npc.yuru(this._rastgeleKare(npc.alanlar, npc.kare, 10));
+      }
+    }
+    npc.guncelle(dt);
+  }
+
+  // ================= DOKUNMA =================
+  _ekrana(x, y) {
+    const cam = this.cameras.main;
+    const rect = this.game.canvas.getBoundingClientRect();
+    const sc = rect.width / this.scale.width;
+    return [rect.left + (x - cam.worldView.x) * cam.zoom * sc, rect.top + (y - cam.worldView.y) * cam.zoom * sc];
+  }
+
+  dokunuldu(x, y) {
+    if (this.gecisYapiliyor) return;
+    UI.menuKapat();
+    const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
+
+    if (icinde(this.partner.sprite)) return this.partnerMenusu();
+
+    for (const npc of this.npcler) {
+      if (icinde(npc.sprite)) {
+        efekt("bildirim");
+        npc.durdur();
+        npc.konusuyor = 2500;
+        const dx = this.ben.x - npc.x, dy = this.ben.y - npc.y;
+        npc.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
+        const [sx, sy] = this._ekrana(npc.x, npc.y - 36);
+        UI.konusma(sx, sy, Phaser.Utils.Array.GetRandom(npc.laflar));
+        return;
+      }
+    }
+
+    const s = Math.floor(x / KARE), r = Math.floor(y / KARE);
+    // Önce karedeki eşya, sonra görselin kendisi (en öndeki)
+    let hedefId = null;
+    for (const [id, n] of Object.entries(this.def.nesneler)) {
+      if (n.alan && s >= n.alan[0] && s < n.alan[0] + n.alan[2] && r >= n.alan[1] && r < n.alan[1] + n.alan[3]) hedefId = id;
+    }
+    if (!hedefId) {
+      let enOn = -Infinity;
+      for (const [id, sp] of Object.entries(this.nesneSpritelari)) {
+        const n = this.def.nesneler[id];
+        if ((n.eylem || n.bilgi || n.kapiKareleri?.length || n.yonlendir) && icinde(sp) && sp.depth > enOn) { enOn = sp.depth; hedefId = id; }
+      }
+    }
+    if (hedefId) return this.nesneyeGit(hedefId);
+
+    if (this.yurunebilir(s, r)) { efekt("tik"); this.ben.yuru([s, r]); }
+  }
+
+  nesneyeGit(id) {
+    const n = this.def.nesneler[id];
+    if (n.yonlendir) return this.nesneyeGit(n.yonlendir);
+    efekt("tik");
+
+    // Binaya giriş: kapıya yürü (kapıya basınca içeri girilir)
+    if (n.kapiKareleri?.length) {
+      if (!this.ben.yuru(n.kapiKareleri[0])) UI.bildirim("Oraya gidemiyorum 🤔");
+      return;
+    }
+    // Sadece bilgi veren şeyler
+    if (!n.eylem) {
+      const goster = () => { efekt(n.ses || "bildirim"); UI.bildirim(n.bilgi || "…"); };
+      if (n.hedefKare && this.ben.yuru(n.hedefKare, goster)) return;
+      return goster();
+    }
+    // Eylem: sevgilinin kullanmadığı yeri seç
+    const p = this.partner.visible !== false && this.partner.sprite.visible ? this.partner.eylem : null;
+    const dolu = p?.nesneId === id ? p.yerNo : -1;
+    const yerNo = n.yerler.findIndex((_, i) => i !== dolu);
+    if (yerNo < 0) return UI.bildirim(`${partnerAd()} şu an kullanıyor`);
+    const tamam = this.ben.yuru(n.yerler[yerNo].kare, () => {
+      if (n.eylem.panel === "gardirop") {
+        this.ben.yon = n.yerler[yerNo].yon;
+        return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g));
+      }
+      this.ben.eylemBaslat(id, yerNo);
+      if (n.eylem.ses) efekt(n.eylem.ses);
+      UI.bildirim(`${n.eylem.ad}…`);
+    });
+    if (!tamam) UI.bildirim("Oraya gidemiyorum 🤔");
+  }
+
+  gorunumDegisti(g) {
+    Durum.kayit.gorunum = g;
+    karakterDokusuUret(this, "ben", g);
+    durumKaydet();
+    Ag.canliGonder({ gorunum: g });
+    Ag.kayitGonder(Durum.kayit);
+    UI.bildirim("Çok yakıştı! ✨");
+    this.ben.ikonGoster("yildiz");
+  }
+
+  // ================= SEVGİLİYLE ETKİLEŞİM =================
+  partnerMenusu() {
+    efekt("tik");
+    UI.menuAc(partnerAd(), [
+      { yazi: "Sarıl 🤗", fn: () => this.partnereGit("saril") },
+      { yazi: "Öpücük 💋", fn: () => this.partnereGit("opucuk") },
+      { yazi: "El salla 👋", fn: () => this.etkilesim("elsalla") },
+    ]);
+  }
+
+  partnereGit(tip) {
+    const [ps, pr] = this.partner.kare;
+    const komsular = [[ps - 1, pr], [ps + 1, pr], [ps, pr + 1], [ps, pr - 1]].filter(([s, r]) => this.yurunebilir(s, r));
+    komsular.sort((a, b) => Phaser.Math.Distance.Between(...kareMerkezi(a), this.ben.x, this.ben.y) - Phaser.Math.Distance.Between(...kareMerkezi(b), this.ben.x, this.ben.y));
+    for (const k of komsular) if (this.ben.yuru(k, () => this.etkilesim(tip))) return;
+    UI.bildirim("Yanına gidemedim 🥺");
+  }
+
+  etkilesim(tip) {
+    const yakin = Phaser.Math.Distance.Between(this.ben.x, this.ben.y, this.partner.x, this.partner.y) < 36;
+    if (tip !== "elsalla" && !yakin) return UI.bildirim("Biraz daha yaklaş 😊");
+    const dx = this.partner.x - this.ben.x, dy = this.partner.y - this.ben.y;
+    this.ben.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
+    this.etkilesimEfekti(tip, true);
+    Ag.olayGonder({ tip, harita: this.def.ad });
+    if (Ag.yerel) this.time.delayedCall(800, () => this.partner.ikonGoster("kalp"));
+  }
+
+  etkilesimEfekti(tip, benBaslattim) {
+    const kim = benBaslattim ? benimAd() : partnerAd();
+    if (tip === "saril") {
+      efekt("kalp"); this.kalpYagmuru(6); ihtiyacEkle({ sevgi: 30, mutluluk: 5 });
+      UI.bildirim(benBaslattim ? "Sarıldınız 🤗" : `${kim} sana sarıldı 🤗`);
+    } else if (tip === "opucuk") {
+      efekt("opucuk"); this.kalpYagmuru(10); ihtiyacEkle({ sevgi: 40 });
+      UI.bildirim(benBaslattim ? "Öpücük verdin 💋" : `${kim} seni öptü 💋`);
+    } else if (tip === "elsalla") {
+      efekt("elsalla"); (benBaslattim ? this.ben : this.partner).ikonGoster("yildiz"); ihtiyacEkle({ mutluluk: 3 });
+      if (!benBaslattim) UI.bildirim(`${kim} sana el sallıyor 👋`);
+    }
+  }
+
+  kalpYagmuru(adet) {
+    for (let i = 0; i < adet; i++) this.time.delayedCall(i * 180, () => { this.ben.ikonGoster("kalp"); if (this.partner.sprite.visible) this.partner.ikonGoster("kalp"); });
+  }
+
+  // ================= İNTERNETTEN GELENLER =================
+  partnerVerisi(v) {
+    if (!v) return;
+    if (v.gorunum) {
+      const j = JSON.stringify(v.gorunum);
+      if (j !== Ortak.partnerGorunumJson) { Ortak.partnerGorunumJson = j; karakterDokusuUret(this, "partner", v.gorunum); }
+    }
+    const burada = v.harita === this.def.ad && typeof v.x === "number";
+    if (burada && !this.partner.sprite.visible) this.partner.ilkKonum = false;
+    this.partner.uzakDurumUygula(v);
+    this.partner.gorunur(burada);
+    this.partner.sprite.setAlpha(v.cevrimici ? 1 : 0.45);
+    this._partnerDurumYaz();
+  }
+
+  _partnerDurumYaz() {
+    const v = Ortak.partnerVeri;
+    if (Ag.yerel) return UI.partnerDurumu(this.def.ad === "ev" ? `Yerel mod: ${partnerAd()} bilgisayarda` : "Yerel mod", false);
+    if (!v) return UI.partnerDurumu(`${partnerAd()} bekleniyor…`, false);
+    if (!v.cevrimici) return UI.partnerDurumu(`${partnerAd()} çevrimdışı`, false);
+    const yer = HARITALAR[v.harita]?.baslik ?? "?";
+    UI.partnerDurumu(v.harita === this.def.ad ? `${partnerAd()} burada 💕` : `${partnerAd()}: ${yer}`, true);
+  }
+
+  olayGeldi(o) {
+    if (o.harita && o.harita !== this.def.ad) return UI.bildirim(`${partnerAd()} seni özledi 💌 (${HARITALAR[o.harita]?.baslik})`);
+    this.etkilesimEfekti(o.tip, false);
+  }
+
+  // ================= GEÇİŞ =================
+  gecis(hedef) {
+    if (this.gecisYapiliyor) return;
+    this.gecisYapiliyor = true;
+    const [harita, giris] = hedef.split(":");
+    efekt("kapi");
+    this.ben.durdur();
+    this.cameras.main.fadeOut(250, 29, 22, 38);
+    this.cameras.main.once("camerafadeoutcomplete", () => {
+      Durum.kayit.konum = { harita, giris };
+      durumKaydet();
+      this.scene.restart({ harita, giris });
+    });
+  }
+
+  // ================= YEREL MOD YAPAY ZEKASI =================
+  yapayZeka(dt) {
+    const p = this.partner;
+    if (p.eylem || p.yol.length) return;
+    this.yapayZekaSayac -= dt;
+    if (this.yapayZekaSayac > 0) return;
+    this.yapayZekaSayac = Phaser.Math.Between(2500, 6000);
+    const secenekler = Object.keys(this.nesneler).filter((id) => this.nesneler[id].eylem && !this.nesneler[id].eylem.panel);
+    const id = Phaser.Utils.Array.GetRandom(secenekler);
+    const n = this.nesneler[id];
+    const dolu = this.ben.eylem?.nesneId === id ? this.ben.eylem.yerNo : -1;
+    const yerNo = n.yerler.findIndex((_, i) => i !== dolu);
+    if (yerNo >= 0) p.yuru(n.yerler[yerNo].kare, () => p.eylemBaslat(id, yerNo));
+  }
+
+  // ================= HER KARE =================
+  update(_, dt) {
+    dt = Math.min(dt, 100);
+    if (this.gecisYapiliyor) return;
+
+    this.ben.joystick = this.dokunmatik.yon();
+    const eylem = this.ben.eylem;
+    const sonuc = this.ben.guncelle(dt);
+    if (eylem) {
+      const n = this.nesneler[eylem.nesneId];
+      const oran = dt / n.eylem.sure;
+      ihtiyacEkle(n.eylem.etki || {}, oran);
+      const pe = this.partner.sprite.visible ? this.partner.eylem : null;
+      const birlikte = pe && (pe.nesneId === eylem.nesneId || (n.birlikteHerhangi && pe.nesneId.startsWith(n.birlikteHerhangi)));
+      if (n.birlikte && birlikte) ihtiyacEkle(n.birlikte, oran);
+    }
+    if (sonuc === "bitti") { efekt("tamam"); UI.bildirim("Tamamlandı ✨"); }
+
+    // Adım sesi
+    if (this.ben.yuruyor) { this.sayaclar.adim -= dt; if (this.sayaclar.adim <= 0) { efekt("adim"); this.sayaclar.adim = 320; } }
+
+    // Kapıya bastın mı?
+    const k = Math.floor(this.ben.y / KARE) * this.G + Math.floor(this.ben.x / KARE);
+    if (this.kapilar.has(k)) { if (!this.kapidaBasladi) return this.gecis(this.kapilar.get(k)); }
+    else this.kapidaBasladi = false;
+
+    this.partner.guncelle(dt);
+    if (Ag.yerel && this.def.ad === "ev") this.yapayZeka(dt);
+    for (const npc of this.npcler) this._npcGuncelle(npc, dt);
+
+    // İhtiyaçlar zamanla azalır
+    for (const ad of IHTIYACLAR) ihtiyacEkle({ [ad]: -(AYARLAR.azalmaHizi[ad] * dt) / 60000 });
+
+    // Ekrandaki barlar (saniyede 5 kez yeter)
+    this.sayaclar.hud -= dt;
+    if (this.sayaclar.hud <= 0) {
+      this.sayaclar.hud = 200;
+      const ih = Object.fromEntries(Object.entries(Durum.kayit.ihtiyac).map(([a, v]) => [a, Math.round(v)]));
+      UI.barlariGuncelle(ih, Durum.kayit.para);
+    }
+
+    // Konumumu gönder (saniyede ~8 kez, sadece değiştiyse)
+    this.sayaclar.gonder -= dt;
+    if (this.sayaclar.gonder <= 0) {
+      this.sayaclar.gonder = 125;
+      const durum = { ...this.ben.durum(), harita: this.def.ad };
+      const j = JSON.stringify(durum);
+      if (j !== this.sonGonderilen) { this.sonGonderilen = j; Ag.canliGonder(durum); }
+    }
+    // Kalıcı kayıt (3 saniyede bir)
+    this.sayaclar.kayit -= dt;
+    if (this.sayaclar.kayit <= 0) {
+      this.sayaclar.kayit = 3000;
+      Durum.kayit.konum = { harita: this.def.ad, xy: [Math.round(this.ben.x), Math.round(this.ben.y)] };
+      durumKaydet();
+      Ag.kayitGonder(Durum.kayit);
+    }
+  }
+}

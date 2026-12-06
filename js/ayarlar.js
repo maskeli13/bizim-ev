@@ -3,28 +3,42 @@
 // ============================================================
 
 export const AYARLAR = {
-  // İki karakterin isimleri ve görünümleri.
-  // "sac": "kisa" veya "uzun"  |  renkler: CSS renk kodları (#rrggbb)
+  // İki karakterin ismi ve BAŞLANGIÇ görünümü.
+  // (Oyun içinde evdeki gardıroptan da değiştirilebilir.)
+  //  sac.stil: "kisa" | "uzun" | "topuz"
+  //  ust.tip:  "tisort" | "kazak" | "ceket" | "elbise"
+  //  alt.tip:  "pantolon" | "sort" | "etek"
+  //  aksesuar: null | "fiyonk" | "gozluk"
   karakterler: {
     oyuncu1: {
       ad: "Tarık",
-      sac: "kisa",
-      renkler: { sac: "#3b2a20", ten: "#f2c79b", tisort: "#3f7fd9", pantolon: "#2e3a59", ayakkabi: "#222034" },
+      gorunum: {
+        ten: "#f2c79b",
+        sac: { stil: "kisa", renk: "#3b2a20" },
+        ust: { tip: "tisort", renk: "#3f7fd9" },
+        alt: { tip: "pantolon", renk: "#2e3a59" },
+        ayakkabi: "#222034",
+        aksesuar: null,
+      },
     },
     oyuncu2: {
       ad: "Sevgilim", // <-- buraya onun adını yaz :)
-      sac: "uzun",
-      renkler: { sac: "#6b3a26", ten: "#f6d0aa", tisort: "#e0607e", pantolon: "#7a3d6b", ayakkabi: "#4a2440" },
+      gorunum: {
+        ten: "#f6d0aa",
+        sac: { stil: "uzun", renk: "#6b3a26" },
+        ust: { tip: "elbise", renk: "#e0607e" },
+        alt: { tip: "etek", renk: "#e0607e" },
+        ayakkabi: "#4a2440",
+        aksesuar: "fiyonk",
+      },
     },
   },
 
-  // İkinizin buluşacağı "oda". Bu bir şifre gibi davranır:
-  // tahmin edilmesi zor bir şey yaz (örn. "tarik-ve-x-1402-kalp").
+  // İkinizin buluşacağı "oda". Şifre gibi: tahmin edilmesi zor bir şey yaz.
   odaKodu: "bizim-ev-degistir-beni",
 
-  // Firebase ayarları. BOŞ bırakırsan oyun "yerel modda" çalışır:
-  // sevgilinin karakterini bilgisayar oynatır (test için birebir).
-  // Doldurmak için README.md içindeki "Firebase kurulumu" adımlarına bak.
+  // Firebase ayarları. BOŞ bırakırsan oyun "yerel modda" çalışır
+  // (sevgilinin karakterini bilgisayar oynatır). README'deki adımlara bak.
   firebase: {
     apiKey: "",
     authDomain: "",
@@ -35,9 +49,13 @@ export const AYARLAR = {
     appId: "",
   },
 
+  // Başlangıç parası
+  baslangicParasi: 500,
+
   // İhtiyaçların dakikada ne kadar azaldığı (100 üzerinden).
-  azalmaHizi: { aclik: 3, enerji: 2, mutluluk: 2.5, sevgi: 2 },
+  // Oyun kapalıyken azalmaz, kaldığı yerden devam eder.
+  azalmaHizi: { aclik: 2.5, enerji: 1.5, mutluluk: 2, sevgi: 1.5 },
 
   // Karakterin yürüme hızı (piksel / saniye)
-  yurumeHizi: 55,
+  yurumeHizi: 70,
 };

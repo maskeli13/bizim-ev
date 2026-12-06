@@ -1,27 +1,20 @@
 // ============================================================
-//  YOL BULMA — "Genişlik öncelikli arama" (BFS)
-//  Başlangıç karesinden hedefe, engellere çarpmadan en kısa yolu
-//  bulur. Oyun dünyasında en çok kullanılan basit yöntemlerden biri.
+//  YOL BULMA — Genişlik öncelikli arama (BFS)
+//  yurunebilir(s, r): o kareye basılabilir mi?
 // ============================================================
-import { yurunebilir } from "./ev.js";
-
-export function yolBul([bs, br], [hs, hr]) {
+export function yolBul(yurunebilir, [bs, br], [hs, hr], enFazla = 4000) {
   if (!yurunebilir(hs, hr)) return null;
-  const anahtar = (s, r) => `${s},${r}`;
+  const anahtar = (s, r) => s * 10000 + r;
   const nereden = new Map([[anahtar(bs, br), null]]);
   const kuyruk = [[bs, br]];
   const yonler = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-
-  while (kuyruk.length) {
-    const [s, r] = kuyruk.shift();
+  let bas = 0;
+  while (bas < kuyruk.length && nereden.size < enFazla) {
+    const [s, r] = kuyruk[bas++];
     if (s === hs && r === hr) {
-      // Hedefe vardık: geriye doğru yürüyüp yolu oluştur
       const yol = [];
       let k = [s, r];
-      while (k) {
-        yol.unshift(k);
-        k = nereden.get(anahtar(k[0], k[1]));
-      }
+      while (k) { yol.unshift(k); k = nereden.get(anahtar(k[0], k[1])); }
       return yol;
     }
     for (const [ds, dr] of yonler) {
@@ -32,5 +25,5 @@ export function yolBul([bs, br], [hs, hr]) {
       }
     }
   }
-  return null; // ulaşılamıyor
+  return null;
 }

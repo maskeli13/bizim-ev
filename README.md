@@ -2,15 +2,19 @@
 
 İkiniz için yapılmış, Sims tarzı küçük bir ev oyunu. iPad'de Safari'den açılıyor, "Ana Ekrana Ekle" ile uygulama gibi tam ekran çalışıyor. İkiniz farklı yerlerden aynı evde, aynı anda oynuyorsunuz.
 
-**Şu an oyunda olanlar**
-- İki karakter (senin ve onun), kod ile çizilmiş pixel art görünümler
-- Ortak ev: buzdolabı, ocak, çiçek, çift kişilik yatak, kanepe + TV, radyo, kalp halı
-- Dokunarak hareket: boş yere dokun, oraya yürür (eşyaların etrafından dolaşır)
-- Eşyaya dokun, kullanır: atıştır, yemek pişir, çiçek sula, uyu, TV izle, dans et
-- 4 ihtiyaç barı: 🍗 Açlık, ⚡ Enerji, 😊 Mutluluk, 💗 Sevgi (zamanla azalır, 25'in altında kırmızı yanıp söner)
-- Sevgiline dokun: **Sarıl 🤗**, **Öpücük 💋**, **El salla 👋** (ikinizin de ekranında kalpler uçar)
-- Aynı eşyayı **birlikte** kullanırsanız (beraber TV, beraber dans, beraber uyumak) ekstra sevgi puanı
-- Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": sevgilini bilgisayar oynatır, tek başına test edebilirsin.
+**Şu an oyunda olanlar (1. aşama)**
+- 16x32 piksellik detaylı karakterler, evdeki **gardıroptan** saç, ten, kıyafet ve aksesuar değiştirme
+- Büyük ev (mutfak, yatak odası, oturma odası) ve kapıdan çıkınca **şehir**: park, çeşme, yollar, satılık evler, NPC'ler
+- Girilebilen binalar: **AVM** (kıyafet, mobilya ve evcil hayvan dükkanları yakında), **Sinema** (koltuklara oturabilirsiniz), **Dişçi**
+- Kontroller: dokununca oraya yürür. Basılı tutup sürüklersen parmağının altında **joystick** çıkar. Bilgisayarda ok tuşları veya WASD
+- Eşyaları kullanma: atıştır, yemek pişir, kahve yap, masada yemek ye, uyu, TV izle, dans et, kitap oku, çiçek sula
+- 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**, kaldığın yerden devam edersin
+- Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**. Aynı eşyayı birlikte kullanınca ekstra sevgi
+- ⚙️ menüsü: müzik ve efekt sesi ayarı, tam ekran, karakter değiştirme
+- Tüm müzik ve ses efektleri kodla üretiliyor (dosya yok, lisans yok)
+- Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
+
+**Sıradaki aşamalar:** 2) para kazanma, meslekler ve mini oyunlar (ilk olarak dişçi), AVM'de alışveriş · 3) sinemada YouTube linkiyle birlikte film izleme · 4) ev ve araba satın alma, evcil hayvan, bebek
 
 **Maliyet: 0 TL.** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Görseller kodla çizildiği için lisans sorunu yok.
 
@@ -20,6 +24,23 @@
 
 | Dosya | Ne var içinde |
 |---|---|
+| `js/ayarlar.js` | **İlk buraya bak.** İsimler, başlangıç görünümleri, oda kodu, Firebase bilgileri, hızlar |
+| `js/haritalar/ev.js` | Evin planı ve eşyaları (ne nerede, ne işe yarıyor) |
+| `js/haritalar/sehir.js` | Şehir: yollar, binalar, ağaçlar, NPC lafları |
+| `js/haritalar/binalar.js` | AVM, sinema ve dişçinin içi |
+| `js/grafik/karakterCiz.js` | Karakter çizimi (saç stilleri, kıyafetler) |
+| `js/grafik/evCiz.js`, `sehirCiz.js`, `binaIciCiz.js` | Mobilya, bina, ağaç vb. tüm çizimler |
+| `js/grafik/yazi.js` | Tabelalardaki minik piksel yazı tipi |
+| `js/motor/haritaSahnesi.js` | Oyunun kalbi: dokunma, eylemler, kapılar, NPC'ler, senkron |
+| `js/motor/karakter.js` | Yürüme, animasyon, kafa üstü ikonlar |
+| `js/motor/dokunmatik.js` | Dokunma ve joystick |
+| `js/ses.js` | Ses efektleri ve müzikler |
+| `js/durum.js` | Kayıt sistemi (ihtiyaçlar, para, görünüm) |
+| `js/ag.js` | Firebase bağlantısı |
+| `js/arayuz.js`, `css/stil.css` | Üst bar, ayarlar, gardırop, bildirimler |
+| `kutuphane/` | Phaser 3.90 ve Firebase (dokunma, hazır kütüphaneler) |
+
+---|---|
 | `js/ayarlar.js` | **İlk buraya bak.** İsimler, saç/kıyafet renkleri, oda kodu, Firebase bilgileri, hızlar |
 | `js/pikselSanat.js` | Tüm çizimler. Karakterler harf haritası ile, eşyalar dikdörtgenlerle çiziliyor |
 | `js/ev.js` | Odanın planı, eşyaların yeri ve her eşyanın ne işe yaradığı |

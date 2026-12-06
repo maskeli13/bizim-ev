@@ -22,17 +22,39 @@
   <!-- Oyun ekranı (Phaser buraya çizer) -->
   <div id="oyun"></div>
 
-  <!-- Üstteki ihtiyaç barları -->
+  <!-- Üst bilgi çubuğu -->
   <div id="hud" hidden>
     <div class="bar" data-ihtiyac="aclik"><span>🍗</span><div class="ic"><div class="dolgu"></div></div></div>
     <div class="bar" data-ihtiyac="enerji"><span>⚡</span><div class="ic"><div class="dolgu"></div></div></div>
     <div class="bar" data-ihtiyac="mutluluk"><span>😊</span><div class="ic"><div class="dolgu"></div></div></div>
     <div class="bar" data-ihtiyac="sevgi"><span>💗</span><div class="ic"><div class="dolgu"></div></div></div>
-    <div id="partner-durum"></div>
-    <button id="degistir" title="Karakter değiştir">⚙️</button>
+    <div id="para">0 ₺</div>
+    <div id="bilgi"><div id="harita-adi"></div><div id="partner-durum"></div></div>
+    <button id="ayar-dugmesi" aria-label="Ayarlar">⚙️</button>
   </div>
 
-  <!-- Sevgiline dokununca açılan menü -->
+  <!-- Ayarlar -->
+  <div id="ayarlar" class="panel" hidden>
+    <h2>Ayarlar</h2>
+    <label>🎵 Müzik <input id="ayar-muzik" type="range" min="0" max="100" /></label>
+    <label>🔊 Efektler <input id="ayar-efekt" type="range" min="0" max="100" /></label>
+    <button id="ayar-tamekran">⛶ Tam ekran</button>
+    <button id="ayar-karakter">👤 Karakter değiştir</button>
+    <p class="ipucu">Dokun: yürü / kullan. Basılı tutup sürükle: joystick.</p>
+    <button id="ayar-kapat">Kapat</button>
+  </div>
+
+  <!-- Gardırop -->
+  <div id="gardirop" class="panel" hidden>
+    <h2>Gardırop</h2>
+    <div class="gardirop-ic">
+      <canvas id="gardirop-onizleme" width="16" height="32"></canvas>
+      <div id="gardirop-secenekler"></div>
+    </div>
+    <div class="dugmeler"><button id="gardirop-iptal">Vazgeç</button><button id="gardirop-tamam">Giy ✨</button></div>
+  </div>
+
+  <!-- Seçenek menüsü -->
   <div id="menu" hidden></div>
 
   <!-- Kısa bildirimler -->
@@ -45,7 +67,7 @@
     <div id="secim-dugmeleri"></div>
   </div>
 
-  <!-- Oyun motoru: Phaser 3 (kutuphane klasöründe, internetsiz de çalışır) -->
+  <!-- Oyun motoru: Phaser 3.90 (kutuphane klasöründe, internetsiz de çalışır) -->
   <script src="kutuphane/phaser.min.js"></script>
   <script type="module" src="js/oyun.js"></script>
 </body>

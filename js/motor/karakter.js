@@ -1,0 +1,187 @@
+// ============================================================
+//  KARAKTER — Yürüme (dokunarak veya joystick ile), animasyon,
+//  eylemler ve kafa üstü ikonlar. Oyuncular ve NPC'ler kullanır.
+// ============================================================
+import { yolBul } from "./yolBul.js";
+import { AYARLAR } from "../ayarlar.js";
+
+export const KARE = 16;
+// Kare (sütun, satır) -> ayak noktası (piksel)
+export const kareMerkezi = ([s, r]) => [s * KARE + 8, r * KARE + 13];
+
+export class Karakter {
+  // sahne: HaritaSahnesi, dokuAnahtari: karakterCiz'in ürettiği doku öneki
+  constructor(sahne, dokuAnahtari, kare) {
+    this.sahne = sahne;
+    this.doku = dokuAnahtari;
+    [this.x, this.y] = kareMerkezi(kare);
+    this.sprite = sahne.add.sprite(this.x, this.y, `${dokuAnahtari}_on_0`).setOrigin(0.5, 1);
+    this.golge = sahne.add.ellipse(this.x, this.y, 12, 4, 0x000000, 0.2);
+    this.yon = "on";
+    this.yol = [];
+    this.varinca = null;
+    this.eylem = null; // { nesneId, yerNo, gecen, sure }
+    this.yuruyor = false;
+    this.animSayac = 0;
+    this.ikonSayac = 0;
+    this.derinlik = null;
+    this.uzak = false;
+    this.uzakHedef = null;
+    this.hiz = AYARLAR.yurumeHizi;
+    this.joystick = null; // { x, y } -1..1
+  }
+
+  get kare() {
+    if (this.eylem) {
+      const yer = this.sahne.nesneler[this.eylem.nesneId]?.yerler?.[this.eylem.yerNo];
+      if (yer) return yer.kare;
+    }
+    return [Math.floor(this.x / KARE), Math.floor(this.y / KARE)];
+  }
+
+  yuru(hedefKare, varinca = null) {
+    if (this.eylem) this.eylemBitir();
+    const yol = yolBul((s, r) => this.sahne.yurunebilir(s, r), this.kare, hedefKare);
+    if (!yol) return false;
+    yol.shift();
+    this.yol = yol;
+    this.varinca = varinca;
+    if (!yol.length && varinca) { this.varinca = null; varinca(); }
+    return true;
+  }
+
+  durdur() { this.yol = []; this.varinca = null; }
+
+  eylemBaslat(nesneId, yerNo) {
+    const nesne = this.sahne.nesneler[nesneId];
+    const yer = nesne.yerler[yerNo];
+    this.eylem = { nesneId, yerNo, gecen: 0, sure: nesne.eylem.sure };
+    this.yon = yer.yon;
+    if (yer.poz) {
+      [this.x, this.y] = yer.poz;
+      this.derinlik = yer.derinlik ?? this.y + 10;
+    }
+    this.ikonSayac = 0;
+  }
+
+  eylemBitir() {
+    if (!this.eylem) return;
+    const yer = this.sahne.nesneler[this.eylem.nesneId]?.yerler?.[this.eylem.yerNo];
+    if (yer?.poz) [this.x, this.y] = kareMerkezi(yer.kare);
+    this.eylem = null;
+    this.derinlik = null;
+  }
+
+  ikonGoster(ad) {
+    const ikon = this.sahne.add.image(this.x + Phaser.Math.Between(-4, 4), this.y - 34, `ikon_${ad}`).setDepth(5000);
+    this.sahne.tweens.add({ targets: ikon, y: ikon.y - 16, alpha: 0, duration: 1300, ease: "Sine.easeOut", onComplete: () => ikon.destroy() });
+  }
+
+  guncelle(dt) {
+    let sonuc = null;
+    if (this.uzak) this._uzakGuncelle(dt);
+    else sonuc = this._yerelGuncelle(dt);
+    this._ciz(dt);
+    return sonuc;
+  }
+
+  // Ayak noktasının etrafı yürünebilir mi? (joystick çarpışması)
+  _bosMu(x, y) {
+    const s = this.sahne;
+    return [[-4, -2], [4, -2], [-4, 1], [4, 1]].every(([dx, dy]) => s.yurunebilir(Math.floor((x + dx) / KARE), Math.floor((y + dy) / KARE)));
+  }
+
+  _yerelGuncelle(dt) {
+    this.yuruyor = false;
+    const adim = (this.hiz * dt) / 1000;
+
+    // Joystick ile serbest hareket
+    if (this.joystick && (this.joystick.x || this.joystick.y)) {
+      if (this.eylem) this.eylemBitir();
+      this.yol = []; this.varinca = null;
+      const { x: jx, y: jy } = this.joystick;
+      const nx = this.x + jx * adim * 1.15, ny = this.y + jy * adim * 1.15;
+      if (this._bosMu(nx, this.y)) this.x = nx;
+      if (this._bosMu(this.x, ny)) this.y = ny;
+      this.yon = Math.abs(jx) > Math.abs(jy) ? (jx > 0 ? "sag" : "sol") : jy > 0 ? "on" : "arka";
+      this.yuruyor = true;
+    } else if (this.yol.length) {
+      const [hx, hy] = kareMerkezi(this.yol[0]);
+      const dx = hx - this.x, dy = hy - this.y;
+      const mesafe = Math.hypot(dx, dy);
+      if (mesafe <= adim) {
+        this.x = hx; this.y = hy;
+        this.yol.shift();
+        if (!this.yol.length && this.varinca) { const f = this.varinca; this.varinca = null; f(); }
+      } else {
+        this.x += (dx / mesafe) * adim;
+        this.y += (dy / mesafe) * adim;
+        this.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
+      }
+      this.yuruyor = true;
+    }
+
+    if (this.eylem) {
+      this.eylem.gecen += dt;
+      const tanim = this.sahne.nesneler[this.eylem.nesneId].eylem;
+      this._eylemIkonu(dt, tanim);
+      if (this.eylem.gecen >= this.eylem.sure) { this.eylemBitir(); return "bitti"; }
+    }
+    return null;
+  }
+
+  _eylemIkonu(dt, tanim) {
+    this.ikonSayac -= dt;
+    if (this.ikonSayac <= 0 && tanim?.ikon) { this.ikonGoster(tanim.ikon); this.ikonSayac = 1100; }
+  }
+
+  uzakDurumUygula(v) {
+    if (!v || typeof v.x !== "number") return; // henüz konum gelmediyse bekle
+    this.uzakHedef = v;
+    if (!this.ilkKonum) { this.x = v.x; this.y = v.y; this.ilkKonum = true; }
+  }
+
+  _uzakGuncelle(dt) {
+    const v = this.uzakHedef;
+    if (!v) return;
+    const k = Math.min(1, dt / 90);
+    this.x += (v.x - this.x) * k;
+    this.y += (v.y - this.y) * k;
+    if (Math.hypot(v.x - this.x, v.y - this.y) > 80) { this.x = v.x; this.y = v.y; }
+    this.yon = v.yon || "on";
+    this.yuruyor = !!v.yuruyor;
+    this.derinlik = v.derinlik ?? null;
+    const nesne = v.eylem && this.sahne.nesneler[v.eylem];
+    this.eylem = nesne ? { nesneId: v.eylem, yerNo: v.yerNo ?? 0, gecen: 0, sure: 1 } : null;
+    if (nesne) this._eylemIkonu(dt, nesne.eylem);
+  }
+
+  _ciz(dt) {
+    let kare = 0;
+    if (this.yuruyor) { this.animSayac += dt; kare = 1 + (Math.floor(this.animSayac / 150) % 2); }
+    const yonDokusu = this.yon === "sag" || this.yon === "sol" ? "sag" : this.yon;
+    this.sprite.setTexture(`${this.doku}_${yonDokusu}_${kare}`);
+    this.sprite.setFlipX(this.yon === "sol");
+    let y = this.y;
+    if (this.eylem && this.sahne.nesneler[this.eylem.nesneId]?.eylem?.dans) {
+      const t = this.sahne.time.now;
+      y -= Math.abs(Math.sin(t / 150)) * 3;
+      this.sprite.setFlipX(Math.floor(t / 400) % 2 === 0);
+    }
+    this.sprite.setPosition(Math.round(this.x), Math.round(y));
+    this.sprite.setDepth(this.derinlik ?? this.y);
+    this.golge.setPosition(Math.round(this.x), Math.round(this.y)).setDepth((this.derinlik ?? this.y) - 0.5);
+    this.golge.setVisible(!(this.eylem && this.derinlik));
+  }
+
+  gorunur(evet) { this.sprite.setVisible(evet); this.golge.setVisible(evet); }
+
+  yokEt() { this.sprite.destroy(); this.golge.destroy(); }
+
+  durum() {
+    return {
+      x: Math.round(this.x), y: Math.round(this.y), yon: this.yon, yuruyor: this.yuruyor,
+      eylem: this.eylem?.nesneId ?? null, yerNo: this.eylem?.yerNo ?? null, derinlik: this.derinlik,
+    };
+  }
+}
