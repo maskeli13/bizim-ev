@@ -46,6 +46,14 @@ export class Evcil {
     this.sayac = 1000 + Math.random() * 2000;
     this.anim = Math.random() * 1000;
     this.hiz = this.tur === "kedi" ? 38 : 46;
+    this.sahip = null; // gezmeye çıkınca peşinden gittiği karakter (ben ya da partner)
+    this.yolSayaci = 0;
+  }
+
+  // Gezme modu: sahibin peşinden gel
+  takipEt(karakter) {
+    this.sahip = karakter;
+    this.hiz = karakter ? 74 : this.tur === "kedi" ? 38 : 46;
   }
 
   get kare() { return [Math.floor(this.x / KARE), Math.floor(this.y / KARE)]; }
@@ -76,17 +84,41 @@ export class Evcil {
     if (v.tokluk < 25 || z < 0.18) { this.durum = "uyu"; this.sayac = 6000 + Math.random() * 8000; return; }
     if (z < 0.3) { this.durum = this.tur === "kedi" ? "otur" : "bekle"; this.sayac = 3000 + Math.random() * 3000; return; }
     // Sahibine doğru git ya da rastgele dolaş
-    const ben = this.sahne.ben;
+    const ben = this.sahip || this.sahne.ben;
     let hedef;
-    if (z < 0.55 && ben) {
+    if ((z < 0.55 || this.sahip) && ben) {
       const [bs, br] = ben.kare;
       hedef = [bs + Phaser.Math.Between(-2, 2), br + Phaser.Math.Between(1, 2)];
     } else hedef = this.sahne._rastgeleKare(["."], this.kare, 6);
     if (!this.git(hedef)) { this.durum = "bekle"; this.sayac = 1500; }
   }
 
+  // Sahibi uzaklaşınca peşinden koş; arabaya binince kaybolur (arabada gelir)
+  _takip(dt) {
+    const s = this.sahip;
+    const gizli = s.arac || !s.sprite.visible;
+    this.sprite.setVisible(!gizli);
+    this.golge.setVisible(!gizli);
+    const uzak = Math.hypot(s.x - this.x, s.y - this.y);
+    if (gizli || uzak > KARE * 12) {
+      this.x = s.x; this.y = s.y + 4; this.yol = []; this.durum = "bekle"; this.sayac = 800;
+      return gizli;
+    }
+    this.yolSayaci -= dt;
+    if (uzak > KARE * 2 && this.yolSayaci <= 0) {
+      this.yolSayaci = 500;
+      const [bs, br] = s.kare;
+      const arka = { on: [0, -1], arka: [0, 1], sag: [-1, 0], sol: [1, 0] }[s.yon] || [0, 1];
+      for (const h of [[bs + arka[0], br + arka[1]], [bs + 1, br], [bs - 1, br], [bs, br + 1], [bs, br - 1]]) {
+        if (this.sahne.yurunebilir(...h) && this.git(h)) break;
+      }
+    }
+    return false;
+  }
+
   guncelle(dt) {
     this.anim += dt;
+    if (this.sahip && this._takip(dt)) return;
     this.oturma = this.durum === "otur" ? (this.oturma || 0) + dt : 0;
     if (this.durum === "yuru") {
       const hedef = this.yol[0];

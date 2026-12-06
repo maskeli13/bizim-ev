@@ -3,7 +3,7 @@
 //  dolaşma, sevme / mama verme / oynama, açlık ve mutluluk.
 //  Hayvanlar ikinizin ortak malı (OrtakDurum.veri.evciller).
 // ============================================================
-import { Durum, ihtiyacEkle, paraEkle, durumKaydet } from "./durum.js";
+import { Durum, ihtiyacEkle, paraEkle, durumKaydet, partnerAd } from "./durum.js";
 import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
@@ -15,27 +15,76 @@ const EN_FAZLA = 3;
 const MAMA_PAKETI = { adet: 5, fiyat: 60 };
 const AZALMA = { tokluk: 1.2, mutluluk: 0.8 }; // dakikada (sadece oyun açıkken)
 
-// ---------- Evde hayvanları oluştur ----------
-export function evcilleriOlustur(sahne) {
-  sahne.evciller = [];
-  if (sahne.def.ad !== "ev") return;
-  for (const veri of OrtakDurum.veri.evciller) {
-    sahne.evciller.push(new Evcil(sahne, veri, sahne._rastgeleKare(["."])));
-  }
+// ---------- Haritadaki hayvanlar ----------
+// Evde: hepsi dolaşır. Dışarıda: sadece gezmeye çıkarılan (senin ya da sevgilinin peşinde).
+let partnerinEvcili = null; // sevgilinin gezdirdiği hayvanın kimliği
+const gezdirilen = () => Durum.kayit.gezdirilen || null;
+
+function burayaAitMi(sahne, veri) {
+  if (sahne.def.ad === "ev") return true;
+  return veri.id === gezdirilen() || (veri.id === partnerinEvcili && sahne.partner?.sprite.visible);
 }
 
-// Sevgilin hayvan sahiplendiyse (ortak durum değişti) yeniden kur
+function sahibiniBagla(sahne, e) {
+  if (e.veri.id === gezdirilen()) e.takipEt(sahne.ben);
+  else if (e.veri.id === partnerinEvcili && sahne.partner?.sprite.visible) e.takipEt(sahne.partner);
+  else e.takipEt(null);
+}
+
+function yeniEvcil(sahne, veri) {
+  const takip = veri.id === gezdirilen() ? sahne.ben : veri.id === partnerinEvcili ? sahne.partner : null;
+  const kare = takip?.kare || sahne._rastgeleKare(["."]);
+  const e = new Evcil(sahne, veri, kare);
+  sahibiniBagla(sahne, e);
+  return e;
+}
+
+export function evcilleriOlustur(sahne) {
+  sahne.evciller = [];
+  sahne._partnerEvcil = undefined;
+  if (gezdirilen() && !OrtakDurum.veri.evciller.some((v) => v.id === gezdirilen())) Durum.kayit.gezdirilen = null;
+  for (const veri of OrtakDurum.veri.evciller) if (burayaAitMi(sahne, veri)) sahne.evciller.push(yeniEvcil(sahne, veri));
+}
+
+// Sevgilin hayvan sahiplendiyse, biri gezmeye çıktıysa... yeniden kur
 export function evcilleriYenile(sahne) {
   if (!sahne.evciller) return;
   const eski = new Map(sahne.evciller.map((e) => [e.veri.id, e]));
   sahne.evciller = [];
-  if (sahne.def.ad !== "ev") return eski.forEach((e) => e.yokEt());
   for (const veri of OrtakDurum.veri.evciller) {
+    if (!burayaAitMi(sahne, veri)) continue;
     const e = eski.get(veri.id);
-    if (e) { e.veri = veri; eski.delete(veri.id); sahne.evciller.push(e); }
-    else sahne.evciller.push(new Evcil(sahne, veri, sahne._rastgeleKare(["."])));
+    if (e) { e.veri = veri; eski.delete(veri.id); sahibiniBagla(sahne, e); sahne.evciller.push(e); }
+    else sahne.evciller.push(yeniEvcil(sahne, veri));
   }
   eski.forEach((e) => e.yokEt());
+}
+
+// Sevgilinin canlı verisinden: hangi hayvanı gezdiriyor?
+export function partnerEvcilGuncelle(sahne, id) {
+  id = id || null;
+  if (sahne._partnerEvcil === id) return; // her yeni harita sahnesinde bir kez yenilenir
+  sahne._partnerEvcil = id;
+  partnerinEvcili = id;
+  evcilleriYenile(sahne);
+}
+
+function gezmeyeCikar(sahne, e) {
+  const v = e.veri;
+  if (gezdirilen() === v.id) {
+    Durum.kayit.gezdirilen = null;
+    durumKaydet();
+    UI.bildirim(sahne.def.ad === "ev" ? `${v.ad} evde kalacak 🏠` : `${v.ad} eve döndü 🏠`);
+  } else {
+    if (v.id === partnerinEvcili) return UI.bildirim(`${v.ad} şu an ${partnerAd()} ile geziyor 🦮`);
+    Durum.kayit.gezdirilen = v.id;
+    durumKaydet();
+    efekt(e.tur === "kedi" ? "kalp" : "elsalla");
+    UI.bildirim(`${v.ad} artık peşinden geliyor 🐾 Dışarı çıkınca da seninle`);
+    ihtiyacEkle({ mutluluk: 3 });
+    v.mutluluk = Math.min(100, v.mutluluk + 5);
+  }
+  evcilleriYenile(sahne);
 }
 
 // ---------- Her kare ----------
@@ -49,7 +98,7 @@ export function evcilleriGuncelle(sahne, dt) {
     v.mutluluk = Math.max(0, v.mutluluk - (AZALMA.mutluluk * dt) / 60000);
   }
   kayitSayaci -= dt;
-  if (kayitSayaci <= 0) { kayitSayaci = 10000; ortakKaydet(); }
+  if (kayitSayaci <= 0) { kayitSayaci = 60000; ortakKaydet(); }
 }
 
 // ---------- Dokununca ----------
@@ -64,6 +113,7 @@ export function evcilDokunuldu(sahne, x, y) {
     { yazi: "Sev 🤍", fn: () => yaninaGit(sahne, e, () => sev(sahne, e)) },
     { yazi: `Mama ver 🍖 (${OrtakDurum.veri.esyalar.mama} öğün var)`, fn: () => yaninaGit(sahne, e, () => mamaVer(sahne, e)) },
     { yazi: "Oyna 🎾", fn: () => yaninaGit(sahne, e, () => oyna(sahne, e)) },
+    { yazi: gezdirilen() === v.id ? "Eve bırak 🏠" : "Gezmeye çıkar 🦮", fn: () => gezmeyeCikar(sahne, e) },
     { yazi: "Adını değiştir ✏️", fn: () => adDegistir(v) },
   ]);
   return true;

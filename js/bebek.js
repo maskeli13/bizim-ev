@@ -155,7 +155,7 @@ export function bebekGuncelle(sahne, dt) {
 
   for (const [ad, hiz] of Object.entries(AZALMA)) b[ad] = Math.max(0, b[ad] - (hiz * dt) / 60000);
   kayitSayaci -= dt;
-  if (kayitSayaci <= 0) { kayitSayaci = 10000; ortakKaydet(); }
+  if (kayitSayaci <= 0) { kayitSayaci = 60000; ortakKaydet(); }
 
   // Ağlama: bir ihtiyaç çok düşükse arada bir
   const bs = sahne.besik;

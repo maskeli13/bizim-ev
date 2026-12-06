@@ -20,7 +20,7 @@ import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
-import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } from "../evcilIslemleri.js";
+import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, partnerEvcilGuncelle } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci } from "../haritalar/binalar.js";
@@ -509,6 +509,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.partner.uzakDurumUygula(v);
     this.partner.gorunur(burada);
     this.partner.sprite.setAlpha(v.cevrimici ? 1 : 0.45);
+    partnerEvcilGuncelle(this, burada ? v.evcil : null);
     this._partnerDurumYaz();
   }
 
@@ -619,7 +620,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.sayaclar.gonder -= dt;
     if (this.sayaclar.gonder <= 0) {
       this.sayaclar.gonder = 125;
-      const durum = { ...this.ben.durum(), harita: this.def.ad };
+      const durum = { ...this.ben.durum(), harita: this.def.ad, evcil: Durum.kayit.gezdirilen || null };
       const j = JSON.stringify(durum);
       if (j !== this.sonGonderilen) { this.sonGonderilen = j; Ag.canliGonder(durum); }
     }
