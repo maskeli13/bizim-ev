@@ -44,3 +44,36 @@ export const MESLEKLER = {
     ipucu: "AVM'de mobilya dükkanına dokunup kasada mesaiye başla 🧾",
   },
 };
+
+// ---------- Kariyer kademeleri ----------
+// Her başarılı iş (müşteri/sipariş) sayılır; kademe atladıkça maaş artar.
+export const KADEMELER = [
+  { ad: "Stajyer", is: 0, carpan: 1 },
+  { ad: "Çırak", is: 5, carpan: 1.1 },
+  { ad: "Kalfa", is: 15, carpan: 1.25 },
+  { ad: "Usta", is: 35, carpan: 1.5 },
+  { ad: "Efsane", is: 70, carpan: 1.8 },
+];
+
+export function kariyer(kayit, id) {
+  const sayi = kayit.kariyer?.[id] || 0;
+  let i = 0;
+  while (i + 1 < KADEMELER.length && sayi >= KADEMELER[i + 1].is) i++;
+  const sonraki = KADEMELER[i + 1];
+  return { sayi, kademe: KADEMELER[i], sira: i, kalan: sonraki ? sonraki.is - sayi : 0, sonraki };
+}
+
+// Bir işi tamamlandı say, maaşı kademe çarpanıyla döndür. Kademe atladıysa yeni kademeyi de verir.
+export function isTamamlandi(kayit, id, kazanc) {
+  const once = kariyer(kayit, id);
+  kayit.kariyer = kayit.kariyer || {};
+  kayit.kariyer[id] = once.sayi + 1;
+  const sonra = kariyer(kayit, id);
+  return { kazanc: Math.round(kazanc * once.kademe.carpan), terfi: sonra.sira > once.sira ? sonra.kademe : null };
+}
+
+export function kariyerYazisi(kayit, id) {
+  const k = kariyer(kayit, id);
+  const bonus = Math.round((k.kademe.carpan - 1) * 100);
+  return `${k.kademe.ad}${bonus ? ` (+%${bonus} maaş)` : ""}${k.sonraki ? ` · ${k.sonraki.ad} için ${k.kalan} iş daha` : " · en üst kademe 🏆"}`;
+}

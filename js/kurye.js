@@ -10,6 +10,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { KOMSULAR } from "./komsular.js";
 import { aniKaydet } from "./anilar.js";
+import { isTamamlandi } from "./meslekler.js";
 
 const ADRESLER = {
   ev: "Bizim ev 🏡", avm: "AVM 🛍️", apt1: "Mavi apartman", apt2: "Kırmızı apartman", apt3: "Sarı apartman", apt4: "Köşe apartmanı",
@@ -78,7 +79,7 @@ export function kuryeGuncelle(sahne) {
 function teslim(sahne, kalan) {
   const oran = Math.max(0, kalan / aktif.sure);
   const yildiz = oran > 0.45 ? 3 : oran > 0.2 ? 2 : 1;
-  const kazanc = Math.min(150, Math.round(35 + aktif.mesafe * 1.2 + (yildiz === 3 ? 25 : yildiz === 2 ? 10 : 0)));
+  const { kazanc, terfi } = isTamamlandi(Durum.kayit, "kurye", Math.min(150, Math.round(35 + aktif.mesafe * 1.2 + (yildiz === 3 ? 25 : yildiz === 2 ? 10 : 0))));
   paraEkle(kazanc);
   ihtiyacEkle({ enerji: -4, mutluluk: yildiz * 2 });
   Durum.kayit.kazanilan = (Durum.kayit.kazanilan || 0) + kazanc;
@@ -89,7 +90,7 @@ function teslim(sahne, kalan) {
   sahne.ben.ikonGoster("para");
   const kim = aktif.kim;
   bitir();
-  UI.menuAc(`${"⭐".repeat(yildiz)} ${kim}: "Teşekkürler!" +${kazanc} ₺${yildiz === 3 ? " (bahşiş dahil 😍)" : ""}`, [
+  UI.menuAc(`${"⭐".repeat(yildiz)} ${kim}: "Teşekkürler!" +${kazanc} ₺${yildiz === 3 ? " (bahşiş dahil 😍)" : ""}${terfi ? ` 🎉 Terfi! Artık ${terfi.ad} kuryesin, maaşın %${Math.round((terfi.carpan - 1) * 100)} fazla!` : ""}`, [
     { yazi: "Sonraki sipariş 🛵", fn: () => kuryeBaslat(sahne) },
   ]);
 }

@@ -4,7 +4,7 @@
 // ============================================================
 import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
-import { MESLEKLER } from "../meslekler.js";
+import { MESLEKLER, isTamamlandi, kariyerYazisi } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
 import * as UI from "../arayuz.js";
@@ -383,9 +383,9 @@ export class HaritaSahnesi extends Phaser.Scene {
     }
     const meslek = MESLEKLER[n.is];
     if (n.ozel === "isBasvuru") {
-      if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten bu işte çalışıyorsun. ${meslek.ipucu}`);
+      if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten bu işte çalışıyorsun (${kariyerYazisi(Durum.kayit, n.is)}). ${meslek.ipucu}`);
       const eski = MESLEKLER[Durum.kayit.meslek];
-      return UI.menuAc(`${meslek.ad} — ${meslek.aciklama}${eski ? ` (${eski.ad.toLowerCase()} işini bırakırsın)` : ""}`, [{
+      return UI.menuAc(`${meslek.ad} — ${meslek.aciklama} Kariyerin: ${kariyerYazisi(Durum.kayit, n.is)}${eski ? ` (${eski.ad.toLowerCase()} işini bırakırsın, kademen saklanır)` : ""}`, [{
         yazi: "İşe başla ✍️",
         fn: () => {
           Durum.kayit.meslek = n.is;
@@ -412,13 +412,24 @@ export class HaritaSahnesi extends Phaser.Scene {
       tur,
       bitince: (kazanc, yildiz, devam, sonrakiTur) => {
         this.scene.stop(meslek.sahne);
+        let terfi = null;
         if (kazanc > 0) {
+          ({ kazanc, terfi } = isTamamlandi(Durum.kayit, Durum.kayit.meslek, kazanc));
           paraEkle(kazanc);
           ihtiyacEkle({ enerji: -meslek.enerjiMaliyeti, mutluluk: yildiz * 2 - 2 });
           Durum.kayit.kazanilan = (Durum.kayit.kazanilan || 0) + kazanc;
           aniKaydet("maas", meslek.ad);
           durumKaydet();
           Ag.kayitGonder(Durum.kayit);
+        }
+        if (terfi) {
+          this.scene.resume();
+          efekt("tamam");
+          this.ben.ikonGoster("yildiz");
+          return UI.menuAc(`🎉 Terfi! Artık ${terfi.ad} ${meslek.ad.toLowerCase()} oldun. Maaşın %${Math.round((terfi.carpan - 1) * 100)} fazla!`, [
+            ...(devam ? [{ yazi: "Çalışmaya devam ▶️", fn: () => this.mesaiBaslat(meslek, sonrakiTur || 0) }] : []),
+            { yazi: "Harika! 🥳", fn: () => {} },
+          ]);
         }
         if (devam) return this.mesaiBaslat(meslek, sonrakiTur || 0);
         this.scene.resume();
