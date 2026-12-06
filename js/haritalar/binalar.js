@@ -43,9 +43,9 @@ export const avm = {
     bank2: { doku: "bank", x: 304, y: 196, alan: [18, 12, 2, 1] },
   },
   sabitNpc: [
-    { kare: [5, 7], yon: "on", laf: "Yeni sezon renkler geldi! Dükkana dokun 💕" },
-    { kare: [15, 7], yon: "on", laf: "Piyano, akvaryum, oyun konsolu… Dükkana dokun 🛋️" },
-    { kare: [24, 7], yon: "on", laf: "Bir dost sahiplenmeye ne dersin? Dükkana dokun 🐾" },
+    { kare: [5, 7], yon: "on", nesne: "kiyafet", laf: "Yeni sezon renkler geldi! Dükkana dokun 💕" },
+    { kare: [15, 7], yon: "on", nesne: "mobilya", laf: "Piyano, akvaryum, oyun konsolu… Dükkana dokun 🛋️" },
+    { kare: [24, 7], yon: "on", nesne: "hayvan", laf: "Bir dost sahiplenmeye ne dersin? Dükkana dokun 🐾" },
   ],
   npc: { adet: 5, alanlar: ["."], laflar: ["Bu AVM çok büyük!", "İndirim var mı acaba?", "Sinemaya gidiyoruz 🍿", "Ayakkabı bakıyorum 👟"] },
 };
@@ -70,7 +70,7 @@ export const sinema = {
     },
     // Koltuk sıraları aşağıda kodla ekleniyor
   },
-  sabitNpc: [{ kare: [3, 11], yon: "on", laf: "Mısır alır mısınız? 🍿" }],
+  sabitNpc: [{ kare: [3, 11], yon: "on", nesne: "misir", laf: "Mısır alır mısınız? 🍿" }],
 };
 // 3 sıra x 8 koltuk. Her koltuğa oturulabiliyor.
 for (let sira = 0; sira < 3; sira++) {
@@ -105,7 +105,7 @@ export const disci = {
     bekleme2: { doku: "sandalye", x: 136, y: 200, alan: [8, 11, 1, 1] },
   },
   sabitNpc: [
-    { kare: [3, 7], yon: "on", laf: "İş başvurusu için bana dokun 😊", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#4ab3a8", ten: null } },
-    { kare: [12, 6], yon: "on", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
+    { kare: [3, 7], yon: "on", nesne: "resepsiyon", laf: "İş başvurusu için bana dokun 😊", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#4ab3a8", ten: null } },
+    { kare: [12, 6], yon: "on", nesne: "koltuk", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
   ],
 };

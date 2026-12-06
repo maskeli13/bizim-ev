@@ -6,6 +6,7 @@ import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
 import { selfieCek } from "../selfie.js";
 import { yemekPisir } from "../yemek.js";
+import { piyanoAc, piyanoDuyuldu } from "../piyano.js";
 import { zeminiBoya, agacMevsimi, mevsimKur, mevsimBilgi } from "../mevsim.js";
 import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
@@ -260,6 +261,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       npc.yon = t.yon;
       npc.laflar = [t.laf];
       npc.sabit = true;
+      npc.nesne = t.nesne; // dokununca bu nesnenin işi açılsın (ör. resepsiyon → iş başvurusu)
       this.npcler.push(npc);
     });
   }
@@ -305,6 +307,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         npc.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
         const konus = (metin) => { const [sx, sy] = this._ekrana(npc.x, npc.y - 36); UI.konusma(sx, sy, metin); };
         if (npc.komsu) { npc.konusuyor = 6000; return komsuDokunuldu(this, npc, konus); }
+        if (npc.nesne && this.def.nesneler[npc.nesne]) { konus(Phaser.Utils.Array.GetRandom(npc.laflar)); return this.nesneyeGit(npc.nesne); }
         konus(Phaser.Utils.Array.GetRandom(npc.laflar));
         return;
       }
@@ -361,6 +364,10 @@ export class HaritaSahnesi extends Phaser.Scene {
       if (n.eylem.panel === "gardirop") {
         this.ben.yon = n.yerler[yerNo].yon;
         return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g));
+      }
+      if (n.eylem.oyun === "piyano") {
+        this.ben.yon = n.yerler[yerNo].yon;
+        return piyanoAc(this);
       }
       if (n.eylem.oyun === "yemek" && !this._yemekPisiyor) {
         this.ben.yon = n.yerler[yerNo].yon;
@@ -578,6 +585,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   olayGeldi(o) {
     if (o.tip === "mektup") return; // mektubun kendisi ortak durumla gelir
     if (o.tip === "kahve") return this.etkilesimEfekti("kahve", false);
+    if (o.tip === "piyano") return piyanoDuyuldu(this, o);
     if (o.tip === "bebekTeklif") return bebekTeklifiGeldi(this);
     if (o.tip === "bebekEvet") return hamilelikBasla(this, true);
     if (o.tip === "bebekHayir") return UI.bildirim(`${partnerAd()} biraz daha beklemek istiyor 🙂`);

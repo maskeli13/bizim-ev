@@ -101,6 +101,16 @@ const EFEKTLER = {
   matkap: () => ton(900, 0.6, "sawtooth", 0.04, 0, 1100),
 };
 
+// Piyano notası (piyano mini oyunu): yumuşak tını, uzun sönüm
+export function piyanoNotasi(f) {
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    ton(f, 1.3, "triangle", 0.22);
+    ton(f * 2, 0.6, "sine", 0.06);
+    ton(f / 2, 0.9, "sine", 0.05);
+  } catch (e) { /* ses hatası oyunu durdurmasın */ }
+}
+
 export function efekt(ad) {
   if (!ctx || ctx.state !== "running" || !EFEKTLER[ad]) return;
   try { EFEKTLER[ad](); } catch (e) { /* ses hatası oyunu durdurmasın */ }

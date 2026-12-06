@@ -8,6 +8,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { aniKaydet } from "./anilar.js";
+import { urunSatisMenusu } from "./bahce.js";
 
 const MARKET = [
   { ad: "Yiyecek paketi (5 öğün) 🥕", fiyat: 50, ortak: ["yiyecek", 5], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
@@ -47,6 +48,9 @@ export function marketMenusu(sahne) {
       UI.bildirim(u.mesaj(n));
     },
   }));
+  // Bahçeden toplanan ürünler
+  const sepettekiler = Object.values(OrtakDurum.veri.sepet || {}).reduce((a, x) => a + x, 0);
+  secenekler.unshift({ yazi: `🧺 Bahçe ürünlerini sat${sepettekiler ? ` (${sepettekiler})` : ""}`, fn: () => urunSatisMenusu(sahne) });
   // İş: çiçekçi (marketin çiçek tezgahı)
   if (Durum.kayit.meslek === "cicekci") secenekler.unshift({ yazi: "Çiçek tezgahında mesaiye başla 💐", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "cicekci" }) });
   else secenekler.push({ yazi: "Çiçekçi olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "cicekci" }) });

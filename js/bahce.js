@@ -146,9 +146,12 @@ export function parselMenusu(sahne, s, r) {
   const b = BITKILER[p.bitki];
   const oran = buyume(p, simdi);
   if (oran >= 1) {
+    const olgunlar = Object.keys(parseller()).filter((x) => buyume(parseller()[x], simdi) >= 1);
     return UI.menuAc(`${b.ad} olgunlaştı! 🧺`, [
+      { yazi: `Sepete koy 🧺 (sonra markette satarsın)`, fn: () => hasat(sahne, k, "sepet") },
+      ...(olgunlar.length > 1 ? [{ yazi: `Olgun olanların hepsini topla (${olgunlar.length}) 🧺`, fn: () => olgunlar.forEach((x, i) => hasat(sahne, x, "sepet", i > 0)) }] : []),
       { yazi: `Buzdolabına koy (+${b.yiyecek} öğün) 🧊`, fn: () => hasat(sahne, k, "yiyecek") },
-      { yazi: `Markete sat (+${b.satis} ₺) 💰`, fn: () => hasat(sahne, k, "sat") },
+      { yazi: `Hemen sat (+${satisFiyati(p.bitki)} ₺) 💰`, fn: () => hasat(sahne, k, "sat") },
     ]);
   }
   const kalan = (1 - oran) * b.sure;
@@ -180,7 +183,7 @@ function sula(sahne, anahtarlar) {
   UI.bildirim(n > 1 ? `${n} bitki sulandı 💧 6 saat boyunca büyüyecekler` : "Sulandı 💧 6 saat boyunca büyüyecek");
 }
 
-function hasat(sahne, k, ne) {
+function hasat(sahne, k, ne, sessiz = false) {
   const p = parseller()[k];
   if (!p || buyume(p) < 1) return;
   const b = BITKILER[p.bitki];
@@ -188,9 +191,15 @@ function hasat(sahne, k, ne) {
   if (ne === "yiyecek") {
     OrtakDurum.veri.esyalar.yiyecek = (OrtakDurum.veri.esyalar.yiyecek || 0) + b.yiyecek;
     UI.bildirim(`${b.ad} buzdolabına kondu 🧊 (${OrtakDurum.veri.esyalar.yiyecek} öğün)`);
+  } else if (ne === "sepet") {
+    const sepet = (OrtakDurum.veri.sepet ||= {});
+    sepet[p.bitki] = (sepet[p.bitki] || 0) + 1;
+    const toplam = Object.values(sepet).reduce((a, x) => a + x, 0);
+    if (!sessiz) UI.bildirim(`${b.ad} sepete kondu 🧺 (sepette ${toplam} ürün) Markette satabilirsin`);
+    else UI.bildirim(`Hepsi toplandı 🧺 Sepette ${toplam} ürün var, markette satabilirsin`);
   } else {
-    paraEkle(b.satis);
-    UI.bildirim(`${b.ad} satıldı +${b.satis} ₺ 💰`);
+    paraEkle(satisFiyati(p.bitki));
+    UI.bildirim(`${b.ad} satıldı +${satisFiyati(p.bitki)} ₺ 💰`);
   }
   ihtiyacEkle({ mutluluk: 8 });
   aniKaydet("hasat", b.ad);
@@ -199,3 +208,36 @@ function hasat(sahne, k, ne) {
   sahne.ben.ikonGoster(ne === "sat" ? "para" : "yemek");
 }
 
+
+// ---------- Satış (market) ----------
+// Mevsimine göre fiyat: kışın taze ürün az, daha pahalı; yazın bol, biraz ucuz
+const FIYAT_CARPANI = { ilkbahar: 1, yaz: 0.9, sonbahar: 1.1, kis: 1.3 };
+export const satisFiyati = (id) => Math.round(BITKILER[id].satis * FIYAT_CARPANI[mevsim()]);
+
+export function urunSatisMenusu(sahne) {
+  const sepet = (OrtakDurum.veri.sepet ||= {});
+  const urunler = Object.entries(sepet).filter(([id, n]) => n > 0 && BITKILER[id]);
+  if (!urunler.length) return UI.menuAc("🧺 Sepetin boş. Bahçede olgunlaşan ürünleri \"Sepete koy\" deyip buraya getir", []);
+  const toplam = urunler.reduce((a, [id, n]) => a + satisFiyati(id) * n, 0);
+  const sat = (liste) => {
+    let kazanc = 0;
+    for (const [id, n] of liste) { kazanc += satisFiyati(id) * n; sepet[id] -= n; }
+    paraEkle(kazanc);
+    kaydet(sahne);
+    efekt("para");
+    sahne.ben.ikonGoster("para");
+    UI.bildirim(`Satıldı! +${kazanc} ₺ 💰`);
+  };
+  const m = mevsimBilgi(), c = FIYAT_CARPANI[mevsim()];
+  UI.menuAc(`🧺 Bahçe ürünlerini sat · ${m.ikon} ${m.ad} fiyatları${c !== 1 ? ` (%${Math.round((c - 1) * 100) > 0 ? "+" : ""}${Math.round((c - 1) * 100)})` : ""}`, [
+    { yazi: `Hepsini sat — ${toplam} ₺ 💰`, fn: () => sat(urunler) },
+    ...urunler.map(([id, n]) => ({ yazi: `${BITKILER[id].ad} ×${n} — tanesi ${satisFiyati(id)} ₺`, fn: () => sat([[id, 1]]) })),
+    { yazi: "Hepsini buzdolabına koy 🧊", fn: () => {
+      let o = 0;
+      for (const [id, n] of urunler) { o += BITKILER[id].yiyecek * n; sepet[id] = 0; }
+      OrtakDurum.veri.esyalar.yiyecek = (OrtakDurum.veri.esyalar.yiyecek || 0) + o;
+      kaydet(sahne); efekt("pop");
+      UI.bildirim(`Buzdolabına +${o} öğün 🧊`);
+    } },
+  ]);
+}

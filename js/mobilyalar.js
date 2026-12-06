@@ -18,12 +18,12 @@ export const MOBILYALAR = {
     nesne: {
       doku: "piyano", x: 360, y: 190, alan: [21, 10, 3, 2],
       yerler: [{ kare: [22, 12], yon: "arka" }],
-      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 } },
+      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 }, oyun: "piyano" },
     },
     kucuk: {
       doku: "piyano", x: 56, y: 78, alan: [2, 3, 3, 2],
       yerler: [{ kare: [3, 5], yon: "arka" }],
-      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 } },
+      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 }, oyun: "piyano" },
     },
   },
   akvaryum: {
