@@ -12,7 +12,7 @@
 - **Sevgilinle:** sarıl, öp, el salla, **birlikte dans et**, çiçek / çikolata ver, bebek iste
 - **Market:** yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
 - **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
-- **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo), **pet shop** (kedi, köpek, mama)
+- **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo; satın aldığınız diğer evlere de gönderilebilir), **pet shop** (kedi, köpek, mama)
 - **Evcil hayvanlar:** evde dolaşır; sev, mama ver, oyna. Acıkır, ilgi ister. **Gezmeye çıkar** dersen dışarıda da peşinden gelir, sevgilin de görür
 - **Sinema:** perdeye dokun, YouTube linkini yapıştır. Video oyundaki perdenin üstünde açılır; oynat, duraklat, sarma ikinizde aynı anda
 - **Bebek:** evde sevgiline dokun → "Bebeğimiz olsun mu?" O da kabul edince **gerçek saatle 3 saat** sonra doğar (oyun kapalı olsa da). Doğunca ismini koyarsınız; mama, bez ve sevgi ister, ağlar

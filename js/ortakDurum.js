@@ -17,6 +17,7 @@ const yeniOrtak = () => ({
   evler: [], // satın alınan evler (şehirdeki "satilik3" gibi kimlikler)
   araba: null, // satın alınan arabanın dokusu (ör. "arabaKirmizi")
   mobilyalar: [], // AVM'den alınan mobilyalar (mobilyalar.js)
+  evMobilya: {}, // satın alınan evlerdeki mobilyalar { satilik0: ["akvaryum"] }
 });
 
 export const OrtakDurum = { veri: yeniOrtak(), degisince: null };

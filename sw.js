@@ -1,6 +1,6 @@
 // Service worker: oyun dosyalarını iPad'e kaydeder, böylece hızlı açılır.
 // Oyunu güncellediğinde SURUM'u değiştir (v2, v3...) ki yeni dosyalar insin.
-const SURUM = "bizim-ev-v30";
+const SURUM = "bizim-ev-v31";
 const DOSYALAR = [
   "./", "./index.html", "./css/stil.css", "./manifest.webmanifest",
   "./kutuphane/phaser.min.js", "./kutuphane/firebase.js",

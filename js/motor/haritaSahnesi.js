@@ -52,7 +52,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   create() {
     Ortak.sahne = this;
     const d = this.def;
-    mobilyalariYerlestir(d); // evde: alınan mobilyalar
+    mobilyalariYerlestir(d, EvKucuk.sonEv); // evde: alınan mobilyalar
     this.G = d.plan[0].length;
     this.Y = d.plan.length;
     this.nesneler = d.nesneler;
