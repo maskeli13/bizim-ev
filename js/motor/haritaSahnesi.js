@@ -460,7 +460,11 @@ export class HaritaSahnesi extends Phaser.Scene {
   }
 
   mesaiBaslat(meslek, tur = 0) {
-    if (Durum.kayit.ihtiyac.enerji < 15) return UI.bildirim("Çok yorgunsun 😴 Eve gidip biraz uyu");
+    if (Durum.kayit.ihtiyac.enerji < 15) {
+      // Mini oyundan "Sonraki müşteri" ile gelindiyse harita duraklatılmış olabilir: mutlaka devam ettir
+      if (this.scene.isPaused()) this.scene.resume();
+      return UI.bildirim("Mesai bitti, çok yorgunsun 😴 Eve gidip biraz uyu");
+    }
     const tenler = ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"];
     this.ben.durdur();
     this.scene.pause();
