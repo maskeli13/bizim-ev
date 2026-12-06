@@ -129,7 +129,7 @@ export default {
   muzik: "sehir",
   plan: plan.map((satir) => satir),
   karolar: {
-    g: { doku: ["cim0", "cim0", "cim0", "cim1", "cim0", "cim2"] },
+    g: { doku: ["cim0", "cim0", "cim0", "cim0", "cim0", "cim1", "cim0", "cim0", "cim2", "cim0", "cim0"] },
     y: { doku: "yol" }, "-": { doku: "yolYatayCizgi" }, "|": { doku: "yolDikeyCizgi" },
     "=": { doku: "yayaGecidiYatay" }, '"': { doku: "yayaGecidiDikey" },
     k: { doku: "kaldirim" }, p: { doku: "patika" }, w: { doku: "su", engel: true },

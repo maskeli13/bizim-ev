@@ -64,12 +64,8 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Kamera ---
     const cam = this.cameras.main;
-    const W = this.G * KARE, H = this.Y * KARE;
-    const zoom = Math.min(this.scale.width / W, this.scale.height / H);
-    cam.setZoom(zoom > 1 ? Math.min(zoom, 1.5) : 1);
-    const vw = this.scale.width / cam.zoom, vh = this.scale.height / cam.zoom;
-    cam.setBounds(Math.min(0, (W - vw) / 2), Math.min(0, (H - vh) / 2 - 20), Math.max(W, vw), Math.max(H, vh) + 20);
-    cam.startFollow(this.ben.sprite, true, 0.15, 0.15, 0, 16);
+    this.kameraAyarla();
+    cam.startFollow(this.ben.sprite, true, 0.15, 0.15, 0, 12);
     cam.setRoundPixels(true);
     cam.fadeIn(250);
 
@@ -82,6 +78,17 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.sonGonderilen = "";
     this._partnerDurumYaz();
     Ag.canliGonder({ ...this.ben.durum(), harita: d.ad, gorunum: Durum.kayit.gorunum });
+  }
+
+  // Ekran boyutu değişince de çağrılır (iPad'i yan/dik çevirince)
+  kameraAyarla() {
+    const cam = this.cameras.main;
+    cam.setSize(this.scale.width, this.scale.height);
+    const W = this.G * KARE, H = this.Y * KARE;
+    const zoom = Math.min(this.scale.width / W, this.scale.height / H);
+    cam.setZoom(zoom > 1 ? Math.min(zoom, 1.6) : 1);
+    const vw = this.scale.width / cam.zoom, vh = this.scale.height / cam.zoom;
+    cam.setBounds(Math.min(0, (W - vw) / 2), Math.min(0, (H - vh) / 2 - 20), Math.max(W, vw), Math.max(H, vh) + 20);
   }
 
   // ================= HARİTA ÇİZİMİ =================

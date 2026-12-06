@@ -46,9 +46,13 @@ async function baslat() {
   Ag.on("olay", (o) => Ortak.sahne?.olayGeldi(o));
   Ag.on("baglanti", (bagli) => { if (!bagli) UI.partnerDurumu("İnternet bağlantısı yok…", false); });
 
-  // Ekran oranına göre oyun genişliği (yükseklik sabit 360 piksel)
-  const yukseklik = 360;
-  const genislik = Math.round(Math.min(Math.max((yukseklik * innerWidth) / innerHeight, 480), 820));
+  // Oyun çözünürlüğü: kısa kenar 270 piksel (Stardew gibi iri pikseller),
+  // uzun kenar ekran oranına göre. iPad dik de yan da tutulabilir.
+  const boyut = () => {
+    const kisa = 270, oran = innerWidth / innerHeight;
+    return oran >= 1 ? [Math.round(Math.min(kisa * oran, 640)), kisa] : [kisa, Math.round(Math.min(kisa / oran, 640))];
+  };
+  const [genislik, yukseklik] = boyut();
 
   const oyun = new Phaser.Game({
     type: Phaser.AUTO,
@@ -63,6 +67,17 @@ async function baslat() {
     scene: [AcilisSahnesi, HaritaSahnesi],
   });
   window.oyun = oyun; // konsoldan kurcalamak için
+
+  // Ekran döndürülünce / boyut değişince oyunu yeniden boyutlandır
+  let zamanlayici;
+  addEventListener("resize", () => {
+    clearTimeout(zamanlayici);
+    zamanlayici = setTimeout(() => {
+      const [w, h] = boyut();
+      oyun.scale.setGameSize(w, h);
+      Ortak.sahne?.kameraAyarla();
+    }, 150);
+  });
 
   // iPad sesi ilk dokunuşta açar
   document.addEventListener("pointerdown", sesKilidiAc);

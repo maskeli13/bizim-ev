@@ -48,21 +48,40 @@ export function sehirDokulari(sahne) {
   const rnd = tohumlu(7);
 
   // ---------- KAROLAR (16x16) ----------
+  // Çimen: koyu tutamlar + açık uçlar (3 çeşit, rastgele dağılıyor)
   for (let i = 0; i < 3; i++) {
     cizimDokusu(sahne, `cim${i}`, 16, 16, (r) => {
-      r(0, 0, 16, 16, "#6cc46c");
-      for (let k = 0; k < 7; k++) r(Math.floor(rnd() * 15), Math.floor(rnd() * 15), 1, 2, k % 2 ? "#58b058" : "#86d886");
-      if (i === 1) { r(4, 6, 2, 2, "#ffffff"); r(5, 5, 1, 1, "#ffd23f"); }
-      if (i === 2) { r(10, 9, 2, 2, "#ff8fb1"); r(3, 3, 2, 2, "#ffd23f"); }
+      r(0, 0, 16, 16, "#6fb04a");
+      for (let k = 0; k < 10; k++) r(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 2, 1, "#79bb52");
+      for (let k = 0; k < 2; k++) {
+        const x = Math.floor(rnd() * 13), y = 2 + Math.floor(rnd() * 12);
+        r(x, y, 1, 2, "#4f8f3a"); r(x + 2, y, 1, 2, "#4f8f3a"); r(x + 1, y + 1, 1, 2, "#4f8f3a"); // "v" tutam
+        r(x, y - 1, 1, 1, "#9ad26a"); r(x + 2, y - 1, 1, 1, "#9ad26a");
+      }
+      if (i === 1) { r(5, 6, 1, 1, "#ffffff"); r(4, 7, 3, 1, "#ffffff"); r(5, 8, 1, 1, "#ffffff"); r(5, 7, 1, 1, "#ffd23f"); }
+      if (i === 2) { r(10, 9, 2, 2, "#ff8fb1"); r(3, 3, 2, 2, "#ffd23f"); r(9, 3, 3, 2, "#8a8a7a"); r(9, 3, 2, 1, "#a8a898"); }
     });
   }
-  S("yol", 16, 16, [[0, 0, 16, 16, "#55556a"], [3, 5, 1, 1, "#4a4a5c"], [11, 12, 1, 1, "#606078"], [8, 2, 1, 1, "#4a4a5c"]]);
-  S("yolYatayCizgi", 16, 16, [[0, 0, 16, 16, "#55556a"], [2, 7, 8, 2, "#f4f4f4"]]);
-  S("yolDikeyCizgi", 16, 16, [[0, 0, 16, 16, "#55556a"], [7, 2, 2, 8, "#f4f4f4"]]);
-  S("yayaGecidiYatay", 16, 16, [[0, 0, 16, 16, "#55556a"], [0, 1, 16, 3, "#f4f4f4"], [0, 7, 16, 3, "#f4f4f4"], [0, 13, 16, 3, "#f4f4f4"]]);
-  S("yayaGecidiDikey", 16, 16, [[0, 0, 16, 16, "#55556a"], [1, 0, 3, 16, "#f4f4f4"], [7, 0, 3, 16, "#f4f4f4"], [13, 0, 3, 16, "#f4f4f4"]]);
-  S("kaldirim", 16, 16, [[0, 0, 16, 16, "#d8cfc4"], [0, 0, 16, 1, "#bfb4a6"], [0, 8, 16, 1, "#bfb4a6"], [0, 0, 1, 8, "#bfb4a6"], [8, 8, 1, 8, "#bfb4a6"], [2, 2, 3, 1, "#e8e0d6"]]);
-  S("patika", 16, 16, [[0, 0, 16, 16, "#e0c890"], [3, 4, 2, 1, "#c8b078"], [10, 11, 3, 1, "#c8b078"], [12, 3, 1, 1, "#f0dca8"]]);
+  cizimDokusu(sahne, "yol", 16, 16, (r) => {
+    r(0, 0, 16, 16, "#5a5866");
+    for (let k = 0; k < 8; k++) r(Math.floor(rnd() * 15), Math.floor(rnd() * 15), 1, 1, k % 2 ? "#4c4a58" : "#686676");
+  });
+  cizimDokusu(sahne, "yolYatayCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(2, 7, 9, 2, "#f0ead8"); r(2, 8, 9, 1, "#d8d0b8"); });
+  cizimDokusu(sahne, "yolDikeyCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(7, 2, 2, 9, "#f0ead8"); r(8, 2, 1, 9, "#d8d0b8"); });
+  S("yayaGecidiYatay", 16, 16, [[0, 0, 16, 16, "#5a5866"], [0, 1, 16, 3, "#f0ead8"], [0, 7, 16, 3, "#f0ead8"], [0, 13, 16, 3, "#f0ead8"]]);
+  S("yayaGecidiDikey", 16, 16, [[0, 0, 16, 16, "#5a5866"], [1, 0, 3, 16, "#f0ead8"], [7, 0, 3, 16, "#f0ead8"], [13, 0, 3, 16, "#f0ead8"]]);
+  // Arnavut kaldırımı
+  cizimDokusu(sahne, "kaldirim", 16, 16, (r) => {
+    r(0, 0, 16, 16, "#a89c8c");
+    for (const [x, y, w, h] of [[0, 0, 7, 7], [8, 0, 8, 7], [0, 8, 4, 8], [5, 8, 7, 8], [13, 8, 3, 8]]) {
+      r(x, y, w - 1, h - 1, "#d8cdbd"); r(x, y, w - 1, 1, "#e8dfd2"); r(x + w - 2, y, 1, h - 1, "#c0b4a4");
+    }
+  });
+  cizimDokusu(sahne, "patika", 16, 16, (r) => {
+    r(0, 0, 16, 16, "#d8b878");
+    for (let k = 0; k < 6; k++) { const x = Math.floor(rnd() * 14), y = Math.floor(rnd() * 14); r(x, y, 2, 1, "#c09a5a"); r(x, y + 1, 2, 1, "#e8cc90"); }
+    r(3, 4, 1, 1, "#a08050"); r(12, 11, 1, 1, "#a08050");
+  });
   S("su", 16, 16, [[0, 0, 16, 16, "#5fb8ff"], [2, 4, 5, 1, "#bfe3ff"], [9, 11, 5, 1, "#bfe3ff"]]);
 
   // ---------- SÜSLER ----------

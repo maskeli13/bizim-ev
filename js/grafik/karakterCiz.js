@@ -1,5 +1,5 @@
 // ============================================================
-//  KARAKTER ÇİZİCİ — 16 x 32 piksel, parça parça kodla çizilir
+//  KARAKTER ÇİZİCİ — 16 x 32 piksel (büyük kafalı, tıknaz), kodla çizilir
 //
 //  Görünüm bir nesne:
 //  {
@@ -26,153 +26,145 @@ export function tonla(hex, oran) {
 }
 
 // Tek bir kare çizer. yon: "on" | "arka" | "sag", kare: 0 duruş, 1-2 adım
+// Oranlar: büyük kafa, kısa gövde (sevimli "chibi" tarzı). Ayaklar en altta (y=31).
 function kareCiz(ctx, g, yon, kare) {
   const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const p = (x, y, c) => r(x, y, 1, 1, c);
 
-  const S = g.ten, s = tonla(g.ten, 0.85);
-  const T = g.ust.renk, t = tonla(T, 0.78);
-  const altRenk = g.ust.tip === "elbise" ? T : g.alt.renk;
-  const P = altRenk, pk = tonla(P, 0.78);
-  const B = g.ayakkabi;
-  const H = g.sac.renk, h = tonla(H, 0.75), hl = tonla(H, 1.35);
-  const uzunKol = g.ust.tip === "kazak" || g.ust.tip === "ceket";
+  const S = g.ten, s = tonla(g.ten, 0.86), sl = tonla(g.ten, 1.12);
+  const T = g.ust.renk, t = tonla(T, 0.78), tl = tonla(T, 1.2);
   const altTip = g.ust.tip === "elbise" ? "etek" : g.alt.tip;
-
-  // Yürürken kol ve bacak kaymaları
+  const P = g.ust.tip === "elbise" ? T : g.alt.renk, pk = tonla(P, 0.78);
+  const B = g.ayakkabi, bk = tonla(B, 0.7);
+  const H = g.sac.renk, h = tonla(H, 0.72), hl = tonla(H, 1.4);
+  const uzunKol = g.ust.tip === "kazak" || g.ust.tip === "ceket";
   const solAdim = kare === 1, sagAdim = kare === 2;
 
   if (yon === "on" || yon === "arka") {
     const on = yon === "on";
-    // --- uzun saç arkada kalan kısım (önden bakınca omuz arkası) ---
-    if (g.sac.stil === "uzun" && on) {
-      r(1, 8, 14, 12, KONTUR);
-      r(2, 8, 12, 11, h);
-    }
-    // --- KAFA ---
-    r(4, 2, 8, 1, KONTUR); p(3, 3, KONTUR); p(12, 3, KONTUR);
-    r(2, 4, 1, 9, KONTUR); r(13, 4, 1, 9, KONTUR);
-    p(3, 13, KONTUR); p(12, 13, KONTUR); r(4, 14, 8, 1, KONTUR);
-    r(4, 3, 8, 1, S); r(3, 4, 10, 9, S); r(4, 13, 8, 1, s);
-    if (on) {
-      r(5, 9, 2, 2, GOZ); p(5, 9, "#ffffff");
-      r(9, 9, 2, 2, GOZ); p(9, 9, "#ffffff");
-      r(4, 11, 2, 1, "#f4a0b0"); r(10, 11, 2, 1, "#f4a0b0");
-      r(7, 12, 2, 1, "#c0505a");
-      if (g.aksesuar === "gozluk") {
-        r(4, 8, 4, 4, KONTUR); r(8, 9, 1, 1, KONTUR); r(9, 8, 4, 4, KONTUR);
-        r(5, 9, 2, 2, "#bfe3ff"); r(10, 9, 2, 2, "#bfe3ff"); p(6, 10, GOZ); p(11, 10, GOZ);
-      }
-    }
+    // Uzun saçın omuz arkasında kalan kısmı
+    if (g.sac.stil === "uzun" && on) { r(0, 10, 16, 16, KONTUR); r(1, 10, 14, 15, h); }
 
-    // --- KOLLAR (gövdenin yanında) ---
+    // --- KOLLAR ---
     const kol = (x, dy) => {
-      r(x - 1, 15 + dy, 3, 9, KONTUR);
-      const kolBoy = uzunKol ? 6 : 3;
-      r(x, 16 + dy, 1, kolBoy, T);
-      r(x, 16 + dy + kolBoy, 1, 7 - kolBoy, S);
+      r(x - 1, 18 + dy, 3, 9, KONTUR);
+      const kb = uzunKol ? 5 : 2;
+      r(x, 19 + dy, 1, kb, T);
+      r(x, 19 + dy + kb, 1, 7 - kb, S);
+      p(x, 25 + dy, s);
     };
     kol(2, solAdim ? 1 : sagAdim ? -1 : 0);
     kol(13, sagAdim ? 1 : solAdim ? -1 : 0);
 
-    // --- GÖVDE ---
-    r(3, 15, 10, 9, KONTUR);
-    r(4, 16, 8, 7, T);
-    r(5, 15, 6, 1, T); // omuz çizgisi yerine kumaş (sakal gibi durmasın)
-    r(4, 22, 8, 1, t);
-    if (on) {
-      r(7, 15, 2, 1, s); // boyun
-      if (g.ust.tip === "ceket") { r(7, 16, 2, 6, "#f4f4f4"); r(6, 16, 1, 6, t); r(9, 16, 1, 6, t); }
-      else if (g.ust.tip === "elbise") { r(5, 16, 6, 1, t); }
-      else r(6, 16, 4, 1, t); // yaka
-    }
-
-    // --- ALT (pantolon / şort / etek) ---
+    // --- BACAKLAR ---
     const bacak = (x, kalk) => {
-      const y = 25 - kalk;
-      r(x - 1, y, 5, 6, KONTUR);
-      if (altTip === "pantolon") { r(x, y, 3, 4, P); p(x + 2, y, pk); }
-      else { r(x, y, 3, altTip === "sort" ? 1 : 0, P); r(x, y + (altTip === "sort" ? 1 : 0), 3, altTip === "sort" ? 3 : 4, S); }
-      r(x, y + 4, 3, 1, B);
+      const y = 27 - kalk;
+      r(x - 1, y - 1, 5, 6 - (kalk ? 0 : 0), KONTUR);
+      if (altTip === "pantolon") r(x, y, 3, 2, P); else r(x, y, 3, 2, S);
+      if (altTip === "pantolon") p(x + 2, y, pk);
+      r(x - 1, y + 2, 4, 2, KONTUR); r(x - (x < 8 ? 0 : -0), y + 2, 3, 1, B); p(x + (x < 8 ? 0 : 2), y + 2, bk);
     };
     bacak(4, solAdim ? 1 : 0);
     bacak(9, sagAdim ? 1 : 0);
-    r(3, 23, 10, 2, KONTUR);
-    r(4, 23, 8, 2, P);
-    r(7, 25, 2, 1, KONTUR);
-    if (altTip === "etek") {
-      r(2, 23, 12, 4, KONTUR);
-      r(3, 23, 10, 3, P);
-      r(3, 25, 10, 1, pk);
-    }
 
-    // --- SAÇ ---
+    // --- GÖVDE ---
+    r(3, 18, 10, 9, KONTUR);
+    r(4, 19, 8, 7, T);
+    r(4, 19, 8, 1, tl);
+    r(10, 20, 2, 5, t);
+    if (on) {
+      if (g.ust.tip === "ceket") { r(7, 19, 2, 6, "#f4f4f4"); r(6, 19, 1, 6, t); r(9, 19, 1, 6, t); }
+      else if (g.ust.tip === "kazak") { r(4, 25, 8, 1, t); r(6, 19, 4, 1, t); }
+      else if (g.ust.tip === "elbise") { r(5, 19, 6, 1, tl); r(7, 21, 2, 1, tl); }
+      else { r(6, 19, 4, 1, t); r(7, 20, 2, 1, t); }
+    }
+    // Kalça / etek
+    r(4, 25, 8, 2, P); r(4, 26, 8, 1, pk);
+    if (altTip === "etek") { r(2, 24, 12, 5, KONTUR); r(3, 24, 10, 4, P); r(3, 27, 10, 1, pk); r(4, 24, 2, 3, tonla(P, 1.15)); }
+    else if (altTip !== "etek") r(7, 27, 2, 1, KONTUR);
+
+    // --- KAFA (büyük) ---
+    r(3, 5, 10, 1, KONTUR); p(2, 6, KONTUR); p(13, 6, KONTUR);
+    r(1, 7, 1, 10, KONTUR); r(14, 7, 1, 10, KONTUR);
+    p(2, 17, KONTUR); p(13, 17, KONTUR); r(3, 18, 10, 1, KONTUR);
+    r(3, 6, 10, 1, S); r(2, 7, 12, 10, S); r(3, 17, 10, 1, s);
+    r(12, 8, 2, 9, s); r(3, 8, 1, 2, sl);
+    if (on) {
+      r(4, 11, 2, 3, GOZ); p(4, 11, "#ffffff"); p(5, 13, "#4a3a5a");
+      r(10, 11, 2, 3, GOZ); p(10, 11, "#ffffff"); p(11, 13, "#4a3a5a");
+      r(3, 14, 2, 1, "#f4a0b0"); r(11, 14, 2, 1, "#f4a0b0");
+      r(7, 15, 2, 1, "#c0505a");
+      if (g.aksesuar === "gozluk") {
+        r(3, 10, 4, 5, KONTUR); r(9, 10, 4, 5, KONTUR); r(7, 11, 2, 1, KONTUR);
+        r(4, 11, 2, 3, "#bfe3ff"); r(10, 11, 2, 3, "#bfe3ff"); p(5, 12, GOZ); p(11, 12, GOZ); p(4, 11, "#ffffff"); p(10, 11, "#ffffff");
+      }
+    }
     sacCiz(r, p, g, on ? "on" : "arka", H, h, hl);
   } else {
     // ========== YANDAN (sağa bakıyor) ==========
-    if (g.sac.stil === "uzun") { r(2, 7, 6, 13, KONTUR); r(3, 7, 4, 12, h); }
-    // Kafa
-    r(5, 2, 7, 1, KONTUR); p(4, 3, KONTUR); p(12, 3, KONTUR);
-    r(3, 4, 1, 9, KONTUR); r(13, 4, 1, 9, KONTUR);
-    p(4, 13, KONTUR); p(12, 13, KONTUR); r(5, 14, 7, 1, KONTUR);
-    r(5, 3, 7, 1, S); r(4, 4, 9, 9, S); r(5, 13, 7, 1, s);
-    r(10, 9, 2, 2, GOZ); p(10, 9, "#ffffff");
-    r(11, 11, 2, 1, "#f4a0b0");
-    if (g.aksesuar === "gozluk") { r(9, 8, 4, 4, KONTUR); r(10, 9, 2, 2, "#bfe3ff"); p(11, 10, GOZ); r(5, 9, 4, 1, KONTUR); }
-
+    if (g.sac.stil === "uzun") { r(1, 10, 7, 15, KONTUR); r(2, 10, 5, 14, h); }
     // Bacaklar
-    const ayak = (x, y, renk) => { r(x - 1, y - 1, 5, 7, KONTUR); r(x, y, 3, 4, renk); r(x, y + 4, 4, 1, B); };
     const bacakRengi = altTip === "pantolon" ? P : S;
-    if (kare === 1) { ayak(4, 25, tonla(bacakRengi, 0.85)); ayak(9, 25, bacakRengi); }
-    else { ayak(6, 25, bacakRengi); }
+    const ayak = (x, y, renk) => { r(x - 1, y - 1, 5, 6, KONTUR); r(x, y, 3, 2, renk); r(x, y + 2, 4, 1, B); r(x + 3, y + 1, 1, 1, KONTUR); };
+    if (kare === 1) { ayak(4, 27, tonla(bacakRengi, 0.85)); ayak(9, 27, bacakRengi); }
+    else ayak(6, 27, bacakRengi);
     // Gövde
-    r(4, 15, 8, 10, KONTUR);
-    r(5, 16, 6, 7, T);
-    r(6, 15, 4, 1, T);
-    r(5, 23, 6, 1, P);
-    if (altTip === "etek") { r(3, 22, 10, 4, KONTUR); r(4, 22, 8, 3, P); }
-    if (altTip === "sort" || altTip === "pantolon") r(5, 23, 6, 1, P);
+    r(4, 18, 8, 9, KONTUR);
+    r(5, 19, 6, 7, T); r(5, 19, 6, 1, tl);
+    r(5, 25, 6, 2, P);
+    if (altTip === "etek") { r(3, 24, 10, 5, KONTUR); r(4, 24, 8, 4, P); r(4, 27, 8, 1, pk); }
     // Kol (öne arkaya sallanır)
     const kx = kare === 1 ? 8 : kare === 2 ? 6 : 7;
-    r(kx - 1, 15, 4, 9, KONTUR);
-    r(kx, 16, 2, uzunKol ? 6 : 3, t);
-    r(kx, uzunKol ? 22 : 19, 2, uzunKol ? 1 : 4, S);
-
+    r(kx - 1, 18, 4, 9, KONTUR);
+    r(kx, 19, 2, uzunKol ? 5 : 2, t);
+    r(kx, uzunKol ? 24 : 21, 2, uzunKol ? 2 : 5, S);
+    // Kafa
+    r(4, 5, 8, 1, KONTUR); p(3, 6, KONTUR); p(12, 6, KONTUR);
+    r(2, 7, 1, 10, KONTUR); r(13, 7, 1, 10, KONTUR);
+    p(3, 17, KONTUR); p(12, 17, KONTUR); r(4, 18, 8, 1, KONTUR);
+    r(4, 6, 8, 1, S); r(3, 7, 10, 10, S); r(4, 17, 8, 1, s);
+    p(14, 12, KONTUR); p(13, 12, S); // burun
+    r(10, 11, 2, 3, GOZ); p(10, 11, "#ffffff");
+    r(11, 14, 2, 1, "#f4a0b0");
+    p(11, 16, "#c0505a");
+    if (g.aksesuar === "gozluk") { r(9, 10, 4, 5, KONTUR); r(10, 11, 2, 3, "#bfe3ff"); p(11, 12, GOZ); r(4, 11, 5, 1, KONTUR); }
     sacCiz(r, p, g, "yan", H, h, hl);
   }
 }
 
-// Saç stilleri
+// Saç stilleri (büyük kafaya göre)
 function sacCiz(r, p, g, yon, H, h, hl) {
   const stil = g.sac.stil;
   if (yon === "on") {
-    // Üst kısım (tüm stillerde ortak)
-    r(4, 1, 8, 1, KONTUR); p(3, 2, KONTUR); p(12, 2, KONTUR);
-    r(2, 3, 1, 6, KONTUR); r(13, 3, 1, 6, KONTUR);
-    r(4, 2, 8, 1, H); r(3, 3, 10, 4, H);
-    r(5, 3, 3, 1, hl);
-    r(3, 7, 4, 1, H); r(10, 7, 3, 1, H); p(3, 8, H); p(12, 8, H);
-    r(7, 7, 3, 1, h);
-    if (stil === "uzun") { r(2, 8, 2, 11, H); r(12, 8, 2, 11, H); r(1, 8, 1, 12, KONTUR); r(14, 8, 1, 12, KONTUR); r(2, 19, 2, 1, KONTUR); r(12, 19, 2, 1, KONTUR); }
-    if (stil === "topuz") { r(5, 0, 6, 1, KONTUR); r(6, -1, 4, 1, KONTUR); r(6, 0, 4, 1, H); p(7, 0, hl); }
+    r(3, 4, 10, 1, KONTUR); p(2, 5, KONTUR); p(13, 5, KONTUR);
+    r(1, 6, 1, 6, KONTUR); r(14, 6, 1, 6, KONTUR);
+    r(3, 5, 10, 1, H); r(2, 6, 12, 4, H);
+    r(4, 6, 3, 1, hl); r(3, 7, 2, 1, hl); r(10, 6, 2, 1, hl);
+    r(2, 10, 4, 1, H); r(9, 10, 5, 1, H); r(6, 10, 3, 1, h);
+    r(2, 11, 1, 2, H); r(13, 11, 1, 2, H); p(5, 11, h); p(9, 11, h);
+    if (stil === "uzun") {
+      r(1, 10, 2, 15, H); r(13, 10, 2, 15, H); r(0, 10, 1, 16, KONTUR); r(15, 10, 1, 16, KONTUR);
+      r(1, 25, 2, 1, KONTUR); r(13, 25, 2, 1, KONTUR); r(1, 14, 1, 6, hl); r(14, 14, 1, 6, h);
+    }
+    if (stil === "topuz") { r(5, 0, 6, 1, KONTUR); r(4, 1, 1, 3, KONTUR); r(11, 1, 1, 3, KONTUR); r(5, 1, 6, 3, H); r(6, 1, 2, 1, hl); }
   } else if (yon === "arka") {
-    r(4, 1, 8, 1, KONTUR); p(3, 2, KONTUR); p(12, 2, KONTUR);
-    r(2, 3, 1, 10, KONTUR); r(13, 3, 1, 10, KONTUR);
-    r(4, 2, 8, 1, H); r(3, 3, 10, 10, H); r(4, 13, 8, 1, h);
-    r(5, 3, 3, 1, hl); r(7, 6, 1, 6, h);
-    if (stil === "uzun") { r(2, 13, 12, 7, KONTUR); r(3, 13, 10, 6, H); r(5, 14, 1, 5, h); r(10, 14, 1, 5, h); }
-    if (stil === "topuz") { r(5, 0, 6, 1, KONTUR); r(6, -1, 4, 1, KONTUR); r(6, 0, 4, 2, H); }
+    r(3, 4, 10, 1, KONTUR); p(2, 5, KONTUR); p(13, 5, KONTUR);
+    r(1, 6, 1, 11, KONTUR); r(14, 6, 1, 11, KONTUR);
+    r(3, 5, 10, 1, H); r(2, 6, 12, 11, H); r(3, 17, 10, 1, h);
+    r(4, 6, 3, 1, hl); r(3, 7, 2, 2, hl); r(8, 8, 1, 8, h); r(5, 12, 1, 4, h); r(11, 11, 1, 5, h);
+    if (stil === "uzun") { r(1, 17, 14, 6, KONTUR); r(2, 17, 12, 5, H); r(5, 18, 1, 4, h); r(10, 18, 1, 4, h); r(3, 18, 1, 3, hl); }
+    if (stil === "topuz") { r(5, 0, 6, 1, KONTUR); r(4, 1, 1, 3, KONTUR); r(11, 1, 1, 3, KONTUR); r(5, 1, 6, 3, H); r(6, 1, 2, 1, hl); }
   } else {
-    r(5, 1, 7, 1, KONTUR); p(4, 2, KONTUR); p(12, 2, KONTUR); r(2, 3, 1, 9, KONTUR);
-    r(5, 2, 7, 1, H); r(3, 3, 10, 4, H); r(3, 7, 5, 4, H); r(4, 11, 3, 1, h);
-    r(10, 7, 3, 1, H); r(6, 3, 3, 1, hl);
-    p(8, 8, h);
-    if (stil === "uzun") { r(3, 11, 4, 8, H); r(2, 12, 1, 8, KONTUR); }
-    if (stil === "topuz") { r(2, 0, 5, 1, KONTUR); r(2, 1, 4, 3, H); r(1, 1, 1, 3, KONTUR); }
+    r(4, 4, 8, 1, KONTUR); p(3, 5, KONTUR); p(12, 5, KONTUR); r(2, 6, 1, 7, KONTUR); r(1, 8, 1, 5, KONTUR);
+    r(4, 5, 8, 1, H); r(3, 6, 10, 4, H); r(2, 8, 6, 6, H); r(3, 14, 4, 1, h);
+    r(10, 10, 3, 1, H); r(5, 6, 3, 1, hl); r(4, 7, 2, 1, hl);
+    p(8, 11, h); r(3, 12, 3, 1, h);
+    if (stil === "uzun") { r(2, 14, 5, 10, H); r(1, 13, 1, 12, KONTUR); r(2, 24, 5, 1, KONTUR); r(3, 16, 1, 6, hl); }
+    if (stil === "topuz") { r(1, 2, 6, 1, KONTUR); r(0, 3, 1, 3, KONTUR); r(1, 3, 5, 3, H); r(2, 3, 2, 1, hl); }
   }
   if (g.aksesuar === "fiyonk") {
     const fx = yon === "yan" ? 3 : 10;
-    if (yon !== "arka" || true) { r(fx, 1, 4, 3, KONTUR); r(fx + 1, 2, 1, 1, "#e83b5a"); r(fx + 3, 2, 1, 1, "#e83b5a"); p(fx + 2, 2, "#a0203a"); }
+    r(fx, 3, 5, 4, KONTUR); r(fx + 1, 4, 1, 2, "#e83b5a"); r(fx + 3, 4, 1, 2, "#e83b5a"); p(fx + 2, 4, "#a0203a"); p(fx + 1, 4, "#ff8fa8");
   }
 }
 
@@ -186,10 +178,7 @@ export function karakterDokusuUret(sahneVeyaOyun, anahtar, gorunum) {
       if (textures.exists(ad)) textures.remove(ad);
       const doku = textures.createCanvas(ad, 16, 32);
       const ctx = doku.context;
-      ctx.save();
-      ctx.translate(0, 1); // topuz için üstte 1 piksel yer
       kareCiz(ctx, gorunum, yon, kare);
-      ctx.restore();
       doku.refresh();
     }
   }
@@ -216,8 +205,5 @@ export function rastgeleGorunum(rnd = Math.random) {
 export function onizlemeCiz(canvas, gorunum, yon = "on") {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.translate(0, 1);
   kareCiz(ctx, gorunum, yon, 0);
-  ctx.restore();
 }
