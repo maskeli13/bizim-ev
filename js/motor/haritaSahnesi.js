@@ -433,6 +433,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       { yazi: "Sarıl 🤗", fn: () => this.partnereGit("saril") },
       { yazi: "Öpücük 💋", fn: () => this.partnereGit("opucuk") },
       { yazi: "El salla 👋", fn: () => this.etkilesim("elsalla") },
+      { yazi: "Dans edelim 💃🕺", fn: () => this.partnereGit("dans") },
       ...(Durum.kayit.canta?.cicek > 0 ? [{ yazi: `Çiçek ver 💐 (${Durum.kayit.canta.cicek})`, fn: () => this.partnereGit("cicek") }] : []),
       ...(bebekTeklifEdilebilir(this) ? [{ yazi: "Bebeğimiz olsun mu? 👶", fn: () => this.partnereGit("bebek") }] : []),
       ...(Durum.kayit.canta?.cikolata > 0 ? [{ yazi: `Çikolata ver 🍫 (${Durum.kayit.canta.cikolata})`, fn: () => this.partnereGit("cikolata") }] : []),
@@ -459,7 +460,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       durumKaydet();
     }
     this.etkilesimEfekti(tip, true);
-    if (["saril", "opucuk", "cicek", "cikolata"].includes(tip)) aniKaydet(tip);
+    if (["saril", "opucuk", "cicek", "cikolata", "dans"].includes(tip)) aniKaydet(tip);
     Ag.olayGonder({ tip, harita: this.def.ad });
     if (Ag.yerel) this.time.delayedCall(800, () => this.partner.ikonGoster("kalp"));
   }
@@ -482,6 +483,13 @@ export class HaritaSahnesi extends Phaser.Scene {
     } else if (tip === "kahve") {
       efekt("kalp"); ihtiyacEkle({ sevgi: 15, enerji: 15 }); this.ben.ikonGoster("kahve");
       UI.bildirim(`${kim} sana kafeden kahve ısmarladı ☕💕`);
+    } else if (tip === "dans") {
+      const bitis = this.time.now + 5200;
+      this.ben.dansBitis = bitis;
+      if (this.partner.sprite.visible) this.partner.dansBitis = bitis;
+      ihtiyacEkle({ mutluluk: 15, sevgi: 15, enerji: -3 });
+      [0, 1300, 2600, 3900].forEach((t) => this.time.delayedCall(t, () => { efekt("nota"); this.ben.ikonGoster("nota"); if (this.partner.sprite.visible) this.partner.ikonGoster(t % 2600 ? "kalp" : "nota"); }));
+      UI.bildirim(benBaslattim ? "Birlikte dans ediyorsunuz 💃🕺" : `${kim} seni dansa kaldırdı 💃🕺`);
     } else if (tip === "elsalla") {
       efekt("elsalla"); (benBaslattim ? this.ben : this.partner).ikonGoster("yildiz"); ihtiyacEkle({ mutluluk: 3 });
       if (!benBaslattim) UI.bildirim(`${kim} sana el sallıyor 👋`);

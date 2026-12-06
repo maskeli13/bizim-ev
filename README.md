@@ -9,6 +9,7 @@
 - 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**
 - Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**, **Çiçek / çikolata ver**. Aynı eşyayı birlikte kullanınca ekstra sevgi
 - **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik), Barista (kahve siparişleri, süt köpürtme) ve Çiçekçi (siparişi aklında tut, buketi hazırla). Dişçide resepsiyona, kafede kafeye, çiçekçi için markete dokunup başvur
+- **Sevgilinle:** sarıl, öp, el salla, **birlikte dans et**, çiçek / çikolata ver, bebek iste
 - **Market:** yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
 - **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
 - **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo), **pet shop** (kedi, köpek, mama)

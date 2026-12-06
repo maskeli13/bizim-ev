@@ -179,6 +179,13 @@ export class Karakter {
     this.sprite.setFrame(kareNo(this.yon, this.yuruyor, this.animSayac));
     this.sprite.setFlipX(false);
     let y = this.y;
+    // Sevgiliyle dans: dönerek zıpla
+    if (this.dansBitis && this.sahne.time.now < this.dansBitis) {
+      const t = this.sahne.time.now;
+      const yonler = ["on", "sag", "arka", "sol"];
+      this.sprite.setFrame(kareNo(yonler[Math.floor(t / 280) % 4], false, this.animSayac));
+      y -= Math.abs(Math.sin(t / 140)) * 4;
+    }
     if (this.eylem && this.sahne.nesneler[this.eylem.nesneId]?.eylem?.dans) {
       const t = this.sahne.time.now;
       y -= Math.abs(Math.sin(t / 150)) * 3;

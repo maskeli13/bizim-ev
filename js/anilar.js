@@ -15,6 +15,7 @@ import * as UI from "./arayuz.js";
 export const ANILAR = [
   { id: "saril", ikon: "🤗", baslik: "İlk sarılma" },
   { id: "opucuk", ikon: "💋", baslik: "İlk öpücük" },
+  { id: "dans", ikon: "💃", baslik: "İlk dans" },
   { id: "cicek", ikon: "💐", baslik: "İlk çiçek" },
   { id: "cikolata", ikon: "🍫", baslik: "İlk çikolata" },
   { id: "kahve", ikon: "☕", baslik: "İlk ısmarlanan kahve" },
