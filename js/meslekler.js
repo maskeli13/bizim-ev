@@ -25,7 +25,7 @@ export const MESLEKLER = {
     sahne: "cicekciOyunu",
     aciklama: "Siparişi aklında tut, buketi hazırla. Buket başına 60-180 ₺.",
     enerjiMaliyeti: 5,
-    ipucu: "Markete dokunup çiçek tezgahında mesaiye başla 💐",
+    ipucu: "Markete gir, çiçek tezgahına dokunup mesaiye başla 💐",
   },
   kurye: {
     ad: "Kurye",

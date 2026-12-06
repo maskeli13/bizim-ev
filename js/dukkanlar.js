@@ -11,11 +11,15 @@ import { aniKaydet } from "./anilar.js";
 import { urunSatisMenusu } from "./bahce.js";
 
 const MARKET = [
-  { ad: "Yiyecek paketi (5 öğün) 🥕", fiyat: 50, ortak: ["yiyecek", 5], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
-  { ad: "Çiçek buketi 💐", fiyat: 40, canta: "cicek", mesaj: () => "Çiçek çantanda 💐 Sevgiline dokunup verebilirsin" },
-  { ad: "Çikolata 🍫", fiyat: 25, canta: "cikolata", mesaj: () => "Çikolata çantanda 🍫 Sevgiline dokunup verebilirsin" },
-  { ad: "Bebek bezi (10 adet) 🧷", fiyat: 60, ortak: ["bez", 10], mesaj: (n) => `Evde ${n} bez var` },
-  { ad: "Bebek maması (5 öğün) 🍼", fiyat: 70, ortak: ["bebekMamasi", 5], mesaj: (n) => `Evde ${n} öğün bebek maması var` },
+  { ad: "Yiyecek paketi (5 öğün) 🥕", reyon: "manav", fiyat: 50, ortak: ["yiyecek", 5], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
+  { ad: "Meyve sepeti (3 öğün) 🍎", reyon: "manav", fiyat: 30, ortak: ["yiyecek", 3], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
+  { ad: "Kahvaltılık (peynir, ekmek, yumurta) 🧀", reyon: "manav", fiyat: 45, ortak: ["yiyecek", 4], mesaj: (n) => `Buzdolabına kondu 🧊 (${n} öğün)` },
+  { ad: "Tek gül 🌹", reyon: "cicek", fiyat: 15, canta: "cicek", mesaj: () => "Gül çantanda 🌹 Sevgiline dokunup verebilirsin" },
+  { ad: "Kutu çikolata (3 adet) 🎁", reyon: "tatli", fiyat: 60, canta: "cikolata", adet: 3, mesaj: () => "3 çikolata çantanda 🍫" },
+  { ad: "Çiçek buketi 💐", reyon: "cicek", fiyat: 40, canta: "cicek", mesaj: () => "Çiçek çantanda 💐 Sevgiline dokunup verebilirsin" },
+  { ad: "Çikolata 🍫", reyon: "tatli", fiyat: 25, canta: "cikolata", mesaj: () => "Çikolata çantanda 🍫 Sevgiline dokunup verebilirsin" },
+  { ad: "Bebek bezi (10 adet) 🧷", reyon: "bebek", fiyat: 60, ortak: ["bez", 10], mesaj: (n) => `Evde ${n} bez var` },
+  { ad: "Bebek maması (5 öğün) 🍼", reyon: "bebek", fiyat: 70, ortak: ["bebekMamasi", 5], mesaj: (n) => `Evde ${n} öğün bebek maması var` },
 ];
 
 const KAFE = [
@@ -32,29 +36,43 @@ function paraYeter(fiyat) {
 }
 function kaydet() { durumKaydet(); Ag.kayitGonder(Durum.kayit); }
 
-export function marketMenusu(sahne) {
+export const REYONLAR = {
+  manav: { ad: "Manav 🍎", laf: "Taze taze meyve sebze! Bahçenden getirdiklerini de alırım 🧺" },
+  cicek: { ad: "Çiçekçi 💐", laf: "Sevgiline çiçek mi bakmıştın? 🌹" },
+  tatli: { ad: "Şekerci 🍫", laf: "Çikolatalarımız çok taze! 🍫" },
+  bebek: { ad: "Bebek reyonu 🍼", laf: "Minikler için her şey burada 👶" },
+};
+
+// reyon verilirse sadece o tezgahın ürünleri (market içinde NPC'lerle), verilmezse hepsi (kasa)
+export function marketMenusu(sahne, reyon) {
   const es = OrtakDurum.veri.esyalar;
-  const secenekler = MARKET.map((u) => ({
+  const secenekler = MARKET.filter((u) => !reyon || u.reyon === reyon).map((u) => ({
     yazi: `${u.ad} — ${u.fiyat} ₺`,
     fn: () => {
       if (!paraYeter(u.fiyat)) return;
       paraEkle(-u.fiyat);
       let n;
       if (u.ortak) { const [ad, adet] = u.ortak; es[ad] = (es[ad] || 0) + adet; n = es[ad]; ortakKaydet(); }
-      if (u.canta) { Durum.kayit.canta[u.canta] = (Durum.kayit.canta[u.canta] || 0) + 1; }
+      if (u.canta) { Durum.kayit.canta[u.canta] = (Durum.kayit.canta[u.canta] || 0) + (u.adet || 1); }
       kaydet();
       efekt("para");
       sahne.ben.ikonGoster("para");
       UI.bildirim(u.mesaj(n));
     },
   }));
-  // Bahçeden toplanan ürünler
-  const sepettekiler = Object.values(OrtakDurum.veri.sepet || {}).reduce((a, x) => a + x, 0);
-  secenekler.unshift({ yazi: `🧺 Bahçe ürünlerini sat${sepettekiler ? ` (${sepettekiler})` : ""}`, fn: () => urunSatisMenusu(sahne) });
+  // Bahçeden toplanan ürünler (manavda)
+  if (!reyon || reyon === "manav") {
+    const sepettekiler = Object.values(OrtakDurum.veri.sepet || {}).reduce((a, x) => a + x, 0);
+    secenekler.unshift({ yazi: `🧺 Bahçe ürünlerini sat${sepettekiler ? ` (${sepettekiler})` : ""}`, fn: () => urunSatisMenusu(sahne) });
+  }
   // İş: çiçekçi (marketin çiçek tezgahı)
-  if (Durum.kayit.meslek === "cicekci") secenekler.unshift({ yazi: "Çiçek tezgahında mesaiye başla 💐", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "cicekci" }) });
-  else secenekler.push({ yazi: "Çiçekçi olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "cicekci" }) });
-  UI.menuAc(`Market 🛒 Buzdolabı: ${es.yiyecek} öğün · Bez: ${es.bez} · Bebek maması: ${es.bebekMamasi}`, secenekler);
+  if (!reyon || reyon === "cicek") {
+    if (Durum.kayit.meslek === "cicekci") secenekler.unshift({ yazi: "Çiçek tezgahında mesaiye başla 💐", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "cicekci" }) });
+    else secenekler.push({ yazi: "Çiçekçi olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "cicekci" }) });
+  }
+  const r = REYONLAR[reyon];
+  const stok = reyon === "bebek" ? `Evde bez: ${es.bez} · Bebek maması: ${es.bebekMamasi}` : reyon === "cicek" || reyon === "tatli" ? `Çantanda: ${Durum.kayit.canta?.cicek || 0} çiçek · ${Durum.kayit.canta?.cikolata || 0} çikolata` : `Buzdolabı: ${es.yiyecek} öğün`;
+  UI.menuAc(`${r ? r.ad : "Market 🛒"} · ${stok} · Paran: ${Durum.kayit.para} ₺`, secenekler);
 }
 
 export function kafeMenusu(sahne) {

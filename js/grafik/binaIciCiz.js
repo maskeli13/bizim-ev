@@ -16,6 +16,18 @@ export function binaIciDokulari(sahne) {
   // Duvarlar (16x48)
   S("duvarAvm", 16, 48, [[0, 0, 16, 48, "#f0e8ff"], [0, 0, 16, 6, "#8a5fd0"], [0, 6, 16, 1, "#a982e8"], [0, 40, 16, 8, "#c8b8e8"], [0, 40, 16, 1, "#ffffff"]]);
   S("duvarSinema", 16, 48, [[0, 0, 16, 48, "#b0303a"], [2, 0, 2, 44, "#8a2030"], [9, 0, 2, 44, "#8a2030"], [0, 44, 16, 4, "#3a1a20"], [0, 0, 16, 3, "#ffd23f"]]);
+  S("marketKaro", 16, 16, [[0, 0, 16, 16, "#f6f1e4"], [0, 0, 8, 8, "#e6efe0"], [8, 8, 8, 8, "#e6efe0"], [0, 0, 16, 1, "#dcd6c4"], [0, 0, 1, 16, "#dcd6c4"]]);
+  S("duvarMarket", 16, 48, [[0, 0, 16, 48, "#fff8e8"], [0, 0, 16, 5, "#2f8a3a"], [0, 5, 8, 4, "#ffffff"], [8, 5, 8, 4, "#e8453c"], [0, 9, 16, 1, "#c8b890"], [0, 40, 16, 8, "#8fc48a"], [0, 40, 16, 1, "#ffffff"]]);
+  if (!sahne.textures.exists("tabelaMarketIc")) { // yeşil tahta tabela
+    const t = sahne.textures.createCanvas("tabelaMarketIc", 92, 24), c = t.context;
+    c.fillStyle = "#5a3a22"; c.fillRect(0, 0, 92, 24);
+    c.fillStyle = "#2f8a3a"; c.fillRect(2, 2, 88, 20);
+    c.fillStyle = "#4cae55"; c.fillRect(2, 2, 88, 2);
+    c.font = "bold 14px monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#1d5a20"; c.fillText("MARKET", 47, 14);
+    c.fillStyle = "#ffffff"; c.fillText("MARKET", 46, 13);
+    t.refresh();
+  }
   S("duvarDisci", 16, 48, [[0, 0, 16, 48, "#d8f0f0"], [0, 26, 16, 18, "#4ab3a8"], [0, 26, 16, 1, "#7fd8cc"], [0, 44, 16, 4, "#2a7a70"]]);
 
   // ---------- AVM ----------

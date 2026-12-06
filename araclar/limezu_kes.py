@@ -94,3 +94,27 @@ for i in range(5):
         tarla.alpha_composite(oto.crop((tx, j * 32, tx + 16, j * 32 + 16)), (i * 16, j * 16))
 tarla.save(os.path.join(CIKTI, "bahceTarla.png"))
 zemin.crop((16, 208, 32, 224)).save(os.path.join(CIKTI, "islakToprak.png"))
+
+# --- Pazar tezgahları (market içi) ---
+tezgah = kes(esya, 192, 240, 48, 64)
+kaydet("tezgahTuruncu", tezgah)
+for ad, y in [("tezgahYesil", 304), ("tezgahMavi", 337), ("tezgahPembe", 369)]:
+    t = tezgah.copy()
+    tente = kes(esya, 192, y, 48, 33)
+    t.paste((0, 0, 0, 0), (0, 0, 48, 33)); t.alpha_composite(tente, (0, 0))
+    kaydet(ad, t)
+kaydet("kasaTezgahi", kes(esya, 192, 402, 48, 63))
+kaydet("kara_tahta", kes(esya, 256, 440, 15, 25))
+
+# --- Ürün ikonları (tezgahların üstüne dizilir) ---
+IKON = os.path.join(FARM, "Icons", "Icons_16x16", "Icons_16x16_Singles")
+for ad, dosya in {
+    "ikon_elma": "Icons_16x16_Crops_Apple.png", "ikon_domates": "Icons_16x16_Crops_Tomato.png",
+    "ikon_karpuz": "Icons_16x16_Crops_Watermelon.png", "ikon_balkabagi": "Icons_16x16_Crops_Pumpkin.png",
+    "ikon_cilek": "Icons_16x16_Crops_Strawberry.png", "ikon_marul": "Icons_16x16_Crops_Lettuce.png",
+    "ikon_portakal": "Icons_16x16_Crops_Orange.png", "ikon_havuc": "Icons_16x16_Crops_ Carrot.png",
+    "ikon_ekmek": "Icons_16x16_Food_Baguette.png", "ikon_peynir": "Icons_16x16_Food_Cheese.png",
+    "ikon_kruvasan": "Icons_16x16_Food_Croissant.png", "ikon_kahve": "Icons_16x16_Food_Coffee.png",
+    "ikon_yumurta": "Icons_16x16_Food_Egg.png", "ikon_uzum": "Icons_16x16_Crops_Grapes.png",
+}.items():
+    kaydet(ad, Image.open(os.path.join(IKON, dosya)).convert("RGBA"))

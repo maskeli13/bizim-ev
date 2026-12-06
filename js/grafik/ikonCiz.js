@@ -27,6 +27,11 @@ const IKONLAR = {
   kahve: { h: [".W.W..", "..W...", "OOOOO.", "OCCCOO", "OCCCO.O", "OCCCOO", ".OOO.."], r: { O: KONTUR, C: "#7a4a2e", W: "#ffffff" } },
   kitap: { h: ["OOO.OOO", "OWWOWWO", "OWWOWWO", "OWWOWWO", "OOOOOOO"], r: { O: KONTUR, W: "#ffffff" } },
   para: { h: [".OOO.", "OYYYO", "OYOYO", "OYYYO", ".OOO."], r: { O: "#a07000", Y: "#ffd23f" } },
+  cikolata: { h: ["OOOOOOO", "OCcCcCO", "OCCCCCO", "OCcCcCO", "OCCCCCO", "OOOOOOO"], r: { O: "#3a1f14", C: "#7a4a2e", c: "#a0683e" } },
+  gul: { h: [".OOO.", "OKkKO", "OKKkO", ".OKO.", "..G..", ".GG..", "..G.."], r: { O: "#7a1020", K: "#e8203c", k: "#ff7a8a", G: "#3f9a3f" } },
+  lale: { h: ["O.O.O", "OYOYO", "OYYYO", ".OYO.", "..G..", ".GG..", "..G.."], r: { O: "#a04000", Y: "#ffb020", G: "#3f9a3f" } },
+  biberon: { h: ["..O..", ".OWO.", "OOOOO", "OBBBO", "OWWWO", "OWWWO", "OWWWO", ".OOO."], r: { O: KONTUR, W: "#ffffff", B: "#7fc4ff" } },
+  bez: { h: ["OOOOOOO", "OWWWWWO", "OWBWBWO", ".OWWWO.", "..OOO.."], r: { O: KONTUR, W: "#ffffff", B: "#9ad1ff" } },
   soru: { h: [".OOO.", "O...O", "...O.", "..O..", ".....", "..O.."], r: { O: "#ffffff" } },
 };
 

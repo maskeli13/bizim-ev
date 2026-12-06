@@ -42,7 +42,7 @@ const BINALAR = [
   { id: "apt1", doku: "binaApartman1", w: 6, h: 9, sol: 71, alt: 21 },
   { id: "sinema", doku: "binaSinema", w: 9, h: 8, sol: 4, alt: 43, kapi: "sinema:kapi", tabela: ["tabelaSinema", 0, -108] },
   { id: "disci", doku: "binaDisci", w: 7, h: 7, sol: 16, alt: 43, kapi: "disci:kapi", tabela: ["tabelaDisci", 0, -89] },
-  { id: "market", doku: "binaMarket", w: 7, h: 6, sol: 26, alt: 43, ozel: "dukkan", dukkan: "market", tabela: ["tabelaMarket", 0, -80] },
+  { id: "market", doku: "binaMarket", w: 7, h: 6, sol: 26, alt: 43, kapi: "market:kapi", tabela: ["tabelaMarket", 0, -80] },
   { id: "apt2", doku: "binaApartman2", w: 6, h: 9, sol: 44, alt: 43 },
   { id: "apt3", doku: "binaApartman3", w: 6, h: 9, sol: 52, alt: 43 },
   { id: "apt4", doku: "binaApartman1", w: 6, h: 9, sol: 72, alt: 43 },

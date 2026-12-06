@@ -17,6 +17,10 @@ export const LIMEZU_DOSYALARI = [
   "binaEv", "binaKucukEv1", "binaKucukEv2", "binaKucukEv3", "binaKucukEv4",
   // Küçük süsler
   "kaya1", "kaya2", "kutukYigini", "kuyu", "cimTutam1", "cimTutam2", "cimObegi",
+  // Market içi
+  "tezgahTuruncu", "tezgahYesil", "tezgahMavi", "tezgahPembe", "kasaTezgahi", "kara_tahta",
+  "ikon_elma", "ikon_domates", "ikon_karpuz", "ikon_balkabagi", "ikon_cilek", "ikon_marul", "ikon_portakal",
+  "ikon_havuc", "ikon_ekmek", "ikon_peynir", "ikon_kruvasan", "ikon_yumurta", "ikon_uzum",
 ];
 
 export function limezuYukle(sahne) {

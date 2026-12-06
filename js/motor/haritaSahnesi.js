@@ -33,13 +33,13 @@ import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, partnerEvcilGuncelle } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
-import { avm, sinema, disci } from "../haritalar/binalar.js";
+import { avm, sinema, disci, market } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
 import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -196,12 +196,21 @@ export class HaritaSahnesi extends Phaser.Scene {
       this.nesneSpritelari[id] = sp;
       if (n.ust) this.add.image(n.x, n.y, n.ust).setOrigin(0.5, 1).setDepth(n.ustDerinlik ?? n.y + 1);
       if (n.tabela) { const [t, dx, dy] = n.tabela; this.add.image(n.x + dx, n.y + dy, t).setDepth(n.y + 1); }
+      if (n.urunler) { // tezgahın üstüne ürün ikonları
+        const ara = (sp.width - 16) / Math.max(1, n.urunler.length - 1);
+        n.urunler.forEach((u, i) => {
+          if (!this.textures.exists(u)) return;
+          const im = this.add.image(n.x - sp.width / 2 + 8 + i * ara, n.y - 27 - (i % 2) * 2, u).setOrigin(0.5, 1).setDepth(n.y + 2);
+          if (im.width > 10) im.setScale(0.7);
+        });
+      }
       this._alanEngelle(n.alan);
     }
     for (const sus of this.def.susler || []) {
       const ms = this.def.ad === "sehir" ? agacMevsimi(this, sus.doku, sus.x, sus.y) : { doku: sus.doku };
       const img = this.add.image(sus.x, sus.y, ms.doku);
       if (ms.tint) img.setTint(ms.tint);
+      if (sus.olcek) img.setScale(sus.olcek);
       if (sus.orta) img.setOrigin(0.5, 0.5);
       else if (sus.alt || sus.alan) img.setOrigin(0.5, 1);
       else img.setOrigin(0, 0);
@@ -404,6 +413,10 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
+    if (n.ozel === "reyon") {
+      if (n.reyon === "kasa") return marketMenusu(this);
+      return marketMenusu(this, n.reyon);
+    }
     if (n.ozel === "dukkan") {
       if (n.dukkan === "hayvan") return hayvanDukkani(this);
       if (n.dukkan === "mobilya") return mobilyaDukkani(this);

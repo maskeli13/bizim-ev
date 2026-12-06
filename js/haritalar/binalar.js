@@ -109,3 +109,38 @@ export const disci = {
     { kare: [12, 6], yon: "on", nesne: "koltuk", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
   ],
 };
+
+// ---------- MARKET (içi) ----------
+// Dört tezgah, her birinin yanında satıcısı. Satıcıya ya da tezgaha dokun → o tezgahın ürünleri.
+const tezgah = (doku, sol, reyon, urunler) => ({
+  doku, x: sol * 16 + 24, y: 7 * 16, alan: [sol, 5, 3, 2], hedefKare: [sol + 1, 7], ozel: "reyon", reyon,
+  urunler, // tezgahın üstüne dizilen ikonlar
+});
+export const market = {
+  ad: "market",
+  baslik: "Market",
+  muzik: "avm",
+  plan: icPlan(22, 14, "."),
+  karolar: {
+    ".": { doku: "marketKaro" }, D: { duvar: "duvarMarket" }, K: { doku: "kenar", engel: true },
+    X: { doku: "esik", kapi: "sehir:marketKapisi" },
+  },
+  girisler: { kapi: { kare: [10, 12], yon: "arka" } },
+  susler: [{ doku: "kara_tahta", x: 168, y: 80, alan: [10, 4, 1, 1] }, { doku: "tabelaMarketIc", x: 176, y: 24, orta: true }],
+  nesneler: {
+    manav: tezgah("tezgahYesil", 1, "manav", ["ikon_elma", "ikon_domates", "ikon_karpuz", "ikon_marul", "ikon_portakal", "ikon_havuc"]),
+    tatli: tezgah("tezgahPembe", 6, "tatli", ["ikon_cikolata", "ikon_cikolata", "ikon_kruvasan", "ikon_cikolata"]),
+    cicek: tezgah("tezgahTuruncu", 13, "cicek", ["ikon_gul", "ikon_lale", "ikon_gul", "ikon_lale"]),
+    bebek: tezgah("tezgahMavi", 18, "bebek", ["ikon_biberon", "ikon_bez", "ikon_biberon"]),
+    kasa: { doku: "kasaTezgahi", x: 56, y: 192, alan: [2, 10, 3, 2], hedefKare: [3, 12], ozel: "reyon", reyon: "kasa" },
+    bitki1: { doku: "bitki", x: 328, y: 192, alan: [20, 11, 1, 1] },
+  },
+  sabitNpc: [
+    { kare: [4, 7], yon: "on", nesne: "manav", laf: "Taze taze meyve sebze! 🍎", gorunum: { sayfa: "oyuncu1", sac: "#4a3226", ust: "#5fb35f", ten: "#e0ac7e" } },
+    { kare: [9, 7], yon: "on", nesne: "tatli", laf: "Çikolatalarımız çok taze! 🍫", gorunum: { sayfa: "oyuncu2", sac: "#c98b3a", ust: "#e88fb8", ten: null } },
+    { kare: [12, 7], yon: "on", nesne: "cicek", laf: "Sevgiline çiçek mi bakmıştın? 🌹", gorunum: { sayfa: "oyuncu2", sac: "#b0412e", ust: "#ff8f40", ten: null } },
+    { kare: [17, 7], yon: "on", nesne: "bebek", laf: "Minikler için her şey burada 👶", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#3f7fd9", ten: "#c68a5c" } },
+    { kare: [5, 10], yon: "sol", nesne: "kasa", laf: "Hoş geldiniz! Kasadan her şeyi alabilirsiniz 🛒", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e0607e", ten: "#e0ac7e" } },
+  ],
+  npc: { adet: 3, alanlar: ["."], laflar: ["Domatesler çok güzel bugün 🍅", "Çilek mevsimi geldi mi? 🍓", "Bir şey unuttum ama ne? 🤔", "Akşama ne pişirsem…"] },
+};
