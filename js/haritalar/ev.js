@@ -75,7 +75,7 @@ export default {
     ocak: {
       doku: "ocak", x: 52, y: 80, alan: [3, 3, 1, 2],
       yerler: [{ kare: [3, 5], yon: "arka" }],
-      eylem: { ad: "Yemek pişir", sure: 5000, ikon: "yemek", ses: "cizirti", etki: { aclik: 50, mutluluk: 5 } },
+      eylem: { ad: "Yemek pişir", sure: 5000, ikon: "yemek", ses: "cizirti", etki: { aclik: 50, mutluluk: 5 }, oyun: "yemek" },
       birlikte: { sevgi: 10 },
     },
     tezgah: {

@@ -5,6 +5,7 @@
 import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
 import { selfieCek } from "../selfie.js";
+import { yemekPisir } from "../yemek.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
@@ -354,6 +355,16 @@ export class HaritaSahnesi extends Phaser.Scene {
       if (n.eylem.panel === "gardirop") {
         this.ben.yon = n.yerler[yerNo].yon;
         return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g));
+      }
+      if (n.eylem.oyun === "yemek" && !this._yemekPisiyor) {
+        this.ben.yon = n.yerler[yerNo].yon;
+        this._yemekPisiyor = true;
+        return yemekPisir(this, () => {
+          this._yemekPisiyor = false;
+          this.ben.eylemBaslat(id, yerNo);
+          efekt(n.eylem.ses);
+          UI.bildirim(`${n.eylem.ad}…`);
+        });
       }
       if (tuket) {
         if (!(OrtakDurum.veri.esyalar[tuket] > 0)) return UI.bildirim("Buzdolabı boş 🧊");

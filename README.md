@@ -22,6 +22,7 @@
 - **Hava durumu ❄️🌧️:** şehirde bazen yağmur yağar, kışın sık sık kar. Hava tarihe göre hesaplanır, ikinizde de aynı (denemek için `?hava=kar`)
 - **Anı defteri 📖:** ilk sarılma, ilk mektup, bebeğin doğumu, ilk kar... birlikte yaşadığınız ilkler tarihiyle deftere yazılır (⚙️ → Anı defterimiz)
 - **Günlük görevler 📋:** her gün her birinize 3 küçük görev (sarıl, balık tut, bahçeyi sula...). Bitirince para, üçü de bitince +100 ₺ bonus. Üst çubuktaki 📋 düğmesi
+- **Yemek pişirme 🍳:** ocağa dokununca rastgele tarif (menemen, makarna, mantı, kek...). Her adımda imleci yeşil alanda durdur; iyi pişirirsen artan porsiyonlar buzdolabına gider
 - **Bahçemiz 🌱:** evin yanındaki tarlaya çilek, havuç, domates, mısır, karpuz, balkabağı ek. Gerçek zamanla büyürler ama sadece sulandıktan sonraki 6 saat boyunca; olgunlaşınca buzdolabına koy ya da sat
 - **14 Şubat 💝:** o gün her yerde kalpler uçuşur, evde yatağın önünde hediye kutusu belirir. Kutudaki mesajı `js/ayarlar.js` → `sevgililerSurprizi` içine yaz (denemek için `?tarih=02-14`)
 - **Gölet 🎣:** şehirdeki göle dokun, balık tut (Çek'i basılı tut, balığı yeşil kutuda tut). 6 tür balık, nadir altın ve kalpli balık; ortak koleksiyon
