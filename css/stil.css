@@ -209,3 +209,11 @@ input, textarea { -webkit-user-select: text; user-select: text; touch-action: au
 .yemek-imlec { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #e0607e; border: 2px solid #1d1626; }
 .yemek-adimlar { font-size: 14px; text-align: center; }
 .yemek-simdi { font-size: 22px !important; padding: 12px 34px !important; background: #ffd23f !important; }
+/* Kayan yıldız */
+#gokyuzu { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(#0b0820ee 0%, #1a1240cc 45%, #1a124000 80%); animation: gokAc .6s ease-out; overflow: hidden; }
+#gokyuzu.kapan { opacity: 0; transition: opacity .6s; }
+@keyframes gokAc { from { opacity: 0; } }
+#gokyuzu i { position: absolute; width: 3px; height: 3px; background: #fff6c0; animation: parilda 1.6s ease-in-out infinite; }
+@keyframes parilda { 50% { opacity: .25; } }
+#gokyuzu b { position: absolute; width: 90px; height: 3px; background: linear-gradient(90deg, #fff, #fff6c0 30%, #fff0); transform: rotate(-28deg); opacity: 0; animation: kay 1s ease-in forwards; }
+@keyframes kay { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 100% { opacity: 0; translate: -260px 140px; } }

@@ -6,6 +6,7 @@ import { AYARLAR } from "../ayarlar.js";
 import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partnerAd, yonelme } from "../durum.js";
 import { selfieCek } from "../selfie.js";
 import { yemekPisir } from "../yemek.js";
+import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
@@ -469,6 +470,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       { yazi: "Öpücük 💋", fn: () => this.partnereGit("opucuk") },
       { yazi: "El salla 👋", fn: () => this.etkilesim("elsalla") },
       { yazi: "Dans edelim 💃🕺", fn: () => this.partnereGit("dans") },
+      ...(yildizIzlenebilir(this) ? [{ yazi: "Yıldızlara bakalım 🌠", fn: () => (Phaser.Math.Distance.Between(this.ben.x, this.ben.y, this.partner.x, this.partner.y) < 80 ? yildizlaraBak(this) : this.partnereGit("yildiz")) }] : []),
       { yazi: "Birlikte fotoğraf çekil 📸", fn: () => (Phaser.Math.Distance.Between(this.ben.x, this.ben.y, this.partner.x, this.partner.y) < 140 ? selfieCek(this) : this.partnereGit("selfie")) },
       ...(Durum.kayit.canta?.cicek > 0 ? [{ yazi: `Çiçek ver 💐 (${Durum.kayit.canta.cicek})`, fn: () => this.partnereGit("cicek") }] : []),
       ...(bebekTeklifEdilebilir(this) ? [{ yazi: "Bebeğimiz olsun mu? 👶", fn: () => this.partnereGit("bebek") }] : []),
@@ -486,6 +488,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   etkilesim(tip) {
     if (tip === "selfie") return selfieCek(this);
+    if (tip === "yildiz") return yildizlaraBak(this);
     const yakin = Phaser.Math.Distance.Between(this.ben.x, this.ben.y, this.partner.x, this.partner.y) < 36;
     if (tip !== "elsalla" && !yakin) return UI.bildirim("Biraz daha yaklaş 😊");
     const dx = this.partner.x - this.ben.x, dy = this.partner.y - this.ben.y;
