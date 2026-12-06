@@ -17,6 +17,7 @@ import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { golDokunuldu } from "../balik.js";
+import { komsuAta, komsuDokunuldu } from "../komsular.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
@@ -239,6 +240,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         npc.laflar = d.npc.laflar;
         npc.alanlar = d.npc.alanlar;
         npc.bekleme = Math.random() * 3000;
+        komsuAta(this, npc, i);
         this.npcler.push(npc);
       }
     }
@@ -292,8 +294,9 @@ export class HaritaSahnesi extends Phaser.Scene {
         npc.konusuyor = 2500;
         const dx = this.ben.x - npc.x, dy = this.ben.y - npc.y;
         npc.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
-        const [sx, sy] = this._ekrana(npc.x, npc.y - 36);
-        UI.konusma(sx, sy, Phaser.Utils.Array.GetRandom(npc.laflar));
+        const konus = (metin) => { const [sx, sy] = this._ekrana(npc.x, npc.y - 36); UI.konusma(sx, sy, metin); };
+        if (npc.komsu) { npc.konusuyor = 6000; return komsuDokunuldu(this, npc, konus); }
+        konus(Phaser.Utils.Array.GetRandom(npc.laflar));
         return;
       }
     }
