@@ -17,6 +17,7 @@
 - **Bebek:** evde sevgiline dokun → "Bebeğimiz olsun mu?" O da kabul edince **gerçek saatle 3 saat** sonra doğar (oyun kapalı olsa da). Doğunca ismini koyarsınız; mama, bez ve sevgi ister, ağlar
 - **Mektuplar 💌:** evin önündeki posta kutusundan birbirinize mektup yazın. İstersen mektubu **14 Şubat'a kilitle**: o gün gelene kadar mühürlü kalır. Yeni mektup gelince üst çubukta 💌 belirir
 - **Fotoğrafımız 🖼️:** evdeki çerçeveye dokun, iPad'den gerçek bir fotoğrafınızı seç. Duvarda piksel piksel görünür, dokununca büyük hali açılır; ikinizde de aynı
+- **Gündüz / gece 🌙:** ışık gerçek saate göre değişir; akşamüstü turuncu, gece lacivert. Gece sokak lambaları yanar, evin pencerelerinden gece görünür (denemek için adrese `?saat=22` ekle)
 - **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
@@ -140,7 +141,6 @@ Klasörde bir terminal aç: `python3 -m http.server 8000` → tarayıcıda `http
 5. **Yeni eşya ekle:** `pikselSanat.js`'e bir çizim, `ev.js`'teki `ESYALAR`'a bir kayıt ekle.
 
 ## 🎁 14 Şubat'a kadar eklenebilecek fikirler
-- Gündüz / gece (pencere rengi saate göre değişsin)
 - Ses efektleri ve arka plan müziği
 - Kıyafet dolabı, yeni odalar (bahçe, balkon)
 - Hazır pixel art paketleri: [Kenney](https://kenney.nl/assets) (CC0, serbest), [LimeZu Modern Interiors](https://limezu.itch.io/moderninteriors) (ücretsiz sürümün lisansını oku)
