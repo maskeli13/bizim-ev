@@ -61,6 +61,7 @@ export class GalericiOyunu extends Phaser.Scene {
   constructor() { super("galericiOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince;
     this.kademe = veri.kademe;
     this.tur = veri.tur || 0;

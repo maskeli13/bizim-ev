@@ -96,6 +96,7 @@ export class DisciOyunu extends Phaser.Scene {
   constructor() { super("disciOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince; // (kazanc, yildiz) => {}
     this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.ten = veri.ten || "#f2c79b";

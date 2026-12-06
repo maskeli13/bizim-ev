@@ -47,6 +47,7 @@ export class CicekciOyunu extends Phaser.Scene {
   constructor() { super("cicekciOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince;
     this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.tur = (veri.tur || 0);

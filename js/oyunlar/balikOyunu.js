@@ -27,6 +27,7 @@ export class BalikOyunu extends Phaser.Scene {
   constructor() { super("balikOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince;
     this.balik = balikSec();
     this.asama = "bekle"; // bekle | isirdi | cek | bitti

@@ -21,6 +21,7 @@ export class MisirciOyunu extends Phaser.Scene {
   constructor() { super("misirciOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince;
     this.kademe = veri.kademe;
     this.tur = veri.tur || 0;

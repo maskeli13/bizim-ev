@@ -21,6 +21,7 @@ export class KasiyerOyunu extends Phaser.Scene {
   constructor() { super("kasiyerOyunu"); }
 
   init(veri) {
+    this.bitti = false; // sahne yeniden kullanılıyor
     this.geriDon = veri.bitince;
     this.kademe = veri.kademe; // kariyer kademesi (maaş çarpanı)
     this.tur = veri.tur || 0;
