@@ -98,7 +98,23 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
   display: flex; flex-direction: column; gap: 8px; padding: 12px;
   background: #fff; border: 4px solid #1d1626; border-radius: 10px; box-shadow: 0 6px 0 rgba(0,0,0,.4);
 }
-.menu-baslik { color: #1d1626; font-weight: 800; text-align: center; }
+.menu-baslik { color: #1d1626; font-weight: 800; text-align: center; background: #ffe3ec; margin: -12px -12px 2px; padding: 12px 16px 10px; border-bottom: 3px solid #1d1626; border-radius: 6px 6px 0 0; font-size: 17px; }
+.menu-baslik small { display: block; font-weight: 600; font-size: 13px; color: #6a5a70; margin-top: 3px; }
+#menu { min-width: min(340px, 92vw); }
+#menu.acil { animation: menuAcil .16s ease-out; }
+@keyframes menuAcil { from { transform: translate(-50%, -50%) scale(.92); opacity: 0; } }
+.menu-liste { display: flex; flex-direction: column; gap: 7px; }
+.menu-liste.cok { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+@media (min-width: 600px) { #menu:has(.menu-liste.cok) { width: min(620px, 92vw); } }
+@media (max-height: 500px) { .menu-secenek { min-height: 38px; padding: 4px 8px; } .ms-ikon { flex-basis: 28px; height: 28px; font-size: 18px; } .menu-baslik { padding: 8px 12px 6px; font-size: 15px; } }
+.menu-secenek { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; min-height: 48px; background: #fffaf0; border: 3px solid #1d1626; border-radius: 8px; box-shadow: 0 3px 0 #1d1626; font-weight: 700; }
+.menu-secenek:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1626; }
+.menu-secenek.tamam { background: #e4f6e4; }
+.ms-ikon { flex: 0 0 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: #ffe3ec; border-radius: 8px; }
+.ms-ikon:empty { display: none; }
+.ms-metin { flex: 1; line-height: 1.2; }
+.ms-fiyat { flex: 0 0 auto; background: #ffd23f; border: 2px solid #1d1626; border-radius: 12px; padding: 1px 8px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.menu-vazgec { align-self: center; background: none !important; border: none !important; box-shadow: none !important; color: #8a7a90; font-weight: 700; padding: 6px 14px; min-height: 0; }
 
 /* Karakter seçimi */
 #secim {

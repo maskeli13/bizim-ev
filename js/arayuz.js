@@ -62,17 +62,52 @@ export function bildirim(metin) {
 }
 
 // ---------- Seçenek menüsü ----------
+// Seçenek menüsü: her seçenek ikonlu bir kart; fiyat varsa sağda rozet.
+// Yazıdaki ilk emoji ikon olur, "— 50 ₺" kısmı rozete taşınır (çağıranlar düz metin vermeye devam eder).
+const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
+function secenekParcala(yazi) {
+  const ikon = (yazi.match(EMOJI) || [])[0] || "";
+  let fiyat = "";
+  let metin = yazi.replace(/\s*[—-]\s*([\d.,]+\s*₺)\s*/, (_, f) => { fiyat = f; return " "; });
+  metin = metin.replace(EMOJI, "").replace(/\s{2,}/g, " ").replace(/\s+([·,)])/g, "$1").trim();
+  return { ikon, metin: metin || yazi, fiyat };
+}
 export function menuAc(baslik, secenekler, vazgec) {
   const menu = $("#menu");
   menu.innerHTML = "";
-  if (baslik) { const b = document.createElement("div"); b.className = "menu-baslik"; b.textContent = baslik; menu.appendChild(b); }
-  for (const s of [...secenekler, { yazi: "Vazgeç", fn: () => vazgec?.() }]) {
-    const d = document.createElement("button");
-    d.textContent = s.yazi;
-    d.onclick = (e) => { e.stopPropagation(); efekt("tik"); menu.hidden = true; s.fn(); };
-    menu.appendChild(d);
+  if (baslik) {
+    const b = document.createElement("div");
+    b.className = "menu-baslik";
+    // "Başlık · açıklama" ya da "Başlık — açıklama" ise iki satıra böl
+    const [ust, ...alt] = baslik.split(/ · | — (?=\D)/);
+    const u = document.createElement("div"); u.textContent = ust; b.appendChild(u);
+    if (alt.length) { const a = document.createElement("small"); a.textContent = alt.join(" · "); b.appendChild(a); }
+    menu.appendChild(b);
   }
+  const liste = document.createElement("div");
+  liste.className = "menu-liste" + (secenekler.length > 5 ? " cok" : "");
+  menu.appendChild(liste);
+  const kapat = (fn) => (e) => { e.stopPropagation(); efekt("tik"); menu.hidden = true; fn(); };
+  for (const s of secenekler) {
+    const d = document.createElement("button");
+    d.className = "menu-secenek";
+    const { ikon, metin, fiyat } = secenekParcala(s.yazi);
+    d.innerHTML = `<span class="ms-ikon"></span><span class="ms-metin"></span>${fiyat ? '<span class="ms-fiyat"></span>' : ""}`;
+    d.querySelector(".ms-ikon").textContent = ikon;
+    d.querySelector(".ms-metin").textContent = metin;
+    if (fiyat) d.querySelector(".ms-fiyat").textContent = fiyat;
+    if (/✓|✅/.test(s.yazi)) d.classList.add("tamam");
+    d.onclick = kapat(s.fn);
+    liste.appendChild(d);
+  }
+  const v = document.createElement("button");
+  v.className = "menu-vazgec";
+  v.textContent = "Vazgeç";
+  v.onclick = kapat(() => vazgec?.());
+  menu.appendChild(v);
   menu.hidden = false;
+  menu.classList.remove("acil"); void menu.offsetWidth; menu.classList.add("acil");
+  menu.scrollTop = 0;
 }
 export const menuKapat = () => ($("#menu").hidden = true);
 
