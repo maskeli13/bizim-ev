@@ -19,8 +19,10 @@ import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } fr
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci } from "../haritalar/binalar.js";
+import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
+import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -30,6 +32,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   init(veri) {
     this.def = HARITALAR[veri.harita] || ev;
+    if (veri.harita === "evKucuk" && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv;
     this.girisAdi = veri.giris;
     this.baslangicXY = veri.xy;
     this.gecisYapiliyor = false;
@@ -50,6 +53,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.ben = new Karakter(this, "ben", [0, 0]);
     this.ben.x = bx; this.ben.y = by; this.ben.yon = byon;
     this.kapidaBasladi = true;
+    this.yurumeHizi = AYARLAR.yurumeHizi;
 
     // --- Sevgilim ---
     this.partner = new Karakter(this, "partner", d.girisler.kapi?.kare ?? [2, 4]);
@@ -70,6 +74,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Evcil hayvanlar (sadece evde) ---
     evcilleriOlustur(this);
+
+    // --- Arabamız (şehirde, evin yanında) ---
+    arabaOlustur(this);
 
     // --- Bebek (beşik evde) ---
     bebekOlustur(this);
@@ -156,6 +163,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   _nesneleriYerlestir() {
     this.nesneSpritelari = {};
     for (const [id, n] of Object.entries(this.def.nesneler)) {
+      if (n.satilikTabelasi && evSahibiMi(n.satilikTabelasi)) continue; // ev alındıysa tabela kalkar
       const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y);
       if (n.ayna) sp.setFlipX(true);
       this.nesneSpritelari[id] = sp;
@@ -253,6 +261,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     UI.menuKapat();
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
+    if (arabaDokunuldu(this, x, y)) return;
     if (icinde(this.partner.sprite)) return this.partnerMenusu();
     if (evcilDokunuldu(this, x, y)) return;
     if (bebekDokunuldu(this, x, y)) return;
@@ -337,6 +346,8 @@ export class HaritaSahnesi extends Phaser.Scene {
   // ================= İŞ / MESAİ =================
   ozelEylem(n) {
     if (n.ozel === "perde") return perdeMenusu();
+    if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
+    if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "dukkan") {
       if (n.dukkan === "hayvan") return hayvanDukkani(this);
       if (n.dukkan === "market") return marketMenusu(this);
@@ -550,7 +561,15 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // Kapıya bastın mı?
     const k = Math.floor(this.ben.y / KARE) * this.G + Math.floor(this.ben.x / KARE);
-    if (this.kapilar.has(k)) { if (!this.kapidaBasladi) return this.gecis(this.kapilar.get(k)); }
+    if (this.kapilar.has(k)) {
+      if (!this.kapidaBasladi) {
+        const hedef = this.kapilar.get(k);
+        this.kapidaBasladi = true;
+        if (!evKapisiIzni(hedef)) return; // satılık ev: önce satın al
+        binaGirisindeIn(this);
+        return this.gecis(hedef);
+      }
+    }
     else this.kapidaBasladi = false;
 
     this.partner.guncelle(dt);
@@ -558,6 +577,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
     evcilleriGuncelle(this, dt);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
+    if (this.parkArabasi) parkArabasiGuncelle(this);
     bebekGuncelle(this, dt);
 
     // İhtiyaçlar zamanla azalır

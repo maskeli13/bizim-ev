@@ -30,6 +30,7 @@ export class Karakter {
     this.uzakHedef = null;
     this.hiz = AYARLAR.yurumeHizi;
     this.joystick = null; // { x, y } -1..1
+    this.arac = null; // araba kullanıyorsa arabanın dokusu (ör. "arabaKirmizi")
   }
 
   get kare() {
@@ -151,6 +152,7 @@ export class Karakter {
     if (Math.hypot(v.x - this.x, v.y - this.y) > 80) { this.x = v.x; this.y = v.y; }
     this.yon = v.yon || "on";
     this.yuruyor = !!v.yuruyor;
+    this.arac = v.arac || null;
     this.derinlik = v.derinlik ?? null;
     const nesne = v.eylem && this.sahne.nesneler[v.eylem];
     this.eylem = nesne ? { nesneId: v.eylem, yerNo: v.yerNo ?? 0, gecen: 0, sure: 1 } : null;
@@ -160,6 +162,18 @@ export class Karakter {
   _ciz(dt) {
     this.animSayac += dt;
     // Doku yeniden üretilmiş olabilir (gardırop), o yüzden nesneyi karşılaştırıyoruz
+    if (this.arac) {
+      // Arabadayken: araba görseli (yandan), sağa giderken çevrilir, hafif sallanır
+      if (this.sprite.texture.key !== this.arac) this.sprite.setTexture(this.arac);
+      if (this.yon === "sag" || this.yon === "sol") this.sprite.setFlipX(this.yon === "sag");
+      const titre = this.yuruyor ? Math.floor(this.animSayac / 80) % 2 : 0;
+      this.sprite.setPosition(Math.round(this.x), Math.round(this.y + 4 - titre));
+      this.sprite.setDepth(this.y);
+      if (!this._golgeBuyuk) { this._golgeBuyuk = true; this.golge.setSize(36, 5); }
+      this.golge.setPosition(Math.round(this.x), Math.round(this.y + 3)).setDepth(this.y - 0.5).setVisible(true);
+      return;
+    }
+    if (this._golgeBuyuk) { this._golgeBuyuk = false; this.golge.setSize(12, 4); }
     const doku = this.sahne.textures.get(`${this.doku}_sayfa`);
     if (this.sprite.texture !== doku) this.sprite.setTexture(doku);
     this.sprite.setFrame(kareNo(this.yon, this.yuruyor, this.animSayac));
@@ -184,6 +198,7 @@ export class Karakter {
     return {
       x: Math.round(this.x), y: Math.round(this.y), yon: this.yon, yuruyor: this.yuruyor,
       eylem: this.eylem?.nesneId ?? null, yerNo: this.eylem?.yerNo ?? null, derinlik: this.derinlik,
+      arac: this.arac,
     };
   }
 }

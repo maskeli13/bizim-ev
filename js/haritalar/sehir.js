@@ -54,8 +54,8 @@ const EV_KAPISI = { binaKucukEv1: 5, binaKucukEv2: 5, binaKucukEv3: 2, binaKucuk
 const SATILIK = [[1, "binaKucukEv1"], [10, "binaKucukEv3"], [19, "binaKucukEv2"], [28, "binaKucukEv4"],
   [42, "binaKucukEv2"], [51, "binaKucukEv4"], [60, "binaKucukEv1"], [69, "binaKucukEv3"]];
 SATILIK.forEach(([sol, doku], i) => {
-  const fiyat = 20000 + ((i * 7) % 5) * 5000;
-  BINALAR.push({ id: `satilik${i}`, doku, w: 8, h: 10, sol, alt: 34, kapiSutun: EV_KAPISI[doku], bilgi: `Satılık ev 🏡 ${fiyat.toLocaleString("tr-TR")} ₺ (yakında satın alabileceksiniz)`, satilik: true });
+  const fiyat = 3000 + ((i * 7) % 5) * 750;
+  BINALAR.push({ id: `satilik${i}`, doku, w: 8, h: 10, sol, alt: 34, kapiSutun: EV_KAPISI[doku], kapi: `evKucuk:kapi:satilik${i}`, ozel: "satilikEv", fiyat, satilik: true });
 });
 
 const nesneler = {};
@@ -67,13 +67,16 @@ for (const b of BINALAR) {
     : b.w % 2 ? [b.sol + (b.w - 1) / 2] : [b.sol + b.w / 2 - 1, b.sol + b.w / 2];
   nesneler[b.id] = {
     doku: b.doku, x, y, alan: [b.sol, b.alt - Math.min(b.h, 4), b.w, Math.min(b.h, 4)],
-    kapiKareleri: b.kapi ? kapiSutunlari.map((s) => [s, b.alt - 1]) : [],
+    // Satılık evlerin kapısına dokununca değil, menüden girilir (önce satın almak lazım)
+    kapiKareleri: b.kapi && !b.satilik ? kapiSutunlari.map((s) => [s, b.alt - 1]) : [],
+    evKapisi: [kapiSutunlari[0], b.alt],
+    fiyat: b.fiyat, evId: b.id,
     hedefKare: [kapiSutunlari[0], b.alt], // binaya dokununca yürünecek yer
     bilgi: b.bilgi,
     ozel: b.ozel, dukkan: b.dukkan,
     tabela: b.tabela,
   };
-  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x - 44, y: y + 14, alan: null, bilgi: b.bilgi, tabela: ["tabelaSatilik", 0, -19] };
+  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x - 44, y: y + 14, alan: null, yonlendir: b.id, tabela: ["tabelaSatilik", 0, -19], satilikTabelasi: b.id };
   if (b.kapi) {
     for (const s of kapiSutunlari) plan[b.alt - 1][s] = "X:" + b.kapi;
     girisler[`${b.id}Kapisi`] = { kare: [kapiSutunlari[0], b.alt], yon: "on" };
@@ -115,10 +118,13 @@ for (let s = 4; s < G; s += 9) if (s < 35 || s > 42) {
 }
 for (let r = 4; r < Y; r += 9) if (r < 20 || (r > 25 && r < 42) || r > 47) sus("sokakLambasi", 37, r);
 sus("cop", 36, 20); sus("cop", 41, 42);
-// Park edilmiş arabalar (alt şerit)
-susler.push({ doku: "arabaKirmizi", x: 66 * 16, y: 47 * 16 + 26, alan: [65, 47, 3, 1] });
-susler.push({ doku: "arabaMavi", x: 70 * 16, y: 47 * 16 + 26, alan: [69, 47, 3, 1] });
-susler.push({ doku: "arabaSari", x: 74 * 16, y: 47 * 16 + 26, alan: [73, 47, 3, 1] });
+// Araba galerisi (alt şerit): arabalara dokununca satın alınır
+[["arabaKirmizi", 66, 2400], ["arabaMavi", 70, 2000], ["arabaSari", 74, 2800]].forEach(([doku, s, fiyat], i) => {
+  nesneler[`galeri${i}`] = { doku, x: s * 16, y: 47 * 16 + 26, alan: [s - 1, 47, 3, 1], hedefKare: [s, 48], ozel: "galeri", araba: doku, fiyat };
+});
+susler.push({ doku: "tabelaGaleri", x: 70 * 16, y: 46 * 16 + 4, derinlik: 2000, orta: true });
+// Arabamızın park yeri (evin sağı)
+export const PARK_YERI = { x: 18 * 16 + 8, y: 20 * 16 + 20, kare: [18, 20] };
 // Gölün etrafına ağaçlar
 for (const [s, r] of [[50, 49], [63, 49], [50, 53], [63, 53], [56, 48]]) sus(r % 2 ? "husSari" : "cicekAgaci", s, r);
 for (const [s, r, d] of [[51, 51, "kaya1"], [62, 51, "kaya2"], [46, 52, "kaya2"], [12, 53, "kaya1"]]) susler.push({ doku: d, x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });

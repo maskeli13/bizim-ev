@@ -198,4 +198,5 @@ export function sehirDokulari(sahne) {
   yaziDokusu(sahne, "tabelaMarket", "MARKET", "#ffffff", "#1d5a20");
   yaziDokusu(sahne, "tabelaEv", "BİZİM EV ♥", "#ffffff", "#7a1a30");
   yaziDokusu(sahne, "tabelaSatilik", "SATILIK", "#ffffff", null);
+  yaziDokusu(sahne, "tabelaGaleri", "GALERİ", "#ffffff", "#2a3a6a");
 }
