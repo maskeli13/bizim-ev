@@ -15,6 +15,7 @@ import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
 import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
+import { havaKur } from "../hava.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
@@ -88,6 +89,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     postaKutusuGuncelle(this);
     cerceveGuncelle(this);
     gunIsigiKur(this);
+    havaKur(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
