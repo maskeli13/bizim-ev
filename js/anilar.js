@@ -34,6 +34,7 @@ export const ANILAR = [
   { id: "balik", ikon: "🎣", baslik: "İlk balık" },
   { id: "kar", ikon: "❄️", baslik: "İlk kar" },
   { id: "yildiz", ikon: "🌠", baslik: "Kayan yıldıza dilek" },
+  { id: "konsol", ikon: "🎮", baslik: "İlk oyun gecesi" },
   { id: "sevgililer", ikon: "💝", baslik: "Sevgililer Günü" },
 ];
 

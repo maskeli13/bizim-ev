@@ -7,6 +7,7 @@ import { Durum, IHTIYACLAR, durumKaydet, ihtiyacEkle, paraEkle, benimAd, partner
 import { selfieCek } from "../selfie.js";
 import { yemekPisir } from "../yemek.js";
 import { piyanoAc, piyanoDuyuldu } from "../piyano.js";
+import { konsolMenusu, konsolOlayi } from "../konsol/konsol.js";
 import { zeminiBoya, agacMevsimi, mevsimKur, mevsimBilgi } from "../mevsim.js";
 import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
@@ -365,6 +366,10 @@ export class HaritaSahnesi extends Phaser.Scene {
         this.ben.yon = n.yerler[yerNo].yon;
         return UI.gardiropAc(Durum.kayit.gorunum, (g) => this.gorunumDegisti(g));
       }
+      if (n.eylem.oyun === "konsol") {
+        this.ben.yon = n.yerler[yerNo].yon;
+        return konsolMenusu(this, () => { this.ben.eylemBaslat(id, yerNo); efekt(n.eylem.ses); UI.bildirim(`${n.eylem.ad}…`); });
+      }
       if (n.eylem.oyun === "piyano") {
         this.ben.yon = n.yerler[yerNo].yon;
         return piyanoAc(this);
@@ -586,6 +591,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (o.tip === "mektup") return; // mektubun kendisi ortak durumla gelir
     if (o.tip === "kahve") return this.etkilesimEfekti("kahve", false);
     if (o.tip === "piyano") return piyanoDuyuldu(this, o);
+    if (o.tip?.startsWith("konsol")) return konsolOlayi(this, o);
     if (o.tip === "bebekTeklif") return bebekTeklifiGeldi(this);
     if (o.tip === "bebekEvet") return hamilelikBasla(this, true);
     if (o.tip === "bebekHayir") return UI.bildirim(`${partnerAd()} biraz daha beklemek istiyor 🙂`);

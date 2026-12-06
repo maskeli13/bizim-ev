@@ -22,6 +22,8 @@ export const Ag = {
   benimId: null,
   saatFarki: 0, // telefon saati ile Firebase saati arasındaki fark (ms)
   canliGonder() {}, kayitGonder() {}, olayGonder() {}, ortakGonder() {}, sinemaGonder() {}, fotoGonder() {},
+  // Konsol oyunları (ping pong, satranç...): odalar/<oda>/konsol/<yol>
+  konsolYaz() {}, konsolGuncelle() {}, konsolDinle() { return () => {}; },
   async kayitAl() { return null; },
 };
 
@@ -69,6 +71,9 @@ export async function agBaslat(benimId, partnerId) {
       ortakGonder: (o) => F.set(ortakRef, o),
       sinemaGonder: (o) => F.set(sinemaRef, o),
       fotoGonder: (o) => F.set(fotoRef, o),
+      konsolYaz: (yol, v) => F.set(F.ref(db, `${oda}/konsol/${yol}`), v),
+      konsolGuncelle: (yol, v) => F.update(F.ref(db, `${oda}/konsol/${yol}`), v),
+      konsolDinle: (yol, fn) => F.onValue(F.ref(db, `${oda}/konsol/${yol}`), (s) => fn(s.val())), // kapatma fonksiyonu döner
     });
   } catch (hata) {
     console.error("Firebase bağlanamadı, yerel moda geçiliyor:", hata);

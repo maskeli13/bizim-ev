@@ -81,9 +81,12 @@ export function sinemaDurumuGeldi(d) {
 function uygula() {
   const o = Sinema.oyuncu, d = Sinema.durum;
   if (!o || !Sinema.hazir || !d?.videoId) return;
-  if (o.getVideoData?.().video_id !== d.videoId) {
+  // iPad'de getVideoData() oynatmadan önce boş dönebiliyor; o yüzden yüklediğimiz kimliği kendimiz tutuyoruz
+  if (Sinema.yuklenen !== d.videoId) {
     Sinema.programlaDegisti = Date.now();
+    Sinema.yuklenen = d.videoId;
     o.loadVideoById({ videoId: d.videoId, startSeconds: beklenenSaniye() });
+    if (d.oynuyor) oynamazsaDokunIste();
     if (!d.oynuyor) setTimeout(() => { Sinema.programlaDegisti = Date.now(); o.pauseVideo(); }, 800);
     return;
   }
@@ -91,7 +94,7 @@ function uygula() {
   const fark = Math.abs((o.getCurrentTime?.() || 0) - hedef);
   const calisiyor = o.getPlayerState?.() === 1;
   if (fark > 2) { Sinema.programlaDegisti = Date.now(); o.seekTo(hedef, true); }
-  if (d.oynuyor && !calisiyor) { Sinema.programlaDegisti = Date.now(); o.playVideo(); }
+  if (d.oynuyor && !calisiyor) { Sinema.programlaDegisti = Date.now(); o.playVideo(); oynamazsaDokunIste(); }
   if (!d.oynuyor && calisiyor) { Sinema.programlaDegisti = Date.now(); o.pauseVideo(); }
   dugmeleriGuncelle();
 }
@@ -121,22 +124,67 @@ async function perdeyiAc() {
   }
   if (Sinema.oyuncu || !Sinema.acik) return;
   const d = Sinema.durum;
+  Sinema.yuklenen = d?.videoId;
   Sinema.oyuncu = new YT.Player("sinema-video", {
     videoId: d?.videoId,
-    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(beklenenSaniye()) },
+    host: "https://www.youtube.com",
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin, start: Math.floor(beklenenSaniye()) },
     events: {
       onReady: () => { Sinema.hazir = true; uygula(); },
-      onStateChange: durumDegisti,
-      onError: () => UI.bildirim("Bu video oyunda açılamıyor 😕 (sahibi izin vermiyor olabilir). Başka link dene"),
+      onStateChange: (e) => { if (e.data === 1) dokunGizle(); durumDegisti(e); },
+      onError: (e) => {
+        const kod = e?.data;
+        const neden = kod === 101 || kod === 150 ? "videonun sahibi başka sitelerde oynatılmasına izin vermiyor"
+          : kod === 100 ? "video bulunamadı (silinmiş ya da gizli)"
+          : kod === 2 ? "link hatalı görünüyor"
+          : kod === 153 ? "YouTube oynatıcı ayarı reddedildi, sayfayı yenileyip tekrar dene"
+          : "YouTube bu videoyu açamadı";
+        UI.bildirim(`Bu video açılamadı 😕 ${neden}. Başka bir link dene (hata ${kod})`);
+      },
     },
   });
 }
+
+// iPad/iPhone, kullanıcı dokunmadan videonun sesli başlamasına izin vermez.
+// Oynat dendiği halde 2 sn içinde başlamazsa büyük bir "dokun" düğmesi gösteririz.
+let dokunZamanlayici = null;
+function oynamazsaDokunIste() {
+  clearTimeout(dokunZamanlayici);
+  dokunZamanlayici = setTimeout(() => {
+    const o = Sinema.oyuncu;
+    if (!o || !Sinema.acik || !Sinema.durum?.oynuyor || o.getPlayerState?.() === 1) return;
+    let d = $("#sinema-dokun");
+    if (!d) {
+      d = document.createElement("button");
+      d.id = "sinema-dokun";
+      $("#sinema-perde").appendChild(d);
+    }
+    d.textContent = "▶ İzlemek için dokun";
+    d.hidden = false;
+    d.onclick = (e) => {
+      e.stopPropagation();
+      Sinema.programlaDegisti = Date.now();
+      o.seekTo(beklenenSaniye(), true);
+      o.playVideo();
+      // Yine de başlamazsa sessiz başlat, sesi açma düğmesi göster
+      setTimeout(() => {
+        if (o.getPlayerState?.() === 1) return dokunGizle();
+        o.mute(); o.playVideo();
+        d.textContent = "🔊 Sesi aç";
+        d.onclick = (e2) => { e2.stopPropagation(); o.unMute(); dokunGizle(); };
+      }, 1200);
+    };
+  }, 2000);
+}
+function dokunGizle() { clearTimeout(dokunZamanlayici); const d = $("#sinema-dokun"); if (d && d.textContent !== "🔊 Sesi aç") d.hidden = true; }
 
 function perdeyiKapat() {
   Sinema.acik = false;
   Sinema.hazir = false;
   try { Sinema.oyuncu?.destroy(); } catch {}
   Sinema.oyuncu = null;
+  Sinema.yuklenen = null;
+  clearTimeout(dokunZamanlayici);
   const kutu = $("#sinema");
   kutu.hidden = true;
   // destroy() iframe'i sildiği için yer tutucuyu yeniden koy

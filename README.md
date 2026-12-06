@@ -25,6 +25,7 @@
 - **Mevsimler 🌸☀️🍂❄️:** gerçek takvime göre. Sonbaharda ağaçlar turuncu ve yapraklar uçuşur, kışın her yer karlı, ilkbaharda çiçek yaprakları. Bahçe ilkbaharda hızlı, kışın yavaş büyür. Test: `?mevsim=kis`
 - **Piyano 🎹:** alınan piyanoya dokununca gerçek klavye açılır; sevgilin aynı yerdeyse çaldığını duyar. "Bizim şarkıyı öğret" ile parlayan tuşları takip et
 - **Bahçe ürünleri satışı 🧺:** hasadı sepete koy, markette "Bahçe ürünlerini sat" ile tek tek ya da hepsini sat. Fiyatlar mevsime göre değişir (kışın +%30)
+- **Oyun konsolu 🎮:** alınan konsolda Ping pong, Satranç (tam kurallar) ve XOX. Sevgilin oyundaysa ona davet gider ve canlı karşılıklı oynarsınız; değilse bilgisayara karşı
 - **Oyunu sıfırla 🧹:** ⚙️ → Oyunu sıfırla. Denemelerde yaptığın her şey (para, bebek, ev, mektuplar...) silinir; Ela’ya vermeden önce kullan
 - **Yemek pişirme 🍳:** ocağa dokununca rastgele tarif (menemen, makarna, mantı, kek...). Her adımda imleci yeşil alanda durdur; iyi pişirirsen artan porsiyonlar buzdolabına gider
 - **Bahçemiz 🌱:** evin yanındaki tarlaya çilek, havuç, domates, mısır, karpuz, balkabağı ek. Gerçek zamanla büyürler ama sadece sulandıktan sonraki 6 saat boyunca; olgunlaşınca buzdolabına koy ya da sat

@@ -47,7 +47,7 @@ export const MOBILYALAR = {
         { kare: [14, 13], yon: "on", poz: [244, 200], derinlik: 215 },
         { kare: [17, 13], yon: "on", poz: [267, 200], derinlik: 215 },
       ],
-      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 } },
+      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 }, oyun: "konsol" },
       birlikte: { sevgi: 15 },
     },
     kucuk: {
@@ -56,7 +56,7 @@ export const MOBILYALAR = {
         { kare: [3, 8], yon: "on", poz: [68, 120], derinlik: 135 },
         { kare: [6, 8], yon: "on", poz: [91, 120], derinlik: 135 },
       ],
-      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 } },
+      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 }, oyun: "konsol" },
       birlikte: { sevgi: 15 },
     },
   },
