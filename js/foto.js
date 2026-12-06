@@ -134,7 +134,17 @@ export async function fotografKoy(sahne) {
   if (!dosya) return;
   try {
     UI.bildirim("Fotoğraf hazırlanıyor… 📷");
-    const img = await resimAc(dosya);
+    resmiCerceveyeKoy(sahne, await resimAc(dosya));
+  } catch (e) {
+    console.warn(e);
+    efekt("hata");
+    UI.bildirim("Bu fotoğraf açılamadı 😕 Başka bir tane dene");
+  }
+}
+
+// Bir resmi (dosyadan ya da oyun içi fotoğraftan) çerçeveye koyar
+export function resmiCerceveyeKoy(sahne, img) {
+  {
     const v = {
       piksel: piksellestir(img),
       buyuk: kirpKucult(img, 480, 360).toDataURL("image/jpeg", 0.72),
@@ -151,10 +161,6 @@ export async function fotografKoy(sahne) {
     efekt("kalp");
     sahne?.ben?.ikonGoster("kalp");
     UI.bildirim(`Fotoğraf çerçevede 🖼️ ${partnerAd()} da görecek`);
-  } catch (e) {
-    console.warn(e);
-    efekt("hata");
-    UI.bildirim("Bu fotoğraf açılamadı 😕 Başka bir tane dene");
   }
 }
 

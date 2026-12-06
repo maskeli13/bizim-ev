@@ -9,7 +9,7 @@
 - 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**
 - Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**, **Çiçek / çikolata ver**. Aynı eşyayı birlikte kullanınca ekstra sevgi
 - **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik), Barista (kahve siparişleri, süt köpürtme) , Çiçekçi (siparişi aklında tut, buketi hazırla) , Kasiyer (ürünleri okut, para üstünü ver) ve Kurye (kafeden siparişi al, süre bitmeden şehirdeki adrese götür; arabayla daha hızlı). Dişçide resepsiyona, kafede kafeye, çiçekçi için markete, kasiyer için AVM mobilya dükkanına, kurye için kafeye dokunup başvur. Her meslekte kariyer kademesi var: iş yaptıkça Stajyer → Çırak → Kalfa → Usta → Efsane olursun, maaş %80’e kadar artar
-- **Sevgilinle:** sarıl, öp, el salla, **birlikte dans et**, çiçek / çikolata ver, bebek iste
+- **Sevgilinle:** sarıl, öp, el salla, **birlikte dans et**, çiçek / çikolata ver, bebek iste, **birlikte fotoğraf çekil 📸** (iPad’e kaydet ya da evdeki çerçeveye koy)
 - **Market:** yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
 - **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
 - **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo; satın aldığınız diğer evlere de gönderilebilir), **pet shop** (kedi, köpek, mama)
