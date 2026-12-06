@@ -58,12 +58,13 @@ export default {
     { doku: "pencere", x: 330, y: 6 },
     { doku: "cerceve", x: 140, y: 14 },
     { doku: "saat", x: 266, y: 12 },
-    { doku: "cerceve2", x: 372, y: 12 },
     { doku: "hali", x: 120, y: 300, derinlik: -5, alt: true },
     { doku: "paspas", x: 256, y: 334, derinlik: -5, alt: true },
   ],
 
   nesneler: {
+    // Gerçek fotoğrafınızı koyabileceğiniz çerçeve (foto.js)
+    fotoCerceve: { doku: "fotoCerceve", x: 380, y: 34, alan: null, derinlik: 1, hedefKare: [23, 3], ozel: "foto" },
     buzdolabi: {
       doku: "buzdolabi", x: 28, y: 80, alan: [1, 3, 2, 2],
       yerler: [{ kare: [1, 5], yon: "arka" }],

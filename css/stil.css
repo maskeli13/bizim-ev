@@ -166,3 +166,8 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 #mektup-metin { white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
 #mektup .mektup-imza { text-align: right; font-weight: 700; }
 #mektup .dugmeler button:disabled { opacity: .35; }
+/* Fotoğraf çerçevesi */
+#foto { position: fixed; inset: 0; z-index: 9; background: rgba(29, 22, 38, .7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fff; font-weight: 800; }
+#foto .foto-cerceve { background: #d4a64a; border: 4px solid #1d1626; padding: 12px; box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 0 0 3px #f0c86a; animation: mektupAc .35s ease-out; }
+#foto-resim { display: block; width: min(480px, 80vw, calc((100vh - 140px) * 4 / 3)); aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid #1d1626; }
+#foto .ipucu { opacity: .7; font-size: 13px; }

@@ -13,6 +13,7 @@ import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
 import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
 import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
+import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
@@ -84,6 +85,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     // --- Bebek (beşik evde) ---
     bebekOlustur(this);
     postaKutusuGuncelle(this);
+    cerceveGuncelle(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
@@ -351,6 +353,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   ozelEylem(n) {
     if (n.ozel === "perde") return perdeMenusu();
     if (n.ozel === "posta") return postaMenusu(this);
+    if (n.ozel === "foto") return cerceveMenusu(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "dukkan") {

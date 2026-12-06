@@ -6,6 +6,7 @@
 //    kayit/<oyuncu>  : kalıcı bilgiler (ihtiyaçlar, para, görünüm)
 //    olay            : sarılma, öpücük gibi anlık olaylar
 //    sinema          : perdede açık film (YouTube kimliği, oynuyor mu, kaçıncı saniye)
+//    foto            : evdeki çerçevedeki fotoğrafınız (küçük resim)
 //    ortak           : ikinizin ortak eşyaları (evcil hayvanlar, mama, bebek...)
 //
 //  Her oyuncu SADECE kendi kaydını yazar, diğerininkini dinler.
@@ -20,7 +21,7 @@ export const Ag = {
   _yay(olay, veri) { (dinleyiciler[olay] || []).forEach((fn) => fn(veri)); },
   benimId: null,
   saatFarki: 0, // telefon saati ile Firebase saati arasındaki fark (ms)
-  canliGonder() {}, kayitGonder() {}, olayGonder() {}, ortakGonder() {}, sinemaGonder() {},
+  canliGonder() {}, kayitGonder() {}, olayGonder() {}, ortakGonder() {}, sinemaGonder() {}, fotoGonder() {},
   async kayitAl() { return null; },
 };
 
@@ -38,6 +39,8 @@ export async function agBaslat(benimId, partnerId) {
     const ortakRef = F.ref(db, `${oda}/ortak`);
     const sinemaRef = F.ref(db, `${oda}/sinema`);
     F.onValue(sinemaRef, (s) => Ag._yay("sinema", s.val()));
+    const fotoRef = F.ref(db, `${oda}/foto`);
+    F.onValue(fotoRef, (s) => Ag._yay("foto", s.val()));
     F.onValue(F.ref(db, ".info/serverTimeOffset"), (s) => { Ag.saatFarki = Number(s.val()) || 0; });
     F.onValue(ortakRef, (s) => { if (s.val()) Ag._yay("ortak", s.val()); });
 
@@ -65,6 +68,7 @@ export async function agBaslat(benimId, partnerId) {
       kayitAl: async () => (await F.get(kayitRef)).val(),
       ortakGonder: (o) => F.set(ortakRef, o),
       sinemaGonder: (o) => F.set(sinemaRef, o),
+      fotoGonder: (o) => F.set(fotoRef, o),
     });
   } catch (hata) {
     console.error("Firebase bağlanamadı, yerel moda geçiliyor:", hata);
