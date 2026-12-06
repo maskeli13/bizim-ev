@@ -80,8 +80,10 @@ export function kafeMenusu(sahne) {
       UI.bildirim(`${yonelme(partnerAd())} kahve ısmarladın ☕💕`);
     },
   });
-  // İş: barista
+  // İşler: barista ve kurye
   if (Durum.kayit.meslek === "barista") secenekler.unshift({ yazi: "Mesaiye başla 👩‍🍳☕", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "barista" }) });
   else secenekler.push({ yazi: "Barista olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "barista" }) });
+  if (Durum.kayit.meslek === "kurye") secenekler.unshift({ yazi: "Sipariş al 🛵", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "kurye" }) });
+  else secenekler.push({ yazi: "Kurye olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "kurye" }) });
   UI.menuAc("Kafe ☕ Ne alırsın?", secenekler);
 }

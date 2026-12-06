@@ -18,6 +18,7 @@ import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { golDokunuldu } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
+import { kuryeBaslat, kuryeGuncelle } from "../kurye.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
@@ -396,6 +397,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     }
     if (n.ozel === "mesai") {
       if (Durum.kayit.meslek !== n.is) return UI.bildirim(n.is === "disci" ? "Önce resepsiyondan işe başvur 📝" : "Önce bu işe başvurmalısın 📝");
+      if (meslek.dunya) return kuryeBaslat(this);
       this.mesaiBaslat(meslek);
     }
   }
@@ -618,6 +620,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
     evcilleriGuncelle(this, dt);
     bahceGuncelle(this, dt);
+    kuryeGuncelle(this);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
     if (this.parkArabasi) parkArabasiGuncelle(this);
     bebekGuncelle(this, dt);

@@ -27,6 +27,14 @@ export const MESLEKLER = {
     enerjiMaliyeti: 5,
     ipucu: "Markete dokunup çiçek tezgahında mesaiye başla 💐",
   },
+  kurye: {
+    ad: "Kurye",
+    yer: "kafe",
+    dunya: true, // mini oyun şehrin kendisi (kurye.js)
+    aciklama: "Kafeden siparişi al, süre bitmeden adrese götür. Sipariş başına 40-150 ₺.",
+    enerjiMaliyeti: 4,
+    ipucu: "Kafeye dokunup sipariş al 🛵 (arabayla daha hızlı!)",
+  },
   kasiyer: {
     ad: "Kasiyer",
     yer: "avm",
