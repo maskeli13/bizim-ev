@@ -1,3 +1,4 @@
+import { ARABALAR } from "../arabalar.js";
 // ============================================================
 //  BİNA İÇLERİ — AVM, Sinema, Dişçi
 //  (Dükkanlar, film izleme ve dişçi mini oyunu sonraki aşamalarda
@@ -196,16 +197,17 @@ export const galeri = {
   susler: [{ doku: "tabelaGaleriIc", x: 160, y: 24, orta: true }],
   nesneler: {
     masa: { doku: "galeriMasasi", x: 40, y: 176, alan: [1, 9, 3, 2], hedefKare: [4, 10], ozel: "galeri", ozelGaleri: true },
-    bitki1: { doku: "bitki", x: 296, y: 80, alan: [18, 4, 1, 1] },
+    bitki1: { doku: "bitki", x: 296, y: 176, alan: [18, 10, 1, 1] },
   },
   sabitNpc: [
     { kare: [2, 8], yon: "on", nesne: "masa", laf: "Hoş geldiniz! Hayalinizdeki araba burada 🚗✨", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#2e3a5c", ten: "#e0ac7e" } },
   ],
   npc: { adet: 1, alanlar: ["."], laflar: ["Pembe olan çok tatlı ya 💕", "Yeşil cip kampa gitmek için birebir ⛺", "Fiyatlar biraz tuzlu 😅"] },
 };
-// Podyumlar ve arabalar: üst sırada 3, alt sırada 2
-[["arabaKirmizi", 3, 5, 2400], ["arabaMavi", 9, 5, 2000], ["arabaSari", 15, 5, 2800], ["arabaPembe", 6, 8, 3500], ["arabaYesil", 13, 8, 3200]]
-  .forEach(([doku, s, r, fiyat], i) => {
-    galeri.susler.push({ doku: "podyum", x: s * 16 + 8, y: r * 16 + 22, alt: true, derinlik: r * 16 - 4 });
-    galeri.nesneler[`araba${i}`] = { doku, x: s * 16 + 8, y: r * 16 + 16, alan: [s - 1, r, 3, 1], hedefKare: [s, r + 1], ozel: "galeri", araba: doku, fiyat };
-  });
+// Podyumlar ve arabalar: ucuzdan lükse (üst sıra ekonomik, alt sıra lüks)
+const GALERI_YERLERI = [[3, 5], [8, 5], [13, 5], [17, 5], [5, 8], [11, 8], [16, 8]];
+Object.entries(ARABALAR).forEach(([doku, a], i) => {
+  const [s, r] = GALERI_YERLERI[i];
+  galeri.susler.push({ doku: "podyum", x: s * 16 + 8, y: r * 16 + 22, alt: true, derinlik: r * 16 - 4 });
+  galeri.nesneler[`araba${i}`] = { doku, x: s * 16 + 8, y: r * 16 + 16, alan: [s - 1, r, 3, 1], hedefKare: [s, r + 1], ozel: "galeri", araba: doku, fiyat: a.fiyat };
+});

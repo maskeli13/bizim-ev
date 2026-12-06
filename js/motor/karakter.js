@@ -166,10 +166,9 @@ export class Karakter {
       // Arabadayken: araba görseli (yandan), sağa giderken çevrilir, hafif sallanır
       if (this.sprite.texture.key !== this.arac) this.sprite.setTexture(this.arac);
       if (this.yon === "sag" || this.yon === "sol") this.sprite.setFlipX(this.yon === "sag");
-      const titre = this.yuruyor ? Math.floor(this.animSayac / 80) % 2 : 0;
-      this.sprite.setPosition(Math.round(this.x), Math.round(this.y + 4 - titre));
+      this.sprite.setPosition(Math.round(this.x), Math.round(this.y + 4));
       this.sprite.setDepth(this.y);
-      if (!this._golgeBuyuk) { this._golgeBuyuk = true; this.golge.setSize(36, 5); }
+      if (!this._golgeBuyuk) { this._golgeBuyuk = true; this.golge.setSize(this.sprite.width - 6, 5); }
       this.golge.setPosition(Math.round(this.x), Math.round(this.y + 3)).setDepth(this.y - 0.5).setVisible(true);
       return;
     }

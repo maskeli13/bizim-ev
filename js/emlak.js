@@ -13,8 +13,8 @@ import { PARK_YERI } from "./haritalar/sehir.js";
 import { kareMerkezi } from "./motor/karakter.js";
 import { aniKaydet } from "./anilar.js";
 
-const ARABA_HIZI = 2.6; // yürümenin kaç katı
-const ARABA_ADLARI = { arabaKirmizi: "Kırmızı araba", arabaMavi: "Mavi araba", arabaSari: "Sarı araba", arabaPembe: "Pembe kabrio", arabaYesil: "Yeşil cip" };
+import { ARABALAR } from "./arabalar.js";
+const ARABA_ADLARI = Object.fromEntries(Object.entries(ARABALAR).map(([k, a]) => [k, a.ad]));
 const tl = (n) => `${n.toLocaleString("tr-TR")} ₺`;
 
 export const evSahibiMi = (id) => OrtakDurum.veri.evler?.includes(id);
@@ -92,7 +92,7 @@ export function galeriVitrini(sahne) {
   const bizim = OrtakDurum.veri.araba;
   const arabalar = Object.values(sahne.def.nesneler).filter((n) => n.ozel === "galeri" && n.araba);
   UI.menuAc(`Galeri 🚗 · Hangisi gözüne çarptı? · Paran: ${tl(Durum.kayit.para)}`, arabalar.map((n) => ({
-    yazi: `🚗 ${ARABA_ADLARI[n.araba]}${bizim === n.araba ? " (sizin)" : ""} — ${n.fiyat} ₺`,
+    yazi: `🚗 ${ARABA_ADLARI[n.araba]} · ${ARABALAR[n.araba]?.sinif || ""}${bizim === n.araba ? " (sizin)" : ""} — ${n.fiyat} ₺`,
     fn: () => galeriMenusu(sahne, n),
   })).concat(Durum.kayit.meslek === "galerici"
     ? [{ yazi: "💼 Mesaiye başla (satış danışmanı)", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "galerici" }) }]
@@ -100,13 +100,18 @@ export function galeriVitrini(sahne) {
 }
 
 // ---------- Araba: park, binme, inme ----------
+// Araba indiğin yerde kalır: konumu ortak durumda (OrtakDurum.veri.arabaKonum) saklanır.
+const parkKonumu = () => OrtakDurum.veri.arabaKonum || { x: PARK_YERI.x, y: PARK_YERI.y };
+
 export function arabaOlustur(sahne) {
   sahne.parkArabasi = null;
+  sahne.farIsigi = null;
   const a = OrtakDurum.veri.araba;
   if (sahne.def.ad !== "sehir" || !a) return;
-  sahne.parkArabasi = sahne.add.image(PARK_YERI.x, PARK_YERI.y, a).setOrigin(0.5, 1).setDepth(PARK_YERI.y);
-  // Geldiğinde arabadaysan arabada devam et
-  if (Durum.surus) arabayaBin(sahne, true);
+  if (!sahne.textures.exists(a)) return;
+  const k = parkKonumu();
+  sahne.parkArabasi = sahne.add.image(k.x, k.y, a).setOrigin(0.5, 1).setDepth(k.y);
+  Durum.surus = false; // binalara arabayla girilmediği için şehre hep yaya gelinir
 }
 
 export function arabaDokunuldu(sahne, x, y) {
@@ -115,7 +120,7 @@ export function arabaDokunuldu(sahne, x, y) {
     efekt("tik");
     UI.menuAc(`${ARABA_ADLARI[OrtakDurum.veri.araba]} 🚗`, [{
       yazi: "Arabaya bin 🔑",
-      fn: () => { if (!sahne.ben.yuru(PARK_YERI.kare, () => arabayaBin(sahne))) arabayaBin(sahne); },
+      fn: () => arabayaYuru(sahne),
     }]);
     return true;
   }
@@ -128,11 +133,27 @@ export function arabaDokunuldu(sahne, x, y) {
   return false;
 }
 
+// Önce arabanın yanına yürü, yanına varınca bin (uzaktan binilmez)
+function arabayaYuru(sahne) {
+  const p = sahne.parkArabasi;
+  const yakin = () => Phaser.Math.Distance.Between(sahne.ben.x, sahne.ben.y, p.x, p.y) < 30;
+  if (yakin()) return arabayaBin(sahne);
+  const s = Math.floor(p.x / 16), r = Math.floor((p.y - 4) / 16);
+  const adaylar = [[s, r + 1], [s - 1, r], [s + 1, r], [s, r - 1], [s - 2, r], [s + 2, r], [s - 1, r + 1], [s + 1, r + 1]];
+  for (const k of adaylar) {
+    if (!sahne.yurunebilir(...k)) continue;
+    if (sahne.ben.yuru(k, () => (yakin() ? arabayaBin(sahne) : UI.bildirim("Arabaya biraz daha yaklaş 🚗")))) return;
+  }
+  UI.bildirim("Arabaya ulaşamıyorum 🤔");
+}
+
 export function arabayaBin(sahne, sessiz = false) {
   const a = OrtakDurum.veri.araba;
   if (!a) return;
+  sahne.ben.durdur?.();
   sahne.ben.arac = a;
-  sahne.ben.hiz = sahne.yurumeHizi * ARABA_HIZI;
+  sahne.ben.hiz = sahne.yurumeHizi * (ARABALAR[a]?.hiz || 2.6);
+  if (sahne.parkArabasi) [sahne.ben.x, sahne.ben.y] = [sahne.parkArabasi.x, sahne.parkArabasi.y - 4];
   sahne.parkArabasi?.setVisible(false);
   Durum.surus = true;
   if (!sessiz) { efekt("kapi"); UI.bildirim("Vınnn 🚗 İnmek için kendine dokun"); }
@@ -143,19 +164,31 @@ export function arabadanIn(sahne, sessiz = false) {
   sahne.ben.arac = null;
   sahne.ben.hiz = sahne.yurumeHizi;
   Durum.surus = false;
-  // Araba indiğin yerde kalır (bu harita açık kaldıkça)
-  if (sahne.parkArabasi) sahne.parkArabasi.setPosition(Math.round(sahne.ben.x), Math.round(sahne.ben.y + 7)).setDepth(sahne.ben.y + 7).setVisible(true);
+  // Araba indiğin yerde kalır (kalıcı)
+  const konum = { x: Math.round(sahne.ben.x), y: Math.round(sahne.ben.y + 4) };
+  OrtakDurum.veri.arabaKonum = konum;
+  ortakKaydet();
+  if (sahne.parkArabasi) sahne.parkArabasi.setPosition(konum.x, konum.y).setDepth(konum.y).setVisible(true);
   const [s, r] = sahne.ben.kare;
   for (const k of [[s, r + 1], [s, r - 1], [s + 1, r], [s - 1, r]]) if (sahne.yurunebilir(...k)) { [sahne.ben.x, sahne.ben.y] = kareMerkezi(k); break; }
-  if (!sessiz) { efekt("kapi"); UI.bildirim("Arabadan indin 🚶"); }
+  if (!sessiz) { efekt("kapi"); UI.bildirim("Arabadan indin 🚶 Araba burada park halinde"); }
 }
 
-// Bir binaya girerken arabadan otomatik in (araba eve döner)
-export function binaGirisindeIn(sahne) {
-  if (!sahne.ben.arac) return;
-  sahne.ben.arac = null;
-  sahne.ben.hiz = sahne.yurumeHizi;
-  Durum.surus = false;
+// Arabayla bir kapıya gelince: içeri girilmez, önce inmek gerek
+export function arabaylaKapida(sahne) {
+  if (!sahne.ben.arac) return false;
+  sahne.ben.durdur?.();
+  UI.bildirim("Arabayla içeri giremezsin 🚗 Önce arabadan in (kendine dokun)");
+  return true;
+}
+
+// Gece farlar yansın
+export function farGuncelle(sahne, gece) {
+  const b = sahne.ben;
+  if (!b.arac || !gece) { sahne.farIsigi?.setVisible(false); return; }
+  if (!sahne.farIsigi) sahne.farIsigi = sahne.add.image(0, 0, "farIsigi").setBlendMode(Phaser.BlendModes.ADD).setDepth(4100);
+  const sag = b.yon === "sag";
+  sahne.farIsigi.setVisible(true).setFlipX(sag).setOrigin(sag ? 0 : 1, 0.5).setPosition(b.x + (sag ? 18 : -18), b.y - 6);
 }
 
 // Sevgilin arabayla geziyorsa park halindeki arabayı gizle (iki tane görünmesin)

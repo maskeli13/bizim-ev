@@ -43,7 +43,10 @@ function binaGovdesi(r, w, h, duvar, ustY, opts = {}) {
   }
 }
 
+import { arabaDokulari, farDokusu } from "./arabaCiz.js";
+
 export function sehirDokulari(sahne) {
+  farDokusu(sahne);
   const S = (ad, w, h, l) => sekillerdenDoku(sahne, ad, w, h, l);
   const rnd = tohumlu(7);
 
@@ -66,8 +69,8 @@ export function sehirDokulari(sahne) {
     r(0, 0, 16, 16, "#5a5866");
     for (let k = 0; k < 8; k++) r(Math.floor(rnd() * 15), Math.floor(rnd() * 15), 1, 1, k % 2 ? "#4c4a58" : "#686676");
   });
-  cizimDokusu(sahne, "yolYatayCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(2, 7, 9, 2, "#f0ead8"); r(2, 8, 9, 1, "#d8d0b8"); });
-  cizimDokusu(sahne, "yolDikeyCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(7, 2, 2, 9, "#f0ead8"); r(8, 2, 1, 9, "#d8d0b8"); });
+  cizimDokusu(sahne, "yolYatayCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(3, 14, 10, 2, "#f0ead8"); r(3, 15, 10, 1, "#d8d0b8"); }); // çizgi iki şeritli yolun tam ortasında (karonun alt kenarı)
+  cizimDokusu(sahne, "yolDikeyCizgi", 16, 16, (r) => { r(0, 0, 16, 16, "#5a5866"); r(14, 3, 2, 10, "#f0ead8"); r(15, 3, 1, 10, "#d8d0b8"); });
   S("yayaGecidiYatay", 16, 16, [[0, 0, 16, 16, "#5a5866"], [0, 1, 16, 3, "#f0ead8"], [0, 7, 16, 3, "#f0ead8"], [0, 13, 16, 3, "#f0ead8"]]);
   S("yayaGecidiDikey", 16, 16, [[0, 0, 16, 16, "#5a5866"], [1, 0, 3, 16, "#f0ead8"], [7, 0, 3, 16, "#f0ead8"], [13, 0, 3, 16, "#f0ead8"]]);
   // Arnavut kaldırımı
@@ -107,13 +110,7 @@ export function sehirDokulari(sahne) {
     r(28, 8, 8, 20, KONTUR); r(29, 9, 6, 18, "#c8c8d4"); r(22, 4, 20, 6, KONTUR); r(23, 5, 18, 4, "#5fb8ff");
     r(30, 0, 4, 5, "#bfe3ff"); r(24, 10, 2, 8, "#bfe3ff"); r(38, 10, 2, 8, "#bfe3ff");
   });
-  for (const [ad, renk] of [["arabaKirmizi", "#e8453c"], ["arabaMavi", "#3f7fd9"], ["arabaSari", "#ffd23f"], ["arabaPembe", "#ff8fb1"], ["arabaYesil", "#3fa86a"]]) {
-    S(ad, 40, 26, [
-      ...kutu(8, 0, 24, 12, renk), [10, 2, 9, 8, "#bfe3ff"], [21, 2, 9, 8, "#bfe3ff"],
-      ...kutu(0, 8, 40, 12, renk), [2, 10, 4, 3, "#ffe680"], [34, 10, 4, 3, "#ff8080"],
-      [5, 17, 10, 9, KONTUR], [7, 19, 6, 5, "#8a8a9a"], [25, 17, 10, 9, KONTUR], [27, 19, 6, 5, "#8a8a9a"],
-    ]);
-  }
+  arabaDokulari(sahne); // grafik/arabaCiz.js
 
   // ---------- BİNALAR ----------
   // Bizim ev: pembe duvarlı, kalpli çatılı ev

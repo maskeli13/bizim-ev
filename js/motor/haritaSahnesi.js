@@ -36,7 +36,8 @@ import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
 import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
-import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
+import { isikDurumu } from "../gunIsigi.js";
+import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe, galeri };
@@ -687,8 +688,8 @@ export class HaritaSahnesi extends Phaser.Scene {
       if (!this.kapidaBasladi) {
         const hedef = this.kapilar.get(k);
         this.kapidaBasladi = true;
+        if (arabaylaKapida(this)) return; // arabayla girilmez
         if (!evKapisiIzni(hedef)) return; // satılık ev: önce satın al
-        binaGirisindeIn(this);
         return this.gecis(hedef);
       }
     }
@@ -702,6 +703,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     kuryeGuncelle(this);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
     if (this.parkArabasi) parkArabasiGuncelle(this);
+    if (this.def.ad === "sehir" && OrtakDurum.veri.araba) farGuncelle(this, isikDurumu().lambalar);
     bebekGuncelle(this, dt);
 
     // İhtiyaçlar zamanla azalır
