@@ -414,6 +414,18 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
+    if (n.ozel === "misirMenu") {
+      const isimde = Durum.kayit.meslek === "misirci";
+      return UI.menuAc(`Mısır tezgahı 🍿 · Paran: ${Durum.kayit.para} ₺`, [
+        { yazi: "🍿 Mısır al — 15 ₺", fn: () => {
+          if (Durum.kayit.para < 15) return UI.bildirim("Paran yetmiyor 💸");
+          paraEkle(-15); ihtiyacEkle({ aclik: 15, mutluluk: 5 }); durumKaydet();
+          efekt("yemek"); this.ben.ikonGoster("yemek"); UI.bildirim("Çıtır çıtır 🍿 Film keyfi başlasın!");
+        } },
+        isimde ? { yazi: "🍿 Mesaiye başla (mısırcı)", fn: () => this.ozelEylem({ ozel: "mesai", is: "misirci" }) }
+          : { yazi: "📝 Mısırcı olarak işe başvur", fn: () => this.ozelEylem({ ozel: "isBasvuru", is: "misirci" }) },
+      ]);
+    }
     if (n.ozel === "reyon") {
       if (n.reyon === "kasa") return marketMenusu(this);
       return marketMenusu(this, n.reyon);

@@ -94,7 +94,9 @@ export function galeriVitrini(sahne) {
   UI.menuAc(`Galeri 🚗 · Hangisi gözüne çarptı? · Paran: ${tl(Durum.kayit.para)}`, arabalar.map((n) => ({
     yazi: `🚗 ${ARABA_ADLARI[n.araba]}${bizim === n.araba ? " (sizin)" : ""} — ${n.fiyat} ₺`,
     fn: () => galeriMenusu(sahne, n),
-  })));
+  })).concat(Durum.kayit.meslek === "galerici"
+    ? [{ yazi: "💼 Mesaiye başla (satış danışmanı)", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "galerici" }) }]
+    : [{ yazi: "📝 Satış danışmanı olarak işe başvur", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "galerici" }) }]));
 }
 
 // ---------- Araba: park, binme, inme ----------

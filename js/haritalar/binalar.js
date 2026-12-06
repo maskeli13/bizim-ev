@@ -64,9 +64,7 @@ export const sinema = {
   nesneler: {
     perde: { doku: "perde", x: 192, y: 104, alan: [4, 3, 16, 3], hedefKare: [11, 7], ozel: "perde" },
     misir: {
-      doku: "misirTezgahi", x: 50, y: 250, alan: [1, 13, 4, 2], hedefKare: [3, 12],
-      yerler: [{ kare: [3, 12], yon: "sol" }],
-      eylem: { ad: "Mısır ye", sure: 2500, ikon: "yemek", ses: "yemek", etki: { aclik: 15, mutluluk: 5 } },
+      doku: "misirTezgahi", x: 50, y: 250, alan: [1, 13, 4, 2], hedefKare: [3, 12], ozel: "misirMenu",
     },
     // Koltuk sıraları aşağıda kodla ekleniyor
   },

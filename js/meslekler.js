@@ -43,6 +43,22 @@ export const MESLEKLER = {
     enerjiMaliyeti: 5,
     ipucu: "AVM'de mobilya dükkanına dokunup kasada mesaiye başla 🧾",
   },
+  galerici: {
+    ad: "Galeri satış danışmanı",
+    yer: "galeri",
+    sahne: "galericiOyunu",
+    aciklama: "Müşterinin isteklerini dinle, ona uygun arabayı bul. Satış başına 100-250 ₺ prim.",
+    enerjiMaliyeti: 5,
+    ipucu: "Galeride danışman masasına dokunup mesaiye başla 🚗",
+  },
+  misirci: {
+    ad: "Sinema mısırcısı",
+    yer: "sinema",
+    sahne: "misirciOyunu",
+    aciklama: "Kovayı çizgiye kadar doldur, sosu ve içeceği doğru ver. Müşteri başına 70-140 ₺.",
+    enerjiMaliyeti: 4,
+    ipucu: "Sinemada mısır tezgahına dokunup mesaiye başla 🍿",
+  },
 };
 
 // ---------- Kariyer kademeleri ----------
