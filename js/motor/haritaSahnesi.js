@@ -12,6 +12,7 @@ import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js"
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
 import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
+import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
@@ -68,6 +69,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Evcil hayvanlar (sadece evde) ---
     evcilleriOlustur(this);
+
+    // --- Sinema perdesi ---
+    if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
 
     // --- Kamera ---
     const cam = this.cameras.main;
@@ -327,6 +331,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   // ================= İŞ / MESAİ =================
   ozelEylem(n) {
+    if (n.ozel === "perde") return perdeMenusu();
     if (n.ozel === "dukkan") {
       if (n.dukkan === "hayvan") return hayvanDukkani(this);
       if (n.dukkan === "market") return marketMenusu(this);
@@ -542,6 +547,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (Ag.yerel && this.def.ad === "ev") this.yapayZeka(dt);
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
     evcilleriGuncelle(this, dt);
+    if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
 
     // İhtiyaçlar zamanla azalır
     for (const ad of IHTIYACLAR) ihtiyacEkle({ [ad]: -(AYARLAR.azalmaHizi[ad] * dt) / 60000 });

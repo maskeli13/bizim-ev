@@ -5,6 +5,7 @@
 //    canli/<oyuncu>  : anlık konum (hangi harita, x, y, yön, eylem...)
 //    kayit/<oyuncu>  : kalıcı bilgiler (ihtiyaçlar, para, görünüm)
 //    olay            : sarılma, öpücük gibi anlık olaylar
+//    sinema          : perdede açık film (YouTube kimliği, oynuyor mu, kaçıncı saniye)
 //    ortak           : ikinizin ortak eşyaları (evcil hayvanlar, mama, bebek...)
 //
 //  Her oyuncu SADECE kendi kaydını yazar, diğerininkini dinler.
@@ -17,11 +18,14 @@ export const Ag = {
   yerel: true,
   on(olay, fn) { (dinleyiciler[olay] ||= []).push(fn); },
   _yay(olay, veri) { (dinleyiciler[olay] || []).forEach((fn) => fn(veri)); },
-  canliGonder() {}, kayitGonder() {}, olayGonder() {}, ortakGonder() {},
+  benimId: null,
+  saatFarki: 0, // telefon saati ile Firebase saati arasındaki fark (ms)
+  canliGonder() {}, kayitGonder() {}, olayGonder() {}, ortakGonder() {}, sinemaGonder() {},
   async kayitAl() { return null; },
 };
 
 export async function agBaslat(benimId, partnerId) {
+  Ag.benimId = benimId;
   const fb = AYARLAR.firebase;
   if (!fb.apiKey || !fb.databaseURL) return Ag; // yerel mod
   try {
@@ -32,6 +36,9 @@ export async function agBaslat(benimId, partnerId) {
     const kayitRef = F.ref(db, `${oda}/kayit/${benimId}`);
     const olayRef = F.ref(db, `${oda}/olay`);
     const ortakRef = F.ref(db, `${oda}/ortak`);
+    const sinemaRef = F.ref(db, `${oda}/sinema`);
+    F.onValue(sinemaRef, (s) => Ag._yay("sinema", s.val()));
+    F.onValue(F.ref(db, ".info/serverTimeOffset"), (s) => { Ag.saatFarki = Number(s.val()) || 0; });
     F.onValue(ortakRef, (s) => { if (s.val()) Ag._yay("ortak", s.val()); });
 
     F.onValue(F.ref(db, ".info/connected"), (snap) => {
@@ -57,6 +64,7 @@ export async function agBaslat(benimId, partnerId) {
       olayGonder: (o) => F.set(olayRef, { ...o, kimden: benimId, no: Math.random().toString(36).slice(2) }),
       kayitAl: async () => (await F.get(kayitRef)).val(),
       ortakGonder: (o) => F.set(ortakRef, o),
+      sinemaGonder: (o) => F.set(sinemaRef, o),
     });
   } catch (hata) {
     console.error("Firebase bağlanamadı, yerel moda geçiliyor:", hata);

@@ -18,6 +18,7 @@ import { HaritaSahnesi, HARITALAR, Ortak } from "./motor/haritaSahnesi.js";
 import { OrtakDurum, ortakYukle, ortakGeldi } from "./ortakDurum.js";
 import { evcilDokulariniYukle } from "./motor/evcil.js";
 import { evcilleriYenile } from "./evcilIslemleri.js";
+import { sinemaDurumuGeldi } from "./sinema.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
@@ -54,6 +55,7 @@ async function baslat() {
   Ag.on("partner", (v) => { Ortak.partnerVeri = v; Ortak.sahne?.partnerVerisi(v); });
   Ag.on("olay", (o) => Ortak.sahne?.olayGeldi(o));
   Ag.on("ortak", ortakGeldi);
+  Ag.on("sinema", sinemaDurumuGeldi);
   OrtakDurum.degisince = () => Ortak.sahne && evcilleriYenile(Ortak.sahne);
   Ag.on("baglanti", (bagli) => { if (!bagli) UI.partnerDurumu("İnternet bağlantısı yok…", false); });
 

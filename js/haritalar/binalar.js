@@ -62,7 +62,7 @@ export const sinema = {
   girisler: { kapi: { kare: [11, 15], yon: "arka" } },
   susler: [{ doku: "tabelaMisir", x: 50, y: 210, derinlik: 2000, orta: true }],
   nesneler: {
-    perde: { doku: "perde", x: 192, y: 92, alan: [5, 3, 14, 2], bilgi: "Çok yakında: bir YouTube linkiyle birlikte film izleme 🎬" },
+    perde: { doku: "perde", x: 192, y: 104, alan: [4, 3, 16, 3], hedefKare: [11, 7], ozel: "perde" },
     misir: {
       doku: "misirTezgahi", x: 50, y: 250, alan: [1, 13, 4, 2], hedefKare: [3, 12],
       yerler: [{ kare: [3, 12], yon: "sol" }],
