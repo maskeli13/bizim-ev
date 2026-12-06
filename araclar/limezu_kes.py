@@ -78,3 +78,19 @@ for ad, (dosya, w, satirlar) in hayvanlar.items():
     yeni = Image.new("RGBA", (24 * w, 4 * 32))
     for i, r in enumerate(satirlar): yeni.alpha_composite(kaynak.crop((0, r * 32, 24 * w, r * 32 + 32)), (0, i * 32))
     yeni.save(os.path.join(EVCIL, ad + ".png"))
+
+# --- Bahçe bitkileri: büyüme aşamaları (7 kare, 16 genişlik; numara satırı ve altı atılır) ---
+EKIN = {"cilek": "Strawberry", "havuc": "Carrot", "domates": "Tomato", "misir": "Corn", "balkabagi": "Pumpkin", "karpuz": "Watermelon"}
+for ad, dosya in EKIN.items():
+    k = Image.open(os.path.join(FARM, "16x16", "Crops_Growth_16x16", f"{dosya}_Growth_Stages_16x16.png")).convert("RGBA")
+    h = 16 if k.height <= 32 else 32  # uzun bitkilerde: 32 bitki + 16 numara + 16 boş
+    k.crop((0, 0, k.width, h)).save(os.path.join(CIKTI, f"ekin_{ad}.png"))
+# Bahçe toprağı: sürülmüş tarla otomatik karosundan 5x2'lik parça + ıslak toprak karosu
+oto = zemin.crop((0, 128, 48, 176))
+tarla = Image.new("RGBA", (80, 32))
+for i in range(5):
+    for j in range(2):
+        tx = 0 if i == 0 else 32 if i == 4 else 16
+        tarla.alpha_composite(oto.crop((tx, j * 32, tx + 16, j * 32 + 16)), (i * 16, j * 16))
+tarla.save(os.path.join(CIKTI, "bahceTarla.png"))
+zemin.crop((16, 208, 32, 224)).save(os.path.join(CIKTI, "islakToprak.png"))

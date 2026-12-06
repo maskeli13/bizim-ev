@@ -16,6 +16,7 @@ import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
+import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
@@ -88,6 +89,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     // --- Bebek (beşik evde) ---
     bebekOlustur(this);
     postaKutusuGuncelle(this);
+    bahceOlustur(this);
     cerceveGuncelle(this);
     gunIsigiKur(this);
     havaKur(this);
@@ -276,6 +278,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (icinde(this.partner.sprite)) return this.partnerMenusu();
     if (evcilDokunuldu(this, x, y)) return;
     if (bebekDokunuldu(this, x, y)) return;
+    if (bahceDokunuldu(this, x, y)) return;
 
     for (const npc of this.npcler) {
       if (icinde(npc.sprite)) {
@@ -596,6 +599,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (Ag.yerel && this.def.ad === "ev") this.yapayZeka(dt);
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
     evcilleriGuncelle(this, dt);
+    bahceGuncelle(this, dt);
     if (this.def.ad === "sinema") sinemaGuncelle(this, dt);
     if (this.parkArabasi) parkArabasiGuncelle(this);
     bebekGuncelle(this, dt);

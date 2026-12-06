@@ -28,6 +28,7 @@ export const ANILAR = [
   { id: "ev", ikon: "🏡", baslik: "Yeni ev" },
   { id: "hamilelik", ikon: "🤰", baslik: "Bebek yolda!" },
   { id: "bebek", ikon: "👶", baslik: "Bebeğimiz doğdu" },
+  { id: "hasat", ikon: "🧺", baslik: "Bahçeden ilk hasat" },
   { id: "kar", ikon: "❄️", baslik: "İlk kar" },
   { id: "sevgililer", ikon: "💝", baslik: "Sevgililer Günü" },
 ];
