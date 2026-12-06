@@ -17,7 +17,7 @@ export const MESLEKLER = {
     sahne: "baristaOyunu",
     aciklama: "Kahve siparişlerini doğru sırayla hazırla. Müşteri başına 50-130 ₺.",
     enerjiMaliyeti: 6,
-    ipucu: "Kafeye dokunup mesaiye başla ☕",
+    ipucu: "Kafeye gir, baristaya dokunup mesaiye başla ☕",
   },
   cicekci: {
     ad: "Çiçekçi",
@@ -33,7 +33,7 @@ export const MESLEKLER = {
     dunya: true, // mini oyun şehrin kendisi (kurye.js)
     aciklama: "Kafeden siparişi al, süre bitmeden adrese götür. Sipariş başına 40-150 ₺.",
     enerjiMaliyeti: 4,
-    ipucu: "Kafeye dokunup sipariş al 🛵 (arabayla daha hızlı!)",
+    ipucu: "Kafeye gir, baristadan sipariş al 🛵 (arabayla daha hızlı!)",
   },
   kasiyer: {
     ad: "Kasiyer",

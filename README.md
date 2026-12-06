@@ -11,7 +11,7 @@
 - **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik), Barista (kahve siparişleri, süt köpürtme) , Çiçekçi (siparişi aklında tut, buketi hazırla) , Kasiyer (ürünleri okut, para üstünü ver) ve Kurye (kafeden siparişi al, süre bitmeden şehirdeki adrese götür; arabayla daha hızlı). Dişçide resepsiyona, kafede kafeye, çiçekçi için markete, kasiyer için AVM mobilya dükkanına, kurye için kafeye dokunup başvur. Her meslekte kariyer kademesi var: iş yaptıkça Stajyer → Çırak → Kalfa → Usta → Efsane olursun, maaş %80’e kadar artar
 - **Sevgilinle:** sarıl, öp, el salla, **birlikte dans et**, çiçek / çikolata ver, bebek iste, **birlikte fotoğraf çekil 📸**, gece şehirde **kayan yıldıza dilek tut 🌠** (dilek sadece sende saklanır) (iPad’e kaydet ya da evdeki çerçeveye koy)
 - **Market:** içine girilebilir; manav, şekerci, çiçekçi ve bebek reyonundaki satıcıya ya da kasaya dokunarak alışveriş. Yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
-- **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
+- **Kafe:** içine girilebilir; baristaya dokunup kahve, pasta. Masalara oturabilirsiniz, ikiniz aynı masada oturursanız sevgi artar. Sevgiline kahve ısmarla, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
 - **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo; satın aldığınız diğer evlere de gönderilebilir), **pet shop** (kedi, köpek, mama)
 - **Evcil hayvanlar:** evde dolaşır; sev, mama ver, oyna. Acıkır, ilgi ister. **Gezmeye çıkar** dersen dışarıda da peşinden gelir, sevgilin de görür
 - **Sinema:** perdeye dokun, YouTube linkini yapıştır. Video oyundaki perdenin üstünde açılır; oynat, duraklat, sarma ikinizde aynı anda

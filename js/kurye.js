@@ -29,7 +29,19 @@ function hedefSec(sahne) {
   return Phaser.Utils.Array.GetRandom(adaylar);
 }
 
+let kuryeBekliyor = false;
+// Kafeden çıkınca bekleyen sipariş varsa başlat
+export function kuryeBekleyen(sahne) {
+  if (!kuryeBekliyor || sahne.def.ad !== "sehir") return;
+  kuryeBekliyor = false;
+  sahne.time.delayedCall(400, () => kuryeBaslat(sahne));
+}
+
 export function kuryeBaslat(sahne) {
+  if (sahne.def.ad === "kafe") { // siparişi kap, dışarı çık, orada başlat
+    kuryeBekliyor = true;
+    return sahne.gecis("sehir:kafeKapisi");
+  }
   if (sahne.def.ad !== "sehir") return UI.bildirim("Kurye işi şehirde 🛵 Kafeye git");
   if (aktif) return UI.bildirim("Zaten bir siparişin var! Ok'u takip et ⬇️");
   if (Durum.kayit.ihtiyac.enerji < 10) return UI.bildirim("Çok yorgunsun 😴 Eve gidip biraz uyu");

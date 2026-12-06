@@ -144,3 +144,41 @@ export const market = {
   ],
   npc: { adet: 3, alanlar: ["."], laflar: ["Domatesler çok güzel bugün 🍅", "Çilek mevsimi geldi mi? 🍓", "Bir şey unuttum ama ne? 🤔", "Akşama ne pişirsem…"] },
 };
+
+// ---------- KAFE (içi) ----------
+// Barda barista: dokun → kafe menüsü (sipariş, kahve ısmarla, işler).
+// Masalarda sandalyeye otur; ikiniz aynı masaya oturursanız sevgi artar.
+export const kafe = {
+  ad: "kafe",
+  baslik: "Kafe",
+  muzik: "avm",
+  plan: icPlan(18, 12, "."),
+  karolar: {
+    ".": { doku: "kafeParke" }, D: { duvar: "duvarKafe" }, K: { doku: "kenar", engel: true },
+    X: { doku: "esik", kapi: "sehir:kafeKapisi" },
+  },
+  girisler: { kapi: { kare: [8, 10], yon: "arka" } },
+  susler: [{ doku: "menuTahtasi", x: 72, y: 6 }, { doku: "tabelaKafeIc", x: 200, y: 24, orta: true }],
+  nesneler: {
+    bar: { doku: "kafeBar", x: 88, y: 112, alan: [3, 5, 6, 2], hedefKare: [5, 7], ozel: "dukkan", dukkan: "kafe" },
+    bitki1: { doku: "bitki", x: 24, y: 160, alan: [1, 9, 1, 1] },
+    bitki2: { doku: "bitki", x: 264, y: 80, alan: [16, 4, 1, 1] },
+  },
+  sabitNpc: [
+    { kare: [5, 4], yon: "on", nesne: "bar", laf: "Hoş geldiniz! Ne içersiniz? ☕", gorunum: { sayfa: "oyuncu2", sac: "#4a3226", ust: "#7a4a2e", ten: "#e0ac7e" } },
+  ],
+  npc: { adet: 2, alanlar: ["."], laflar: ["Buranın latte'si efsane ☕", "Bir dilim kek daha alsam mı? 🍰", "Yağmurda kahve bir başka 🌧️"] },
+};
+// Üç masa, her birinin iki yanında sandalye
+[[11, 6], [14, 6], [12, 9]].forEach(([s, r], m) => {
+  kafe.nesneler[`masa${m}`] = { doku: "kafeMasa", x: s * 16 + 8, y: r * 16 + 14, alan: [s, r, 1, 1] };
+  [[-1, "sag"], [1, "sol"]].forEach(([d, yon], k) => {
+    const ss = s + d;
+    kafe.nesneler[`kafeSandalye${m}_${k}`] = {
+      doku: "kafeSandalye", x: ss * 16 + 8, y: r * 16 + 14, alan: null, ayna: d > 0,
+      yerler: [{ kare: [ss, r], yon, poz: [ss * 16 + 8, r * 16 + 8], derinlik: r * 16 + 16 }],
+      eylem: { ad: "Otur, sohbet et", sure: 6000, ikon: "kahve", etki: { mutluluk: 8, enerji: 3 } },
+      birlikteHerhangi: `kafeSandalye${m}_`, birlikte: { sevgi: 10 },
+    };
+  });
+});

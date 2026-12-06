@@ -24,7 +24,7 @@ import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { golDokunuldu } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
-import { kuryeBaslat, kuryeGuncelle } from "../kurye.js";
+import { kuryeBaslat, kuryeGuncelle, kuryeBekleyen } from "../kurye.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
@@ -33,13 +33,13 @@ import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, partnerEvcilGuncelle } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
-import { avm, sinema, disci, market } from "../haritalar/binalar.js";
+import { avm, sinema, disci, market, kafe } from "../haritalar/binalar.js";
 import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
 import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, binaGirisindeIn, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -104,6 +104,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     gunIsigiKur(this);
     havaKur(this);
     mevsimKur(this);
+    kuryeBekleyen(this);
     sevgililerKur(this);
 
     // --- Sinema perdesi ---

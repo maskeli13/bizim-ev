@@ -18,16 +18,22 @@ export function binaIciDokulari(sahne) {
   S("duvarSinema", 16, 48, [[0, 0, 16, 48, "#b0303a"], [2, 0, 2, 44, "#8a2030"], [9, 0, 2, 44, "#8a2030"], [0, 44, 16, 4, "#3a1a20"], [0, 0, 16, 3, "#ffd23f"]]);
   S("marketKaro", 16, 16, [[0, 0, 16, 16, "#f6f1e4"], [0, 0, 8, 8, "#e6efe0"], [8, 8, 8, 8, "#e6efe0"], [0, 0, 16, 1, "#dcd6c4"], [0, 0, 1, 16, "#dcd6c4"]]);
   S("duvarMarket", 16, 48, [[0, 0, 16, 48, "#fff8e8"], [0, 0, 16, 5, "#2f8a3a"], [0, 5, 8, 4, "#ffffff"], [8, 5, 8, 4, "#e8453c"], [0, 9, 16, 1, "#c8b890"], [0, 40, 16, 8, "#8fc48a"], [0, 40, 16, 1, "#ffffff"]]);
-  if (!sahne.textures.exists("tabelaMarketIc")) { // yeşil tahta tabela
-    const t = sahne.textures.createCanvas("tabelaMarketIc", 92, 24), c = t.context;
-    c.fillStyle = "#5a3a22"; c.fillRect(0, 0, 92, 24);
-    c.fillStyle = "#2f8a3a"; c.fillRect(2, 2, 88, 20);
-    c.fillStyle = "#4cae55"; c.fillRect(2, 2, 88, 2);
-    c.font = "bold 14px monospace"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillStyle = "#1d5a20"; c.fillText("MARKET", 47, 14);
-    c.fillStyle = "#ffffff"; c.fillText("MARKET", 46, 13);
-    t.refresh();
-  }
+  tahtaTabela(sahne, "tabelaMarketIc", "MARKET", "#2f8a3a", "#4cae55", "#1d5a20");
+  tahtaTabela(sahne, "tabelaKafeIc", "KAFE", "#2a1a10", "#4a2c18", "#000000", "#ffe8c0");
+  // Kafe
+  S("kafeParke", 16, 16, [[0, 0, 16, 16, "#a8714a"], [0, 0, 16, 1, "#8a5a38"], [0, 8, 16, 1, "#8a5a38"], [7, 1, 1, 7, "#8a5a38"], [12, 9, 1, 7, "#8a5a38"], [2, 3, 3, 1, "#b88258"], [5, 12, 4, 1, "#b88258"]]);
+  S("duvarKafe", 16, 48, [[0, 0, 16, 48, "#f4e6d0"], [0, 0, 16, 4, "#5a3a22"], [3, 4, 1, 36, "#ecdcc0"], [11, 4, 1, 36, "#ecdcc0"], [0, 30, 16, 14, "#7a4a2e"], [0, 30, 16, 1, "#9b6440"], [0, 44, 16, 4, "#4a2c18"]]);
+  S("kafeBar", 96, 40, [
+    ...kutu(0, 10, 96, 30, "#7a4a2e"), [1, 10, 94, 5, "#d8c0a0"], [1, 15, 94, 1, "#5a3a22"], [8, 20, 80, 1, "#9b6440"], [8, 30, 80, 1, "#9b6440"],
+    // espresso makinesi
+    ...kutu(8, 0, 22, 14, "#c8ccd4"), [11, 3, 16, 3, "#2b2b35"], [13, 9, 3, 3, KONTUR], [22, 9, 3, 3, KONTUR], [12, 2, 2, 1, "#e8453c"],
+    // fincanlar ve kek camı
+    ...kutu(40, 6, 5, 5, "#ffffff", false), ...kutu(47, 6, 5, 5, "#ffffff", false),
+    ...kutu(62, -0, 24, 12, "#dff4ff", false), [65, 6, 6, 4, "#e88fb8"], [73, 6, 6, 4, "#7a4a2e"], [65, 5, 6, 1, "#ffffff"], [73, 5, 6, 1, "#ffd23f"],
+  ]);
+  S("kafeMasa", 22, 24, [...kutu(0, 0, 22, 10, "#f4e6d0"), [1, 8, 20, 1, "#d8c0a0"], [9, 2, 4, 4, "#ffffff"], [10, 3, 2, 2, "#7a4a2e"], [9, 9, 4, 13, KONTUR], [10, 9, 2, 12, "#5a3a22"], ...kutu(4, 21, 14, 3, "#5a3a22", false)]);
+  S("kafeSandalye", 12, 20, [...kutu(1, 0, 10, 10, "#5a3a22"), [3, 2, 6, 6, "#e8453c"], ...kutu(0, 9, 12, 4, "#7a4a2e"), [1, 13, 2, 7, KONTUR], [9, 13, 2, 7, KONTUR]]);
+  S("menuTahtasi", 56, 34, [...kutu(0, 0, 56, 34, "#2b3a2f"), [2, 2, 52, 1, "#8b5a3c"], [6, 7, 18, 1, "#ffffff"], [6, 12, 26, 1, "#e0e0e0"], [6, 16, 22, 1, "#e0e0e0"], [6, 20, 28, 1, "#e0e0e0"], [6, 24, 20, 1, "#e0e0e0"], [40, 12, 8, 1, "#ffd23f"], [40, 16, 8, 1, "#ffd23f"], [40, 20, 8, 1, "#ffd23f"], [40, 24, 8, 1, "#ffd23f"], [38, 5, 10, 4, "#ff8fb1"]]);
   S("duvarDisci", 16, 48, [[0, 0, 16, 48, "#d8f0f0"], [0, 26, 16, 18, "#4ab3a8"], [0, 26, 16, 1, "#7fd8cc"], [0, 44, 16, 4, "#2a7a70"]]);
 
   // ---------- AVM ----------
@@ -78,4 +84,18 @@ export function binaIciDokulari(sahne) {
   ]);
   S("dolapBeyaz", 32, 44, [...kutu(0, 0, 32, 44, "#f4f8ff"), [15, 2, 2, 40, "#c8d8e8"], [11, 18, 2, 6, "#8a9aa8"], [19, 18, 2, 6, "#8a9aa8"], ...kutu(6, 4, 8, 10, "#e8453c", false), [9, 6, 2, 6, "#ffffff"], [7, 8, 6, 2, "#ffffff"]]);
   S("disPosteri", 26, 30, [...kutu(0, 0, 26, 30, "#ffffff", false), [6, 5, 14, 10, "#f4f8ff"], [5, 6, 16, 8, "#ffffff"], [6, 14, 5, 10, "#ffffff"], [15, 14, 5, 10, "#ffffff"], [5, 5, 16, 1, KONTUR], [4, 6, 1, 9, KONTUR], [21, 6, 1, 9, KONTUR], [5, 14, 1, 10, KONTUR], [11, 15, 1, 9, KONTUR], [14, 15, 1, 9, KONTUR], [20, 14, 1, 10, KONTUR], [12, 15, 2, 1, KONTUR], [6, 24, 5, 1, KONTUR], [15, 24, 5, 1, KONTUR]]);
+}
+
+// İç mekan tabelası: ahşap çerçeveli, gerçek yazılı
+function tahtaTabela(sahne, ad, metin, zemin, parlak, golge, yazi = "#ffffff") {
+  if (sahne.textures.exists(ad)) return;
+  const w = metin.length * 10 + 32;
+  const t = sahne.textures.createCanvas(ad, w, 24), c = t.context;
+  c.fillStyle = "#5a3a22"; c.fillRect(0, 0, w, 24);
+  c.fillStyle = zemin; c.fillRect(2, 2, w - 4, 20);
+  c.fillStyle = parlak; c.fillRect(2, 2, w - 4, 2);
+  c.font = "bold 14px monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = golge; c.fillText(metin, w / 2 + 1, 14);
+  c.fillStyle = yazi; c.fillText(metin, w / 2, 13);
+  t.refresh();
 }
