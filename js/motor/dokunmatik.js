@@ -26,7 +26,7 @@ export class Dokunmatik {
     sahne.input.on("pointerup", (p) => this._birak(p));
     sahne.input.on("pointerupoutside", (p) => this._birak(p));
 
-    this.tuslar = sahne.input.keyboard?.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D");
+    this.tuslar = sahne.input.keyboard?.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D", false); // false: yazı kutularında W A S D yazılabilsin
   }
 
   _bas(p) {
@@ -66,7 +66,7 @@ export class Dokunmatik {
   // Joystick + klavye birleşik yön vektörü
   yon() {
     const t = this.tuslar;
-    if (t) {
+    if (t && document.activeElement?.tagName !== "INPUT") {
       const x = (t.RIGHT.isDown || t.D.isDown ? 1 : 0) - (t.LEFT.isDown || t.A.isDown ? 1 : 0);
       const y = (t.DOWN.isDown || t.S.isDown ? 1 : 0) - (t.UP.isDown || t.W.isDown ? 1 : 0);
       if (x || y) { const d = Math.hypot(x, y); return { x: x / d, y: y / d }; }

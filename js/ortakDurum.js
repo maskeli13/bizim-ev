@@ -1,0 +1,40 @@
+// ============================================================
+//  ORTAK DURUM — İkinizin paylaştığı şeyler:
+//  evcil hayvanlar, ortak eşyalar (mama, bebek bezi...), ileride
+//  bebek, satın alınan ev ve araba.
+//
+//  Hem iPad'e hem Firebase'e kaydedilir. İki taraf da yazabilir;
+//  "zaman"ı daha yeni olan kazanır.
+// ============================================================
+import { depo } from "./durum.js";
+import { Ag } from "./ag.js";
+
+const yeniOrtak = () => ({
+  zaman: 0,
+  evciller: [], // { id, tip: "kedi_hugo", ad: "Hugo", tokluk, mutluluk }
+  esyalar: { mama: 0 },
+});
+
+export const OrtakDurum = { veri: yeniOrtak(), degisince: null };
+
+export function ortakYukle() {
+  const yerel = JSON.parse(depo.al("ortak") || "null");
+  OrtakDurum.veri = { ...yeniOrtak(), ...(yerel || {}) };
+  OrtakDurum.veri.esyalar = { ...yeniOrtak().esyalar, ...OrtakDurum.veri.esyalar };
+}
+
+// Sevgilinden gelen ortak durum daha yeniyse onu kullan
+export function ortakGeldi(uzak) {
+  if (!uzak || (uzak.zaman || 0) <= OrtakDurum.veri.zaman) return;
+  OrtakDurum.veri = { ...yeniOrtak(), ...uzak };
+  OrtakDurum.veri.evciller ||= [];
+  depo.yaz("ortak", JSON.stringify(OrtakDurum.veri));
+  OrtakDurum.degisince?.();
+}
+
+// Yerelde kaydet; internete gönder (gonder=false ise sadece iPad'e)
+export function ortakKaydet(gonder = true) {
+  OrtakDurum.veri.zaman = Date.now();
+  depo.yaz("ortak", JSON.stringify(OrtakDurum.veri));
+  if (gonder) Ag.ortakGonder(OrtakDurum.veri);
+}

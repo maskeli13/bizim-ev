@@ -59,3 +59,22 @@ for ad, kutu in {
     "cimObegi": (400, 16, 48, 32),
 }.items(): kaydet(ad, kes(esya, *kutu))
 print("tamam:", len(os.listdir(CIKTI)), "dosya")
+
+# --- Evcil hayvanlar: her biri 4 satır (boşta, yürüme, uyku, oturma/havlama) ---
+#  kedi kareleri 32x32, köpek kareleri 48x32; yön sırası: sağ, arka, sol, ön (6'şar kare)
+EVCIL = os.path.join(os.path.dirname(CIKTI.rstrip("/")), "evcil")
+os.makedirs(EVCIL, exist_ok=True)
+hayvanlar = {
+    "kedi_angel": ("Cats/Cat_Angel.png", 32, [2, 4, 8, 10]),
+    "kedi_hugo": ("Cats/Cat_Hugo.png", 32, [2, 4, 8, 10]),
+    "kedi_rengy": ("Cats/Cat_Rengy.png", 32, [2, 4, 8, 10]),
+    "kedi_summer": ("Cats/Cat_Summer.png", 32, [2, 4, 8, 10]),
+    "kopek_kurt": ("Dogs/Dog_German_Shepherd_Brown_16x16.png", 48, [2, 4, 12, 10]),
+    "kopek_labrador": ("Dogs/Dog_Labrador_Brown_16x16.png", 48, [2, 4, 12, 10]),
+    "kopek_beyaz": ("Dogs/Dog_Labrador_White_16x16.png", 48, [2, 4, 12, 10]),
+}
+for ad, (dosya, w, satirlar) in hayvanlar.items():
+    kaynak = Image.open(os.path.join(FARM, "16x16", "Animals_16x16", dosya)).convert("RGBA")
+    yeni = Image.new("RGBA", (24 * w, 4 * 32))
+    for i, r in enumerate(satirlar): yeni.alpha_composite(kaynak.crop((0, r * 32, 24 * w, r * 32 + 32)), (0, i * 32))
+    yeni.save(os.path.join(EVCIL, ad + ".png"))

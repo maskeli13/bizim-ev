@@ -167,3 +167,21 @@ export function gardiropAc(gorunum, kaydet) {
   $("#gardirop-iptal").onclick = () => { efekt("tik"); panel.hidden = true; };
   panel.hidden = false;
 }
+
+// ---------- Yazı sorma (isim, link...) ----------
+// Promise döner: yazılan metin ya da vazgeçilirse null
+export function metinSor(baslik, aciklama = "", varsayilan = "") {
+  return new Promise((coz) => {
+    const panel = $("#soru"), girdi = $("#soru-girdi");
+    $("#soru-baslik").textContent = baslik;
+    $("#soru-aciklama").textContent = aciklama;
+    $("#soru-aciklama").hidden = !aciklama;
+    girdi.value = varsayilan;
+    const bitir = (deger) => { panel.hidden = true; girdi.onkeydown = null; coz(deger); };
+    $("#soru-tamam").onclick = () => { efekt("tamam"); bitir(girdi.value.trim() || null); };
+    $("#soru-iptal").onclick = () => { efekt("tik"); bitir(null); };
+    girdi.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") $("#soru-tamam").click(); };
+    panel.hidden = false;
+    setTimeout(() => girdi.focus(), 50);
+  });
+}

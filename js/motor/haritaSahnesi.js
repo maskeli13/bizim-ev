@@ -11,6 +11,7 @@ import * as UI from "../arayuz.js";
 import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js";
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
+import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci } from "../haritalar/binalar.js";
@@ -62,6 +63,9 @@ export class HaritaSahnesi extends Phaser.Scene {
     // --- NPC'ler ---
     this.npcler = [];
     this._npcleriOlustur();
+
+    // --- Evcil hayvanlar (sadece evde) ---
+    evcilleriOlustur(this);
 
     // --- Kamera ---
     const cam = this.cameras.main;
@@ -240,6 +244,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
     if (icinde(this.partner.sprite)) return this.partnerMenusu();
+    if (evcilDokunuldu(this, x, y)) return;
 
     for (const npc of this.npcler) {
       if (icinde(npc.sprite)) {
@@ -313,6 +318,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   // ================= İŞ / MESAİ =================
   ozelEylem(n) {
+    if (n.ozel === "dukkan") {
+      if (n.dukkan === "hayvan") return hayvanDukkani(this);
+    }
     const meslek = MESLEKLER[n.is];
     if (n.ozel === "isBasvuru") {
       if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten ${meslek.ad.toLowerCase()}sın. Koltuğa geç! 🦷`);
@@ -504,6 +512,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.partner.guncelle(dt);
     if (Ag.yerel && this.def.ad === "ev") this.yapayZeka(dt);
     for (const npc of this.npcler) this._npcGuncelle(npc, dt);
+    evcilleriGuncelle(this, dt);
 
     // İhtiyaçlar zamanla azalır
     for (const ad of IHTIYACLAR) ihtiyacEkle({ [ad]: -(AYARLAR.azalmaHizi[ad] * dt) / 60000 });
