@@ -30,6 +30,8 @@ doldur(21, 11, 14, 1, "p"); doldur(27, 5, 2, 15, "p"); doldur(27, 20, 2, 1, "p")
 doldur(1, 34, 36, 1, "p"); doldur(41, 34, 38, 1, "p");
 // --- Gölet (alt şerit) ---
 doldur(52, 49, 10, 5, "w");
+// Balıkçı Rıza'nın tezgahına kaldırımdan patika, oradan göle
+doldur(45, 47, 1, 3, "p"); doldur(45, 50, 7, 1, "p");
 doldur(10, 50, 30, 1, "p");
 
 // Binalar: sol (sütun), alt (binanın altındaki ilk satır), doku, kapı hedefi
@@ -123,6 +125,8 @@ for (let r = 4; r < Y; r += 9) if (r < 20 || (r > 25 && r < 42) || r > 47) sus("
 sus("cop", 36, 20); sus("cop", 41, 42);
 // Araba galerisi binasına kaldırımdan patika (bina yolun altında, kapısı aşağı bakıyor)
 doldur(65, 47, 1, 8, "p"); doldur(65, 54, 7, 1, "p");
+// Balıkçı Rıza'nın tezgahı (gölün solunda): olta, yem, balık satışı
+nesneler.balikci = { doku: "tezgahMavi", x: 46 * 16 + 24, y: 49 * 16 + 4, alan: [46, 47, 3, 2], hedefKare: [47, 50], ozel: "balikci", urunler: ["ikon_balik", "ikon_balik", "ikon_balik"] };
 // Arabamızın park yeri (evin sağı)
 export const PARK_YERI = { x: 18 * 16 + 8, y: 20 * 16 + 20, kare: [18, 20] };
 // Gölün etrafına ağaçlar
@@ -172,5 +176,6 @@ export default {
   girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" } },
   susler,
   nesneler,
+  sabitNpc: [{ kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
   npc: { adet: 14, alanlar: ["k", "p"], laflar: NPC_LAFLARI },
 };

@@ -24,7 +24,7 @@ import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
 import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
 import { dogaKur } from "../doga.js";
-import { golDokunuldu } from "../balik.js";
+import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
 import { kuryeBaslat, kuryeGuncelle, kuryeBekleyen } from "../kurye.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
@@ -419,6 +419,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
+    if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "misirMenu") {
       const isimde = Durum.kayit.meslek === "misirci";
       return UI.menuAc(`Mısır tezgahı 🍿 · Paran: ${Durum.kayit.para} ₺`, [

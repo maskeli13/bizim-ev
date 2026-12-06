@@ -32,6 +32,8 @@ const IKONLAR = {
   lale: { h: ["O.O.O", "OYOYO", "OYYYO", ".OYO.", "..G..", ".GG..", "..G.."], r: { O: "#a04000", Y: "#ffb020", G: "#3f9a3f" } },
   biberon: { h: ["..O..", ".OWO.", "OOOOO", "OBBBO", "OWWWO", "OWWWO", "OWWWO", ".OOO."], r: { O: KONTUR, W: "#ffffff", B: "#7fc4ff" } },
   bez: { h: ["OOOOOOO", "OWWWWWO", "OWBWBWO", ".OWWWO.", "..OOO.."], r: { O: KONTUR, W: "#ffffff", B: "#9ad1ff" } },
+  balik: { h: ["..OOO..O", ".OBBBOOO", "OWBBBBBO", "OBBBBOOO", ".OOOO..O"], r: { O: "#1d3a5a", B: "#6ab8e0", W: "#ffffff" } },
+  olta: { h: ["......O", ".....O.", "....O..", "...O..W", "..O...W", ".O....W", "O.....J"], r: { O: "#8a5a2a", W: "#ffffff", J: "#e0304a" } },
   soru: { h: [".OOO.", "O...O", "...O.", "..O..", ".....", "..O.."], r: { O: "#ffffff" } },
 };
 

@@ -277,3 +277,4 @@ input, textarea { -webkit-user-select: text; user-select: text; touch-action: au
 #hareket-dugmeleri button { width: 56px; height: 56px; border-radius: 50%; font-size: 26px; padding: 0; background: rgba(29, 22, 38, 0.72); border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.35); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
 #hareket-dugmeleri button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 #kos-dugmesi.acik { background: #e8604c; }
+#canta-dugmesi { background: none; border: 0; box-shadow: none; font-size: 22px; padding: 0 2px; min-height: 36px; cursor: pointer; }

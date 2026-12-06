@@ -32,6 +32,8 @@ import { BaristaOyunu } from "./oyunlar/baristaOyunu.js";
 import { CicekciOyunu } from "./oyunlar/cicekciOyunu.js";
 import { KasiyerOyunu } from "./oyunlar/kasiyerOyunu.js";
 import { BalikOyunu } from "./oyunlar/balikOyunu.js";
+import { cantaDugmesiKur } from "./envanter.js";
+import "./balik.js";
 import { GalericiOyunu } from "./oyunlar/galericiOyunu.js";
 import { MisirciOyunu } from "./oyunlar/misirciOyunu.js";
 import { gorevleriAc, gorevRozetiGuncelle } from "./gorevler.js";
@@ -78,6 +80,7 @@ async function baslat() {
   document.getElementById("ayar-sifirla").onclick = () => { document.getElementById("ayarlar").hidden = true; oyunuSifirla(); };
   UI.ayarlarHazirla();
   UI.hudGoster();
+  cantaDugmesiKur();
   UI.partnerDurumu("Bağlanıyor…", false);
 
   await agBaslat(benimId, Durum.partnerId);
