@@ -75,6 +75,14 @@ export const benimAd = () => AYARLAR.karakterler[Durum.benimId].ad;
 export const partnerAd = () => AYARLAR.karakterler[Durum.partnerId].ad;
 
 // Türkçe yönelme eki: "Ela" -> "Ela'ya", "Tarık" -> "Tarık'a"
+// "Ela'dan", "Tarık'tan" (ayrılma hâli)
+export function ayrilma(ad) {
+  const unluler = [...ad.toLocaleLowerCase("tr")].filter((h) => "aeıioöuü".includes(h));
+  const ek = "aıou".includes(unluler.at(-1) || "e") ? "a" : "e";
+  const sert = "çfhkpsşt".includes(ad.at(-1).toLocaleLowerCase("tr"));
+  return `${ad}'${sert ? "t" : "d"}${ek}n`;
+}
+
 export function yonelme(ad) {
   const unluler = [...ad.toLocaleLowerCase("tr")].filter((h) => "aeıioöuü".includes(h));
   const son = unluler.at(-1) || "e";

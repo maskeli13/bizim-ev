@@ -62,11 +62,11 @@ export function bildirim(metin) {
 }
 
 // ---------- Seçenek menüsü ----------
-export function menuAc(baslik, secenekler) {
+export function menuAc(baslik, secenekler, vazgec) {
   const menu = $("#menu");
   menu.innerHTML = "";
   if (baslik) { const b = document.createElement("div"); b.className = "menu-baslik"; b.textContent = baslik; menu.appendChild(b); }
-  for (const s of [...secenekler, { yazi: "Vazgeç", fn: () => {} }]) {
+  for (const s of [...secenekler, { yazi: "Vazgeç", fn: () => vazgec?.() }]) {
     const d = document.createElement("button");
     d.textContent = s.yazi;
     d.onclick = (e) => { e.stopPropagation(); efekt("tik"); menu.hidden = true; s.fn(); };
@@ -196,17 +196,20 @@ export function gardiropAc(gorunum, kaydet, magaza = false) {
 
 // ---------- Yazı sorma (isim, link...) ----------
 // Promise döner: yazılan metin ya da vazgeçilirse null
-export function metinSor(baslik, aciklama = "", varsayilan = "") {
+export function metinSor(baslik, aciklama = "", varsayilan = "", { cokSatir = false, enFazla = 40 } = {}) {
   return new Promise((coz) => {
-    const panel = $("#soru"), girdi = $("#soru-girdi");
+    const panel = $("#soru"), tek = $("#soru-girdi"), cok = $("#soru-alan");
+    const girdi = cokSatir ? cok : tek;
+    tek.hidden = cokSatir; cok.hidden = !cokSatir;
     $("#soru-baslik").textContent = baslik;
     $("#soru-aciklama").textContent = aciklama;
     $("#soru-aciklama").hidden = !aciklama;
     girdi.value = varsayilan;
+    girdi.maxLength = enFazla;
     const bitir = (deger) => { panel.hidden = true; girdi.onkeydown = null; coz(deger); };
     $("#soru-tamam").onclick = () => { efekt("tamam"); bitir(girdi.value.trim() || null); };
     $("#soru-iptal").onclick = () => { efekt("tik"); bitir(null); };
-    girdi.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") $("#soru-tamam").click(); };
+    girdi.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter" && !cokSatir) $("#soru-tamam").click(); };
     panel.hidden = false;
     setTimeout(() => girdi.focus(), 50);
   });

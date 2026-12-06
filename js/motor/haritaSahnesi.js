@@ -12,6 +12,7 @@ import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js"
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
 import { marketMenusu, kafeMenusu } from "../dukkanlar.js";
+import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
 import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
@@ -82,6 +83,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
     // --- Bebek (beşik evde) ---
     bebekOlustur(this);
+    postaKutusuGuncelle(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
@@ -348,6 +350,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   // ================= İŞ / MESAİ =================
   ozelEylem(n) {
     if (n.ozel === "perde") return perdeMenusu();
+    if (n.ozel === "posta") return postaMenusu(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "dukkan") {
@@ -506,6 +509,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   }
 
   olayGeldi(o) {
+    if (o.tip === "mektup") return; // mektubun kendisi ortak durumla gelir
     if (o.tip === "kahve") return this.etkilesimEfekti("kahve", false);
     if (o.tip === "bebekTeklif") return bebekTeklifiGeldi(this);
     if (o.tip === "bebekEvet") return hamilelikBasla(this, true);

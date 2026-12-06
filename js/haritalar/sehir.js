@@ -98,6 +98,8 @@ for (let s = 0; s < G; s += 3) {
 for (let s = 48; s <= 65; s += 2) susler.push({ doku: s % 4 ? "cimTutam1" : "cimTutam2", x: s * 16 + 8, y: (Y - 1) * 16 + 16, alan: [s, Y - 1, 2, 1] });
 for (let r = 3; r < Y; r += 3) { if (r < 20 || (r > 25 && r < 42) || r > 47) { sus(kenarAgaci(r), 0, r); sus(kenarAgaci(r + 2), G - 1, r); } }
 // Park
+// Evin önündeki posta kutusu: birbirinize mektup yazın 💌
+nesneler.posta = { doku: "postaKutusu", x: 18 * 16 + 8, y: 21 * 16 - 2, alan: [18, 20, 1, 1], hedefKare: [18, 21], ozel: "posta" };
 nesneler.cesme = { doku: "cesme", x: 28 * 16, y: 13 * 16 - 4, alan: [26, 11, 4, 2], bilgi: "Bir dilek tut 💫", ses: "su" };
 for (const [s, r] of [[22, 6], [33, 6], [22, 16], [33, 16], [24, 9], [31, 9]]) sus(r % 2 ? "cicekAgaci" : r < 10 ? "agacBuyuk" : "agacKucuk", s, r);
 for (const [s, r] of [[21, 19], [30, 5], [33, 19]]) susler.push({ doku: "cimObegi", x: s * 16 + 24, y: r * 16 + 16, alan: null, zemin: true });

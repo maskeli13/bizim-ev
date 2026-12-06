@@ -21,6 +21,7 @@ import { evcilleriYenile } from "./evcilIslemleri.js";
 import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { mobilyaDokulari } from "./mobilyalar.js";
+import { mektupDokulari, mektuplarDegisti, mektupRozetiKur } from "./mektup.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 import { BaristaOyunu } from "./oyunlar/baristaOyunu.js";
 import { CicekciOyunu } from "./oyunlar/cicekciOyunu.js";
@@ -37,6 +38,7 @@ class AcilisSahnesi extends Phaser.Scene {
     ikonDokulari(this);
     bebekDokulari(this);
     mobilyaDokulari(this);
+    mektupDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};
@@ -50,6 +52,8 @@ async function baslat() {
   const benimId = await UI.karakterSec();
   durumYukle(benimId);
   ortakYukle();
+  mektupRozetiKur(() => Ortak.sahne);
+  mektuplarDegisti();
   UI.ayarlarHazirla();
   UI.hudGoster();
   UI.partnerDurumu("Bağlanıyor…", false);
@@ -62,7 +66,7 @@ async function baslat() {
   Ag.on("olay", (o) => Ortak.sahne?.olayGeldi(o));
   Ag.on("ortak", ortakGeldi);
   Ag.on("sinema", sinemaDurumuGeldi);
-  OrtakDurum.degisince = () => { if (Ortak.sahne) { evcilleriYenile(Ortak.sahne); bebekYenile(Ortak.sahne); } };
+  OrtakDurum.degisince = () => { if (Ortak.sahne) { evcilleriYenile(Ortak.sahne); bebekYenile(Ortak.sahne); } mektuplarDegisti(Ortak.sahne); };
   Ag.on("baglanti", (bagli) => { if (!bagli) UI.partnerDurumu("İnternet bağlantısı yok…", false); });
 
   // Oyun çözünürlüğü: kısa kenar 270 piksel (Stardew gibi iri pikseller),

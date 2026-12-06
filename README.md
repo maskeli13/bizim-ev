@@ -15,6 +15,7 @@
 - **Evcil hayvanlar:** evde dolaşır, seni takip eder; sev, mama ver, oyna. Acıkır, ilgi ister
 - **Sinema:** perdeye dokun, YouTube linkini yapıştır. Video oyundaki perdenin üstünde açılır; oynat, duraklat, sarma ikinizde aynı anda
 - **Bebek:** evde sevgiline dokun → "Bebeğimiz olsun mu?" O da kabul edince **gerçek saatle 3 saat** sonra doğar (oyun kapalı olsa da). Doğunca ismini koyarsınız; mama, bez ve sevgi ister, ağlar
+- **Mektuplar 💌:** evin önündeki posta kutusundan birbirinize mektup yazın. İstersen mektubu **14 Şubat'a kilitle**: o gün gelene kadar mühürlü kalır. Yeni mektup gelince üst çubukta 💌 belirir
 - **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
@@ -138,7 +139,6 @@ Klasörde bir terminal aç: `python3 -m http.server 8000` → tarayıcıda `http
 5. **Yeni eşya ekle:** `pikselSanat.js`'e bir çizim, `ev.js`'teki `ESYALAR`'a bir kayıt ekle.
 
 ## 🎁 14 Şubat'a kadar eklenebilecek fikirler
-- **Gizli mektup kutusu:** 14 Şubat'ta açılınca senin yazdığın mektubu gösteren posta kutusu
 - Çerçevede gerçek bir fotoğrafınız
 - Gündüz / gece (pencere rengi saate göre değişsin)
 - Ses efektleri ve arka plan müziği

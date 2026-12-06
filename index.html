@@ -30,6 +30,7 @@
     <div class="bar" data-ihtiyac="sevgi"><span>💗</span><div class="ic"><div class="dolgu"></div></div></div>
     <div id="para">0 ₺</div>
     <div id="bebek-rozet" hidden></div>
+    <button id="mektup-rozet" hidden aria-label="Yeni mektup">💌</button>
     <div id="bilgi"><div id="harita-adi"></div><div id="partner-durum"></div></div>
     <button id="ayar-dugmesi" aria-label="Ayarlar">⚙️</button>
   </div>
@@ -56,10 +57,20 @@
   </div>
 
   <!-- Yazı sorma (evcil hayvan adı, YouTube linki...) -->
+  <!-- Mektup okuma -->
+  <div id="mektup" hidden>
+    <div class="kagit">
+      <div class="mektup-ust"><span id="mektup-kimden"></span><span id="mektup-tarih"></span></div>
+      <div id="mektup-metin"></div>
+      <div class="mektup-imza" id="mektup-imza"></div>
+    </div>
+    <div class="dugmeler"><button id="mektup-onceki">◀</button><button id="mektup-cevap">✍️ Cevap yaz</button><button id="mektup-kapat">Kapat</button><button id="mektup-sonraki">▶</button></div>
+  </div>
   <div id="soru" class="panel" hidden>
     <h2 id="soru-baslik"></h2>
     <p id="soru-aciklama" class="ipucu"></p>
     <input id="soru-girdi" type="text" autocomplete="off" />
+    <textarea id="soru-alan" rows="6" hidden></textarea>
     <div class="dugmeler"><button id="soru-iptal">Vazgeç</button><button id="soru-tamam">Tamam</button></div>
   </div>
 
