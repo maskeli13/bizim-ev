@@ -7,7 +7,7 @@
 //  Hızlı ve hatasız bitirirsen daha çok para (ve yıldız) kazanırsın.
 // ============================================================
 import { efekt } from "../ses.js";
-import { KONTUR, tonla } from "../grafik/karakterCiz.js";
+import { KONTUR, tonla } from "../grafik/renk.js";
 
 const GOREVLER = ["cekme", "tel", "temizlik"];
 const HASTA_LAFLARI = {

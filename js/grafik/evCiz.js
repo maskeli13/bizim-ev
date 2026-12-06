@@ -3,7 +3,7 @@
 //  Her eşya bir "şekil listesi": [x, y, genişlik, yükseklik, renk]
 //  kutu(...) = siyah kenarlı dolu dikdörtgen
 // ============================================================
-import { KONTUR, tonla } from "./karakterCiz.js";
+import { KONTUR, tonla } from "./renk.js";
 
 export function sekillerdenDoku(sahne, anahtar, w, h, sekiller) {
   if (sahne.textures.exists(anahtar)) return;

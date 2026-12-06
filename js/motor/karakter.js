@@ -4,25 +4,26 @@
 // ============================================================
 import { yolBul } from "./yolBul.js";
 import { AYARLAR } from "../ayarlar.js";
+import { kareNo } from "../grafik/sayfaKarakter.js";
 
 export const KARE = 16;
 // Kare (sütun, satır) -> ayak noktası (piksel)
 export const kareMerkezi = ([s, r]) => [s * KARE + 8, r * KARE + 13];
 
 export class Karakter {
-  // sahne: HaritaSahnesi, dokuAnahtari: karakterCiz'in ürettiği doku öneki
+  // sahne: HaritaSahnesi, dokuAnahtari: sayfaKarakter'in ürettiği doku öneki ("<anahtar>_sayfa")
   constructor(sahne, dokuAnahtari, kare) {
     this.sahne = sahne;
     this.doku = dokuAnahtari;
     [this.x, this.y] = kareMerkezi(kare);
-    this.sprite = sahne.add.sprite(this.x, this.y, `${dokuAnahtari}_on_0`).setOrigin(0.5, 1);
+    this.sprite = sahne.add.sprite(this.x, this.y, `${dokuAnahtari}_sayfa`, 3).setOrigin(0.5, 1);
     this.golge = sahne.add.ellipse(this.x, this.y, 12, 4, 0x000000, 0.2);
     this.yon = "on";
     this.yol = [];
     this.varinca = null;
     this.eylem = null; // { nesneId, yerNo, gecen, sure }
     this.yuruyor = false;
-    this.animSayac = 0;
+    this.animSayac = Math.random() * 1000; // herkes aynı anda kıpırdamasın
     this.ikonSayac = 0;
     this.derinlik = null;
     this.uzak = false;
@@ -157,11 +158,12 @@ export class Karakter {
   }
 
   _ciz(dt) {
-    let kare = 0;
-    if (this.yuruyor) { this.animSayac += dt; kare = 1 + (Math.floor(this.animSayac / 150) % 2); }
-    const yonDokusu = this.yon === "sag" || this.yon === "sol" ? "sag" : this.yon;
-    this.sprite.setTexture(`${this.doku}_${yonDokusu}_${kare}`);
-    this.sprite.setFlipX(this.yon === "sol");
+    this.animSayac += dt;
+    // Doku yeniden üretilmiş olabilir (gardırop), o yüzden nesneyi karşılaştırıyoruz
+    const doku = this.sahne.textures.get(`${this.doku}_sayfa`);
+    if (this.sprite.texture !== doku) this.sprite.setTexture(doku);
+    this.sprite.setFrame(kareNo(this.yon, this.yuruyor, this.animSayac));
+    this.sprite.setFlipX(false);
     let y = this.y;
     if (this.eylem && this.sahne.nesneler[this.eylem.nesneId]?.eylem?.dans) {
       const t = this.sahne.time.now;

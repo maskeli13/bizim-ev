@@ -1,7 +1,7 @@
 // ============================================================
 //  ŞEHİR ÇİZİMLERİ — çimen, yol, kaldırım, binalar, ağaçlar...
 // ============================================================
-import { KONTUR, tonla } from "./karakterCiz.js";
+import { KONTUR, tonla } from "./renk.js";
 import { sekillerdenDoku, kutu } from "./evCiz.js";
 import { yaziDokusu } from "./yazi.js";
 

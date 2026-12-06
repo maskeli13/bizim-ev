@@ -104,7 +104,7 @@ export const disci = {
     bekleme2: { doku: "sandalye", x: 136, y: 200, alan: [8, 11, 1, 1] },
   },
   sabitNpc: [
-    { kare: [3, 7], yon: "on", laf: "İş başvurusu için bana dokun 😊", gorunum: { ten: "#f2c79b", sac: { stil: "topuz", renk: "#3b2a20" }, ust: { tip: "kazak", renk: "#4ab3a8" }, alt: { tip: "pantolon", renk: "#2a7a70" }, ayakkabi: "#f4f4f4", aksesuar: null } },
-    { kare: [12, 6], yon: "on", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { ten: "#e0ac7e", sac: { stil: "kisa", renk: "#1d1626" }, ust: { tip: "ceket", renk: "#f4f4f4" }, alt: { tip: "pantolon", renk: "#4a6a8a" }, ayakkabi: "#f4f4f4", aksesuar: "gozluk" } },
+    { kare: [3, 7], yon: "on", laf: "İş başvurusu için bana dokun 😊", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#4ab3a8", ten: null } },
+    { kare: [12, 6], yon: "on", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
   ],
 };

@@ -8,7 +8,7 @@ import { MESLEKLER } from "../meslekler.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal } from "../ses.js";
 import * as UI from "../arayuz.js";
-import { karakterDokusuUret, rastgeleGorunum } from "../grafik/karakterCiz.js";
+import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js";
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
 import { Dokunmatik } from "./dokunmatik.js";
 import ev from "../haritalar/ev.js";
@@ -122,6 +122,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         } else {
           let dokuAdi = karo.doku;
           if (Array.isArray(dokuAdi)) dokuAdi = dokuAdi[(s * 7 + r * 13 + ((s * r) % 5)) % dokuAdi.length];
+          else if (typeof dokuAdi === "function") dokuAdi = dokuAdi(s, r);
           ctx.drawImage(this.textures.get(dokuAdi).getSourceImage(), s * KARE, r * KARE);
           if (karo.engel) this.engel[r * G + s] = 1;
         }
@@ -415,7 +416,12 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (!v) return;
     if (v.gorunum) {
       const j = JSON.stringify(v.gorunum);
-      if (j !== Ortak.partnerGorunumJson) { Ortak.partnerGorunumJson = j; karakterDokusuUret(this, "partner", v.gorunum); }
+      if (j !== Ortak.partnerGorunumJson) {
+        Ortak.partnerGorunumJson = j;
+        // Eski sürümle oynayan partnerin görünümü yeni biçimde değilse varsayılanı kullan
+        const g = typeof v.gorunum.sayfa === "string" ? v.gorunum : AYARLAR.karakterler[Durum.partnerId].gorunum;
+        karakterDokusuUret(this, "partner", g);
+      }
     }
     const burada = v.harita === this.def.ad && typeof v.x === "number";
     if (burada && !this.partner.sprite.visible) this.partner.ilkKonum = false;

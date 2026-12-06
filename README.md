@@ -19,7 +19,9 @@
 
 **Sıradaki aşamalar:** 2) para kazanma, meslekler ve mini oyunlar (ilk olarak dişçi), AVM'de alışveriş · 3) sinemada YouTube linkiyle birlikte film izleme · 4) ev ve araba satın alma, evcil hayvan, bebek
 
-**Maliyet: 0 TL.** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Görseller kodla çizildiği için lisans sorunu yok.
+**Maliyet:** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Karakterler, ağaçlar, çimen, gölet ve evler [LimeZu](https://limezu.itch.io) paketlerinden (Modern Farm + Character Generator); geri kalan eşyalar şimdilik kodla çiziliyor.
+
+**Lisans notu:** LimeZu paketleri oyunda kullanılabilir ama paketin kendisi başkasına dağıtılamaz. Bu yüzden depoda paketin tamamı değil, sadece oyunda kullanılan kesilmiş parçalar var (`varliklar/`). Kredi: LimeZu.
 
 ---
 
@@ -31,7 +33,11 @@
 | `js/haritalar/ev.js` | Evin planı ve eşyaları (ne nerede, ne işe yarıyor) |
 | `js/haritalar/sehir.js` | Şehir: yollar, binalar, ağaçlar, NPC lafları |
 | `js/haritalar/binalar.js` | AVM, sinema ve dişçinin içi |
-| `js/grafik/karakterCiz.js` | Karakter çizimi (saç stilleri, kıyafetler) |
+| `js/grafik/sayfaKarakter.js` | LimeZu karakter sayfaları: animasyon kareleri, gardırop renk boyama, NPC'ler |
+| `js/grafik/limezu.js` | `varliklar/limezu/` görsellerini yükler, kodla çizilenlerin yerine koyar |
+| `varliklar/karakterler/` | Tarık (`oyuncu1.png`) ve Ela (`oyuncu2.png`) karakter sayfaları |
+| `varliklar/limezu/` | Paketten kesilmiş ağaç, çimen, gölet, ev görselleri |
+| `araclar/limezu_kes.py` | Bu parçaları paketten kesen Python betiği (bilgisayarda çalışır) |
 | `js/grafik/evCiz.js`, `sehirCiz.js`, `binaIciCiz.js` | Mobilya, bina, ağaç vb. tüm çizimler |
 | `js/grafik/yazi.js` | Tabelalardaki minik piksel yazı tipi |
 | `js/motor/haritaSahnesi.js` | Oyunun kalbi: dokunma, eylemler, kapılar, NPC'ler, senkron |

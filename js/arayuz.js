@@ -5,7 +5,7 @@
 import { AYARLAR } from "./ayarlar.js";
 import { Durum, depo, sesAyariKaydet } from "./durum.js";
 import { sesSeviyesi, efekt } from "./ses.js";
-import { onizlemeCiz } from "./grafik/karakterCiz.js";
+import { onizlemeCiz } from "./grafik/sayfaKarakter.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -128,16 +128,11 @@ export function ayarlarHazirla() {
 }
 
 // ---------- Gardırop ----------
+// null = karakter sayfasındaki asıl renk
 const SECENEKLER = {
-  "Saç": ["sac.stil", ["kisa", "uzun", "topuz"], ["Kısa", "Uzun", "Topuz"]],
-  "Saç rengi": ["sac.renk", ["#1d1626", "#3b2a20", "#6b3a26", "#b0412e", "#c98b3a", "#e8d27a", "#9a9a9a", "#e88fb8"]],
-  "Ten": ["ten", ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"]],
-  "Üst": ["ust.tip", ["tisort", "kazak", "ceket", "elbise"], ["Tişört", "Kazak", "Ceket", "Elbise"]],
-  "Üst rengi": ["ust.renk", ["#3f7fd9", "#e0607e", "#5fb35f", "#ffd23f", "#8a5fd0", "#ff8f40", "#4ab3a8", "#f4f4f4", "#333344", "#b0303a"]],
-  "Alt": ["alt.tip", ["pantolon", "sort", "etek"], ["Pantolon", "Şort", "Etek"]],
-  "Alt rengi": ["alt.renk", ["#2e3a59", "#3a2b3f", "#5a4636", "#7a3d6b", "#4a6a8a", "#f4f4f4", "#333344", "#e0607e"]],
-  "Ayakkabı": ["ayakkabi", ["#222034", "#5a3a2a", "#f4f4f4", "#b0303a", "#3f7fd9"]],
-  "Aksesuar": ["aksesuar", [null, "fiyonk", "gozluk"], ["Yok", "Fiyonk", "Gözlük"]],
+  "Saç rengi": ["sac", [null, "#2a2230", "#4a3226", "#7a4a2a", "#b0412e", "#c98b3a", "#e8d27a", "#9a9a9a", "#e88fb8"]],
+  "Üst rengi": ["ust", [null, "#3f7fd9", "#e0607e", "#5fb35f", "#e8c03f", "#8a5fd0", "#ff8f40", "#4ab3a8", "#e8e8e8", "#444455", "#b03a48"]],
+  "Ten": ["ten", [null, "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"]],
 };
 const yolAl = (o, yol) => yol.split(".").reduce((a, k) => a[k], o);
 const yolYaz = (o, yol, v) => { const k = yol.split("."); k.slice(0, -1).reduce((a, x) => a[x], o)[k.at(-1)] = v; };
@@ -157,6 +152,7 @@ export function gardiropAc(gorunum, kaydet) {
     degerler.forEach((v, i) => {
       const d = document.createElement("button");
       if (adlar) d.textContent = adlar[i];
+      else if (v === null) d.textContent = "Asıl";
       else { d.className = "renk"; d.style.background = v; }
       const sec = () => kutu.querySelectorAll("button").forEach((b, j) => b.classList.toggle("secili", degerler[j] === yolAl(g, yol)));
       d.onclick = () => { efekt("tik"); yolYaz(g, yol, v); sec(); ciz(); };

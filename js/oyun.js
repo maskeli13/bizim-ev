@@ -8,7 +8,8 @@ import { Durum, durumYukle, durumKaydet, uzakKayitBirlestir } from "./durum.js";
 import { Ag, agBaslat } from "./ag.js";
 import { sesKilidiAc } from "./ses.js";
 import * as UI from "./arayuz.js";
-import { karakterDokusuUret } from "./grafik/karakterCiz.js";
+import { karakterDokusuUret, sayfalariYukle } from "./grafik/sayfaKarakter.js";
+import { limezuYukle, limezuUygula } from "./grafik/limezu.js";
 import { evDokulari } from "./grafik/evCiz.js";
 import { sehirDokulari } from "./grafik/sehirCiz.js";
 import { binaIciDokulari } from "./grafik/binaIciCiz.js";
@@ -19,9 +20,11 @@ import { DisciOyunu } from "./oyunlar/disciOyunu.js";
 // Çizimleri bir kere üreten açılış sahnesi
 class AcilisSahnesi extends Phaser.Scene {
   constructor() { super("acilis"); }
+  preload() { limezuYukle(this); }
   create() {
     evDokulari(this);
     sehirDokulari(this);
+    limezuUygula(this); // kodla çizilenlerin yerine LimeZu görselleri
     binaIciDokulari(this);
     ikonDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
@@ -33,6 +36,7 @@ class AcilisSahnesi extends Phaser.Scene {
 }
 
 async function baslat() {
+  await sayfalariYukle();
   const benimId = await UI.karakterSec();
   durumYukle(benimId);
   UI.ayarlarHazirla();

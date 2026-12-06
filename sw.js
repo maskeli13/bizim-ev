@@ -1,14 +1,16 @@
 // Service worker: oyun dosyalarını iPad'e kaydeder, böylece hızlı açılır.
 // Oyunu güncellediğinde SURUM'u değiştir (v2, v3...) ki yeni dosyalar insin.
-const SURUM = "bizim-ev-v4";
+const SURUM = "bizim-ev-v5";
 const DOSYALAR = [
   "./", "./index.html", "./css/stil.css", "./manifest.webmanifest",
   "./kutuphane/phaser.min.js", "./kutuphane/firebase.js",
   "./js/oyun.js", "./js/ayarlar.js", "./js/durum.js", "./js/ag.js", "./js/ses.js", "./js/arayuz.js",
-  "./js/grafik/karakterCiz.js", "./js/grafik/evCiz.js", "./js/grafik/sehirCiz.js", "./js/grafik/binaIciCiz.js",
+  "./js/grafik/sayfaKarakter.js", "./js/grafik/renk.js", "./js/grafik/limezu.js",
+  "./js/grafik/evCiz.js", "./js/grafik/sehirCiz.js", "./js/grafik/binaIciCiz.js",
   "./js/grafik/ikonCiz.js", "./js/grafik/yazi.js",
   "./js/motor/haritaSahnesi.js", "./js/motor/karakter.js", "./js/motor/dokunmatik.js", "./js/motor/yolBul.js",
   "./js/haritalar/ev.js", "./js/haritalar/sehir.js", "./js/haritalar/binalar.js", "./js/meslekler.js", "./js/oyunlar/disciOyunu.js",
+  "./varliklar/karakterler/oyuncu1.png", "./varliklar/karakterler/oyuncu2.png",
   "./ikonlar/ikon-180.png", "./ikonlar/ikon-192.png", "./ikonlar/ikon-512.png",
 ];
 

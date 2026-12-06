@@ -1,7 +1,7 @@
 // ============================================================
 //  BİNA İÇLERİ — AVM, sinema ve dişçi çizimleri
 // ============================================================
-import { KONTUR, tonla } from "./karakterCiz.js";
+import { KONTUR, tonla } from "./renk.js";
 import { sekillerdenDoku, kutu } from "./evCiz.js";
 import { yaziDokusu } from "./yazi.js";
 

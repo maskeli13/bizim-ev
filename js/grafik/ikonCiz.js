@@ -2,7 +2,7 @@
 //  İKONLAR — karakterlerin kafasının üstünde çıkan baloncuklar
 //  Harita: her satır bir piksel sırası, her harf bir renk.
 // ============================================================
-import { KONTUR } from "./karakterCiz.js";
+import { KONTUR } from "./renk.js";
 
 export function haritadanDoku(sahne, anahtar, harita, renkler) {
   if (sahne.textures.exists(anahtar)) return;

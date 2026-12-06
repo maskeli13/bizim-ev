@@ -36,12 +36,19 @@ export function durumYukle(id) {
   const yerel = JSON.parse(depo.al(`kayit_${id}`) || "null");
   Durum.kayit = { ...yeniKayit(id), ...(yerel || {}) };
   Durum.ses = { ...Durum.ses, ...JSON.parse(depo.al("sesAyari") || "{}") };
+  gorunumuDuzelt();
+}
+
+// Eski sürümdeki (kodla çizilen karakter) görünüm kaydını yeni biçime çevirir
+function gorunumuDuzelt() {
+  if (typeof Durum.kayit.gorunum?.sayfa !== "string") Durum.kayit.gorunum = structuredClone(AYARLAR.karakterler[Durum.benimId].gorunum);
 }
 
 // İnternetteki kayıt daha yeniyse onu kullan (başka cihazdan girildiyse)
 export function uzakKayitBirlestir(uzak) {
   if (uzak && (uzak.zaman || 0) > (Durum.kayit.zaman || 0)) {
     Durum.kayit = { ...Durum.kayit, ...uzak };
+    gorunumuDuzelt();
     return true;
   }
   return false;

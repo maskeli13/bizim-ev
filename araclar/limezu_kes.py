@@ -1,0 +1,61 @@
+# LimeZu paketlerinden oyunda kullanılan parçaları kesip varliklar/limezu/ içine yazar.
+# Kullanım: python3 araclar/limezu_kes.py <Modern_Farm klasörü> <çıktı klasörü>
+# Paketin kendisi depoya konmaz (lisans: dağıtılamaz), sadece kesilmiş parçalar oyunla gelir.
+import sys, os, colorsys
+from PIL import Image
+
+FARM, CIKTI = sys.argv[1], sys.argv[2]
+os.makedirs(CIKTI, exist_ok=True)
+def ac(ad): return Image.open(os.path.join(FARM, "16x16", ad)).convert("RGBA")
+agaclar, zemin, esya = ac("6_Trees_16x16.png"), ac("1_Terrains_16x16.png"), ac("3_Props_and_Buildings_16x16.png")
+
+def kes(kaynak, x, y, w, h): return kaynak.crop((x, y, x + w, y + h))
+def kaydet(ad, im): im.save(os.path.join(CIKTI, ad + ".png"))
+def ortala(im, w, h):  # şeffaf kenar ekleyip genişliği/yüksekliği 16'nın katına getirir (alttan hizalı)
+    yeni = Image.new("RGBA", (w, h)); yeni.alpha_composite(im, ((w - im.width) // 2, h - im.height)); return yeni
+def renkKaydir(im, kosul, derece, doyma=1.0, acma=0.0):
+    im = im.copy(); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a: continue
+            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            if kosul(h * 360, s, l):
+                r2, g2, b2 = colorsys.hls_to_rgb((h + derece / 360) % 1, min(0.95, l + acma), min(1, s * doyma))
+                px[x, y] = (round(r2 * 255), round(g2 * 255), round(b2 * 255), a)
+    return im
+
+# --- Ağaçlar ---
+for ad, kutu in {
+    "agac": (65, 54, 61, 74), "agacBuyuk": (129, 36, 79, 92), "agacKucuk": (3, 65, 54, 63),
+    "cicekAgaci": (642, 369, 43, 63), "cam": (408, 40, 50, 72), "husSari": (642, 241, 43, 63),
+    "agacTuruncu": (65, 358, 61, 74),
+}.items(): kaydet(ad, kes(agaclar, *kutu))
+# Pembe çiçekli ağaç: şeftali renkli huş ağacını pembeye boya
+kaydet("cicekAgaci", renkKaydir(kes(agaclar, 642, 369, 43, 63), lambda h, s, l: 10 < h < 55 and s > 0.25, -50, 0.9, 0.1))
+
+# --- Zemin: çimen ve gölet ---
+cim = kes(zemin, 20 * 16, 2 * 16, 16, 16)
+kaydet("cim0", cim)
+for ad, kutu, yer in [("cim1", (484, 54, 9, 8), (3, 6)), ("cim2", (434, 49, 12, 12), (2, 2)), ("cim3", (452, 38, 8, 6), (5, 6)),
+                      ("cim4", (500, 54, 9, 8), (5, 4)), ("cim5", (466, 49, 12, 12), (2, 3)), ("cim6", (450, 49, 12, 12), (2, 2))]:
+    k = cim.copy(); k.alpha_composite(kes(esya, *kutu), yer); kaydet(ad, k)
+for i, ad in enumerate(["su_ust_sol", "su_ust", "su_ust_sag", "su_sol", "su_orta", "su_sag", "su_alt_sol", "su_alt", "su_alt_sag"]):
+    t = cim.copy(); t.alpha_composite(kes(zemin, (16 + i % 3) * 16, (i // 3) * 16, 16, 16)); kaydet(ad, t)
+
+# --- Evler (genişlik 16'nın katı; kapının sütunu haritada ayrıca yazılı) ---
+ev1, ev2, ev3 = kes(esya, 2, 572, 124, 148), kes(esya, 129, 585, 158, 135), kes(esya, 292, 560, 120, 160)
+kaydet("binaEv", ortala(ev2, 160, 144))
+kirmiziCati = lambda h, s, l: (h < 22 or h > 345) and s > 0.35
+kaydet("binaKucukEv1", ortala(ev1, 128, 160))
+kaydet("binaKucukEv2", ortala(renkKaydir(ev1, kirmiziCati, 200, 0.8), 128, 160))
+kaydet("binaKucukEv3", ortala(ev3, 128, 160))
+kaydet("binaKucukEv4", ortala(renkKaydir(ev1, kirmiziCati, 110, 0.7), 128, 160))
+
+# --- Küçük süsler ---
+for ad, kutu in {
+    "kaya1": (2, 425, 28, 21), "kaya2": (34, 425, 28, 21), "kutukYigini": (38, 327, 22, 25),
+    "kuyu": (386, 134, 28, 58), "cimTutam1": (453, 16, 9, 14), "cimTutam2": (481, 17, 14, 14),
+    "cimObegi": (400, 16, 48, 32),
+}.items(): kaydet(ad, kes(esya, *kutu))
+print("tamam:", len(os.listdir(CIKTI)), "dosya")

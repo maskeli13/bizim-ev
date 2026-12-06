@@ -34,8 +34,9 @@ doldur(10, 50, 30, 1, "p");
 
 // Binalar: sol (sütun), alt (binanın altındaki ilk satır), doku, kapı hedefi
 // Bina dokusunun genişliği/yüksekliği 16'nın katı olmalı.
+// kapiSutun: kapı binanın ortasında değilse soldan kaçıncı sütunda olduğu.
 const BINALAR = [
-  { id: "ev", doku: "binaEv", w: 7, h: 7, sol: 7, alt: 21, kapi: "ev:kapi", tabela: ["tabelaEv", 0, -34] },
+  { id: "ev", doku: "binaEv", w: 10, h: 9, sol: 5, alt: 21, kapiSutun: 7, kapi: "ev:kapi", tabela: ["tabelaEv", -28, -66] },
   { id: "avm", doku: "binaAvm", w: 14, h: 8, sol: 44, alt: 21, kapi: "avm:kapi", tabela: ["tabelaAvm", 0, -110] },
   { id: "kafe", doku: "binaKafe", w: 6, h: 6, sol: 62, alt: 21, bilgi: "Kafe yakında açılıyor ☕", tabela: ["tabelaKafe", 0, -88] },
   { id: "apt1", doku: "binaApartman1", w: 6, h: 9, sol: 71, alt: 21 },
@@ -48,11 +49,13 @@ const BINALAR = [
 ];
 
 // Satılık evler (4. aşamada satın alınabilecek)
-const SATILIK = [[2, "binaKucukEv1"], [9, "binaKucukEv2"], [16, "binaKucukEv3"], [23, "binaKucukEv4"], [30, "binaKucukEv2"],
-  [42, "binaKucukEv3"], [49, "binaKucukEv1"], [56, "binaKucukEv4"], [63, "binaKucukEv2"], [70, "binaKucukEv3"]];
+// LimeZu evleri 8 kare genişliğinde; kapı sütunu dokuya göre değişiyor
+const EV_KAPISI = { binaKucukEv1: 5, binaKucukEv2: 5, binaKucukEv3: 2, binaKucukEv4: 5 };
+const SATILIK = [[1, "binaKucukEv1"], [10, "binaKucukEv3"], [19, "binaKucukEv2"], [28, "binaKucukEv4"],
+  [42, "binaKucukEv2"], [51, "binaKucukEv4"], [60, "binaKucukEv1"], [69, "binaKucukEv3"]];
 SATILIK.forEach(([sol, doku], i) => {
   const fiyat = 20000 + ((i * 7) % 5) * 5000;
-  BINALAR.push({ id: `satilik${i}`, doku, w: 5, h: 5, sol, alt: 34, bilgi: `Satılık ev 🏡 ${fiyat.toLocaleString("tr-TR")} ₺ (yakında satın alabileceksiniz)`, satilik: true });
+  BINALAR.push({ id: `satilik${i}`, doku, w: 8, h: 10, sol, alt: 34, kapiSutun: EV_KAPISI[doku], bilgi: `Satılık ev 🏡 ${fiyat.toLocaleString("tr-TR")} ₺ (yakında satın alabileceksiniz)`, satilik: true });
 });
 
 const nesneler = {};
@@ -60,7 +63,8 @@ const girisler = {};
 for (const b of BINALAR) {
   const x = b.sol * 16 + (b.w * 16) / 2, y = b.alt * 16;
   // Kapı kareleri: binanın alt sırasının ortası
-  const kapiSutunlari = b.w % 2 ? [b.sol + (b.w - 1) / 2] : [b.sol + b.w / 2 - 1, b.sol + b.w / 2];
+  const kapiSutunlari = b.kapiSutun != null ? [b.sol + b.kapiSutun]
+    : b.w % 2 ? [b.sol + (b.w - 1) / 2] : [b.sol + b.w / 2 - 1, b.sol + b.w / 2];
   nesneler[b.id] = {
     doku: b.doku, x, y, alan: [b.sol, b.alt - Math.min(b.h, 4), b.w, Math.min(b.h, 4)],
     kapiKareleri: b.kapi ? kapiSutunlari.map((s) => [s, b.alt - 1]) : [],
@@ -68,7 +72,7 @@ for (const b of BINALAR) {
     bilgi: b.bilgi,
     tabela: b.tabela,
   };
-  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x + 34, y: y + 14, alan: null, bilgi: b.bilgi, tabela: ["tabelaSatilik", 0, -19] };
+  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x - 44, y: y + 14, alan: null, bilgi: b.bilgi, tabela: ["tabelaSatilik", 0, -19] };
   if (b.kapi) {
     for (const s of kapiSutunlari) plan[b.alt - 1][s] = "X:" + b.kapi;
     girisler[`${b.id}Kapisi`] = { kare: [kapiSutunlari[0], b.alt], yon: "on" };
@@ -81,19 +85,33 @@ const sus = (doku, s, r, alan = true, ek = {}) => {
   susler.push({ doku, x: s * 16 + 8, y: r * 16 + 16, alan: alan ? [s, r, 1, 1] : null, ...ek });
 };
 // Harita kenarına ağaç sırası (dışarı çıkılmasın)
-for (let s = 0; s < G; s += 3) { if (s < 36 || s > 41) { sus("agac", s, 0); sus(s % 2 ? "cicekAgaci" : "agac", s, Y - 1); } }
-for (let r = 3; r < Y; r += 3) { if (r < 20 || (r > 25 && r < 42) || r > 47) { sus("agac", 0, r); sus("agac", G - 1, r); } }
+const KENAR_AGACLARI = ["agac", "agacBuyuk", "cam", "agac", "agacKucuk", "cam"];
+const kenarAgaci = (i) => KENAR_AGACLARI[(i * 7) % KENAR_AGACLARI.length];
+for (let s = 0; s < G; s += 3) {
+  if (s < 36 || s > 41) sus(kenarAgaci(s), s, 0);
+  if ((s < 36 || s > 41) && (s < 48 || s > 65)) sus(s % 2 ? "cicekAgaci" : kenarAgaci(s + 1), s, Y - 1); // gölün önü açık kalsın
+}
+for (let s = 48; s <= 65; s += 2) susler.push({ doku: s % 4 ? "cimTutam1" : "cimTutam2", x: s * 16 + 8, y: (Y - 1) * 16 + 16, alan: [s, Y - 1, 2, 1] });
+for (let r = 3; r < Y; r += 3) { if (r < 20 || (r > 25 && r < 42) || r > 47) { sus(kenarAgaci(r), 0, r); sus(kenarAgaci(r + 2), G - 1, r); } }
 // Park
 nesneler.cesme = { doku: "cesme", x: 28 * 16, y: 13 * 16 - 4, alan: [26, 11, 4, 2], bilgi: "Bir dilek tut 💫", ses: "su" };
-for (const [s, r] of [[22, 6], [33, 6], [22, 16], [33, 16], [24, 9], [31, 9]]) sus(r % 2 ? "cicekAgaci" : "agac", s, r);
+for (const [s, r] of [[22, 6], [33, 6], [22, 16], [33, 16], [24, 9], [31, 9]]) sus(r % 2 ? "cicekAgaci" : r < 10 ? "agacBuyuk" : "agacKucuk", s, r);
+for (const [s, r] of [[21, 19], [30, 5], [33, 19]]) susler.push({ doku: "cimObegi", x: s * 16 + 24, y: r * 16 + 16, alan: null, zemin: true });
 for (const [s, r] of [[23, 12], [31, 12]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1], oturak: true });
 for (const [s, r] of [[21, 14], [32, 14], [22, 8]]) susler.push({ doku: "cicekTarhi", x: s * 16 + 16, y: r * 16 + 16, alan: [s, r, 2, 1] });
 // Evin bahçesi
-for (const [s, r] of [[3, 15], [16, 15], [3, 9], [16, 9], [10, 8]]) sus(s === 10 ? "cicekAgaci" : "agac", s, r);
+for (const [s, r] of [[2, 15], [17, 15], [2, 9], [17, 9], [10, 9]]) sus(s === 10 ? "cicekAgaci" : "agac", s, r);
+susler.push({ doku: "kuyu", x: 2 * 16 + 8, y: 18 * 16 + 16, alan: [2, 17, 1, 2] });
+susler.push({ doku: "kutukYigini", x: 16 * 16 + 8, y: 18 * 16 + 16, alan: [16, 18, 1, 1] });
 susler.push({ doku: "cicekTarhi", x: 5 * 16, y: 20 * 16 + 16, alan: [4, 20, 2, 1] });
 susler.push({ doku: "cicekTarhi", x: 16 * 16, y: 20 * 16 + 16, alan: [15, 20, 2, 1] });
 // Sokak lambaları ve çöp kutuları (kaldırım kenarında)
-for (let s = 4; s < G; s += 9) if (s < 35 || s > 42) { sus("sokakLambasi", s, 21); sus("sokakLambasi", s + 4, 43); }
+// Kapıların önüne lamba gelmesin
+const kapiOnu = (s, r) => Object.values(girisler).some((g) => Math.abs(g.kare[0] - s) <= 1 && Math.abs(g.kare[1] - r) <= 1);
+for (let s = 4; s < G; s += 9) if (s < 35 || s > 42) {
+  if (!kapiOnu(s, 21)) sus("sokakLambasi", s, 21);
+  if (!kapiOnu(s + 4, 43)) sus("sokakLambasi", s + 4, 43);
+}
 for (let r = 4; r < Y; r += 9) if (r < 20 || (r > 25 && r < 42) || r > 47) sus("sokakLambasi", 37, r);
 sus("cop", 36, 20); sus("cop", 41, 42);
 // Park edilmiş arabalar (alt şerit)
@@ -101,7 +119,8 @@ susler.push({ doku: "arabaKirmizi", x: 66 * 16, y: 47 * 16 + 26, alan: [65, 47, 
 susler.push({ doku: "arabaMavi", x: 70 * 16, y: 47 * 16 + 26, alan: [69, 47, 3, 1] });
 susler.push({ doku: "arabaSari", x: 74 * 16, y: 47 * 16 + 26, alan: [73, 47, 3, 1] });
 // Gölün etrafına ağaçlar
-for (const [s, r] of [[50, 49], [63, 49], [50, 53], [63, 53], [56, 48]]) sus(r % 2 ? "agac" : "cicekAgaci", s, r);
+for (const [s, r] of [[50, 49], [63, 49], [50, 53], [63, 53], [56, 48]]) sus(r % 2 ? "husSari" : "cicekAgaci", s, r);
+for (const [s, r, d] of [[51, 51, "kaya1"], [62, 51, "kaya2"], [46, 52, "kaya2"], [12, 53, "kaya1"]]) susler.push({ doku: d, x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });
 
 // Rastgele ağaçlar (boş çimenlere, deterministik)
 let t = 11;
@@ -111,10 +130,18 @@ const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 
 for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5]]) {
   for (let i = 0; i < adet; i++) {
     const s = s0 + Math.floor(rnd() * w), r = r0 + Math.floor(rnd() * h);
-    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r)) sus(rnd() < 0.3 ? "cicekAgaci" : "agac", s, r);
+    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
   }
 }
 for (const [s, r] of [[46, 8], [58, 6], [70, 9]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });
+
+// Gölet: kenarlarda çimenle birleşen LimeZu su karoları
+function suKarosu(s, r) {
+  const su = (x, y) => plan[y]?.[x] === "w";
+  const dikey = !su(s, r - 1) ? "ust" : !su(s, r + 1) ? "alt" : "";
+  const yatay = !su(s - 1, r) ? "sol" : !su(s + 1, r) ? "sag" : "";
+  return dikey && yatay ? `su_${dikey}_${yatay}` : `su_${dikey || yatay || "orta"}`;
+}
 
 // NPC'lere söyletilecek laflar
 const NPC_LAFLARI = [
@@ -129,10 +156,11 @@ export default {
   muzik: "sehir",
   plan: plan.map((satir) => satir),
   karolar: {
-    g: { doku: ["cim0", "cim0", "cim0", "cim0", "cim0", "cim1", "cim0", "cim0", "cim2", "cim0", "cim0"] },
+    g: { doku: ["cim0", "cim0", "cim0", "cim1", "cim0", "cim0", "cim0", "cim4", "cim0", "cim0", "cim3", "cim0", "cim0", "cim0",
+      "cim1", "cim0", "cim0", "cim2", "cim0", "cim0", "cim0", "cim4", "cim0", "cim5", "cim0", "cim0", "cim3", "cim0", "cim6"] },
     y: { doku: "yol" }, "-": { doku: "yolYatayCizgi" }, "|": { doku: "yolDikeyCizgi" },
     "=": { doku: "yayaGecidiYatay" }, '"': { doku: "yayaGecidiDikey" },
-    k: { doku: "kaldirim" }, p: { doku: "patika" }, w: { doku: "su", engel: true },
+    k: { doku: "kaldirim" }, p: { doku: "patika" }, w: { doku: suKarosu, engel: true },
   },
   girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" } },
   susler,
