@@ -23,6 +23,7 @@
 - **Anı defteri 📖:** ilk sarılma, ilk mektup, bebeğin doğumu, ilk kar... birlikte yaşadığınız ilkler tarihiyle deftere yazılır (⚙️ → Anı defterimiz)
 - **Bahçemiz 🌱:** evin yanındaki tarlaya çilek, havuç, domates, mısır, karpuz, balkabağı ek. Gerçek zamanla büyürler ama sadece sulandıktan sonraki 6 saat boyunca; olgunlaşınca buzdolabına koy ya da sat
 - **14 Şubat 💝:** o gün her yerde kalpler uçuşur, evde yatağın önünde hediye kutusu belirir. Kutudaki mesajı `js/ayarlar.js` → `sevgililerSurprizi` içine yaz (denemek için `?tarih=02-14`)
+- **Gölet 🎣:** şehirdeki göle dokun, balık tut (Çek'i basılı tut, balığı yeşil kutuda tut). 6 tür balık, nadir altın ve kalpli balık; ortak koleksiyon
 - **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır

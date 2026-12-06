@@ -16,6 +16,7 @@ import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
+import { golDokunuldu } from "../balik.js";
 import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
@@ -282,6 +283,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (evcilDokunuldu(this, x, y)) return;
     if (bebekDokunuldu(this, x, y)) return;
     if (bahceDokunuldu(this, x, y)) return;
+    if (golDokunuldu(this, x, y)) return;
 
     for (const npc of this.npcler) {
       if (icinde(npc.sprite)) {
