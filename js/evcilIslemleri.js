@@ -10,6 +10,7 @@ import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { Evcil, HAYVANLAR } from "./motor/evcil.js";
 import { aniKaydet } from "./anilar.js";
+import { gorevIlerle } from "./gorevler.js";
 
 const EN_FAZLA = 3;
 const MAMA_PAKETI = { adet: 5, fiyat: 60 };
@@ -145,6 +146,7 @@ function mamaVer(sahne, e) {
   const es = OrtakDurum.veri.esyalar;
   if (es.mama <= 0) { efekt("hata"); return UI.bildirim("Mama bitti 😿 AVM'deki pet shop'tan alabilirsin"); }
   es.mama--;
+  gorevIlerle("mama");
   e.veri.tokluk = Math.min(100, e.veri.tokluk + 45);
   e.veri.mutluluk = Math.min(100, e.veri.mutluluk + 5);
   e.tepki("mama");

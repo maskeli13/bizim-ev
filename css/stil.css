@@ -193,3 +193,7 @@ body:has(#mini:not([hidden])) #bildirim { bottom: auto; top: max(170px, calc(env
 input, textarea { -webkit-user-select: text; user-select: text; touch-action: auto; -webkit-touch-callout: default; }
 #menu, .panel, #anilar-liste, #mektup .kagit { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 #menu { max-height: calc(100vh - 40px); max-width: 92vw; overflow-y: auto; }
+/* Günlük görevler */
+#gorev-dugmesi { position: relative; background: none; border: 0; font-size: 22px; padding: 0 2px; cursor: pointer; -webkit-touch-callout: none; }
+#gorev-rozet { position: absolute; right: -4px; top: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #e0607e; color: #fff; font-size: 10px; line-height: 15px; font-weight: bold; border: 1px solid #1d1626; }
+#gorev-rozet.bitti { background: #4caf50; }

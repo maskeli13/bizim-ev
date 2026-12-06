@@ -11,6 +11,7 @@ import { Durum, benimAd, partnerAd } from "./durum.js";
 import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import { gorevIlerle } from "./gorevler.js";
 
 export const ANILAR = [
   { id: "saril", ikon: "🤗", baslik: "İlk sarılma" },
@@ -39,6 +40,7 @@ const defter = () => (OrtakDurum.veri.anilar ||= {});
 
 // Bir anıyı (ilk kez yaşanıyorsa) deftere yaz
 export function aniKaydet(id, detay = "") {
+  gorevIlerle(id); // günlük görev ilerlemesi (her olayda)
   if (defter()[id]) return false;
   const a = ANILAR.find((x) => x.id === id);
   if (!a) return false;

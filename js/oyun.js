@@ -32,6 +32,7 @@ import { BaristaOyunu } from "./oyunlar/baristaOyunu.js";
 import { CicekciOyunu } from "./oyunlar/cicekciOyunu.js";
 import { KasiyerOyunu } from "./oyunlar/kasiyerOyunu.js";
 import { BalikOyunu } from "./oyunlar/balikOyunu.js";
+import { gorevleriAc, gorevRozetiGuncelle } from "./gorevler.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
 class AcilisSahnesi extends Phaser.Scene {
@@ -68,6 +69,9 @@ async function baslat() {
   ilkAcilisRehberi();
   document.getElementById("ayar-anilar").onclick = () => { document.getElementById("ayarlar").hidden = true; aniDefteriAc(); };
   mektuplarDegisti();
+  gorevRozetiGuncelle();
+  setInterval(gorevRozetiGuncelle, 60000); // gece yarısı yeni görevler
+  document.getElementById("gorev-dugmesi").onclick = (e) => { e.stopPropagation(); gorevleriAc(); };
   UI.ayarlarHazirla();
   UI.hudGoster();
   UI.partnerDurumu("Bağlanıyor…", false);

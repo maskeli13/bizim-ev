@@ -12,6 +12,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { aniKaydet } from "./anilar.js";
+import { gorevIlerle } from "./gorevler.js";
 
 const DK = 60 * 1000;
 export const SU_SURESI = 6 * 60 * DK; // sulandıktan sonra bu kadar büyür
@@ -169,6 +170,7 @@ function sula(sahne, anahtarlar) {
     n++;
   }
   if (!n) return;
+  gorevIlerle("sula");
   kaydet(sahne);
   efekt("su");
   ihtiyacEkle({ mutluluk: 2 });
