@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <!-- iPad'de yakınlaştırmayı kapat, ekranı tam kullan -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Bizim Ev 💕</title>
+
+  <!-- "Ana Ekrana Ekle" ile uygulama gibi açılması için -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bizim Ev" />
+  <meta name="theme-color" content="#1d1626" />
+  <link rel="apple-touch-icon" href="ikonlar/ikon-180.png" />
+  <link rel="icon" href="ikonlar/ikon-192.png" />
+
+  <link rel="stylesheet" href="css/stil.css" />
+</head>
+<body>
+  <!-- Oyun ekranı (Phaser buraya çizer) -->
+  <div id="oyun"></div>
+
+  <!-- Üstteki ihtiyaç barları -->
+  <div id="hud" hidden>
+    <div class="bar" data-ihtiyac="aclik"><span>🍗</span><div class="ic"><div class="dolgu"></div></div></div>
+    <div class="bar" data-ihtiyac="enerji"><span>⚡</span><div class="ic"><div class="dolgu"></div></div></div>
+    <div class="bar" data-ihtiyac="mutluluk"><span>😊</span><div class="ic"><div class="dolgu"></div></div></div>
+    <div class="bar" data-ihtiyac="sevgi"><span>💗</span><div class="ic"><div class="dolgu"></div></div></div>
+    <div id="partner-durum"></div>
+    <button id="degistir" title="Karakter değiştir">⚙️</button>
+  </div>
+
+  <!-- Sevgiline dokununca açılan menü -->
+  <div id="menu" hidden></div>
+
+  <!-- Kısa bildirimler -->
+  <div id="bildirim"></div>
+
+  <!-- Kim oynuyor? -->
+  <div id="secim" hidden>
+    <h1>💕 Bizim Ev 💕</h1>
+    <p>Kim oynuyor?</p>
+    <div id="secim-dugmeleri"></div>
+  </div>
+
+  <!-- Oyun motoru: Phaser 3 (kutuphane klasöründe, internetsiz de çalışır) -->
+  <script src="kutuphane/phaser.min.js"></script>
+  <script type="module" src="js/oyun.js"></script>
+</body>
+</html>
