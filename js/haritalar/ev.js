@@ -64,6 +64,8 @@ export default {
 
   nesneler: {
     // Gerçek fotoğrafınızı koyabileceğiniz çerçeve (foto.js)
+    // 14 Şubat sürprizi (sadece o gün görünür, sevgililer.js)
+    hediye: { doku: "hediyeKutusu", x: 424, y: 112, alan: [26, 6, 1, 1], ozel: "hediye", sadeceSevgililerGunu: true, hedefKare: [26, 7] },
     fotoCerceve: { doku: "fotoCerceve", x: 380, y: 34, alan: null, derinlik: 1, hedefKare: [23, 3], ozel: "foto" },
     buzdolabi: {
       doku: "buzdolabi", x: 28, y: 80, alan: [1, 3, 2, 2],

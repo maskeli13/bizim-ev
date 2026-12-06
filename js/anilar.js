@@ -77,8 +77,5 @@ export function aniDefteriAc() {
 
 function $(s) { return document.querySelector(s); }
 
-// Oyun açılışında: 14 Şubat'taysak o günün anısı
-export function ozelGunKontrol() {
-  const t = new Date();
-  if (t.getMonth() === 1 && t.getDate() === 14) aniKaydet("sevgililer", String(t.getFullYear()));
-}
+// (14 Şubat anısı sevgililer.js'te yazılır)
+export function ozelGunKontrol() {}

@@ -42,4 +42,12 @@ export const AYARLAR = {
 
   // Karakterin yürüme hızı (piksel / saniye)
   yurumeHizi: 70,
+
+  // 14 Şubat sürprizi: o gün evde yatağın yanında bir hediye kutusu belirir.
+  // Açan kişi, buraya SEVGİLİSİNİN yazdığı mesajı görür. (Tarık → oyuncu2 için yazar)
+  // Boş bırakırsan genel bir mesaj çıkar. Denemek için adrese ?tarih=02-14 ekle.
+  sevgililerSurprizi: {
+    oyuncu1: "", // Ela'nın Tarık'a mesajı
+    oyuncu2: "", // Tarık'ın Ela'ya mesajı
+  },
 };

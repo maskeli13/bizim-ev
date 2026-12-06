@@ -16,6 +16,7 @@ import { postaMenusu, postaKutusuGuncelle } from "../mektup.js";
 import { cerceveMenusu, cerceveGuncelle } from "../foto.js";
 import { gunIsigiKur } from "../gunIsigi.js";
 import { havaKur } from "../hava.js";
+import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
@@ -93,6 +94,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     cerceveGuncelle(this);
     gunIsigiKur(this);
     havaKur(this);
+    sevgililerKur(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
@@ -177,6 +179,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.nesneSpritelari = {};
     for (const [id, n] of Object.entries(this.def.nesneler)) {
       if (n.satilikTabelasi && evSahibiMi(n.satilikTabelasi)) continue; // ev alındıysa tabela kalkar
+      if (n.sadeceSevgililerGunu && !sevgililerGunuMu()) continue;
       const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y);
       if (n.ayna) sp.setFlipX(true);
       this.nesneSpritelari[id] = sp;
@@ -362,6 +365,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "perde") return perdeMenusu();
     if (n.ozel === "posta") return postaMenusu(this);
     if (n.ozel === "foto") return cerceveMenusu(this);
+    if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "dukkan") {

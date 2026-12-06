@@ -22,6 +22,7 @@ import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { mobilyaDokulari } from "./mobilyalar.js";
 import { bahceYukle, bahceYenile } from "./bahce.js";
+import { sevgililerDokulari } from "./sevgililer.js";
 import { rehberAc, ilkAcilisRehberi } from "./rehber.js";
 import { aniDefteriAc, ozelGunKontrol } from "./anilar.js";
 import { fotoDokulari, fotoYukle, fotoGeldi } from "./foto.js";
@@ -44,6 +45,7 @@ class AcilisSahnesi extends Phaser.Scene {
     mobilyaDokulari(this);
     mektupDokulari(this);
     fotoDokulari(this);
+    sevgililerDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};
