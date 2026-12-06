@@ -53,23 +53,16 @@
 | `js/motor/dokunmatik.js` | Dokunma ve joystick |
 | `js/ses.js` | Ses efektleri ve müzikler |
 | `js/meslekler.js` | Meslek listesi (yeni iş eklemek için) |
-| `js/oyunlar/disciOyunu.js` | Dişçi mini oyunu |
+| `js/oyunlar/` | Mini oyunlar: dişçi, barista, çiçekçi, kasiyer |
+| `js/mektup.js`, `js/foto.js`, `js/anilar.js` | Mektuplar, çerçevedeki fotoğraf, anı defteri |
+| `js/bahce.js`, `js/evcilIslemleri.js`, `js/bebek.js` | Bahçe, evcil hayvanlar, bebek |
+| `js/gunIsigi.js`, `js/hava.js`, `js/sevgililer.js` | Gündüz/gece, kar/yağmur, 14 Şubat sürprizi |
+| `js/rehber.js` | İlk açılıştaki "Nasıl oynanır" kartları |
 | `js/durum.js` | Kayıt sistemi (ihtiyaçlar, para, görünüm) |
 | `js/ag.js` | Firebase bağlantısı |
 | `js/arayuz.js`, `css/stil.css` | Üst bar, ayarlar, gardırop, bildirimler |
 | `kutuphane/` | Phaser 3.90 ve Firebase (dokunma, hazır kütüphaneler) |
 
----|---|
-| `js/ayarlar.js` | **İlk buraya bak.** İsimler, saç/kıyafet renkleri, oda kodu, Firebase bilgileri, hızlar |
-| `js/pikselSanat.js` | Tüm çizimler. Karakterler harf haritası ile, eşyalar dikdörtgenlerle çiziliyor |
-| `js/ev.js` | Odanın planı, eşyaların yeri ve her eşyanın ne işe yaradığı |
-| `js/oyun.js` | Ana oyun: dokunma, ihtiyaçlar, sarılma, senkron, yerel mod yapay zekası |
-| `js/karakter.js` | Yürüme, animasyon, kafa üstü ikonlar |
-| `js/yolBul.js` | Eşyalara çarpmadan yol bulma |
-| `js/senkron.js` | Firebase bağlantısı |
-| `js/arayuz.js` | Barlar, bildirimler, menüler |
-| `css/stil.css` | Ekrandaki HTML parçalarının görünümü |
-| `kutuphane/` | Phaser 3.90 ve Firebase (dokunma, hazır kütüphaneler) |
 | `sw.js`, `manifest.webmanifest`, `ikonlar/` | Uygulama gibi açılması için (PWA) |
 
 ---
@@ -79,6 +72,7 @@
 ### Adım 1 — Oyunu kişiselleştir (5 dk)
 `js/ayarlar.js` dosyasını aç:
 - `oyuncu2.ad` yerine onun adını yaz.
+- **14 Şubat sürprizi:** `sevgililerSurprizi.oyuncu2` içine Ela'ya mesajını yaz. O gün evde hediye kutusunu açınca görecek.
 - Saç ve kıyafet renklerini ikinize benzet. Renk kodu bulmak için Google'da "color picker" ara.
 - `odaKodu` alanına tahmin edilmesi zor bir şey yaz. Bu, odanızın şifresi gibi.
 
