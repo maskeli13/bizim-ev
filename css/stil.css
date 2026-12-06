@@ -185,3 +185,5 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1626; }
 #rehber-metin { margin: 0; font-size: 17px; line-height: 1.45; min-height: 5.2em; }
 #rehber-noktalar { color: #e0607e; letter-spacing: 2px; }
 #rehber .dugmeler button:disabled { opacity: .35; }
+/* Mini oyun açıkken bildirim düğmelerin üstüne binmesin: üste taşı */
+body:has(#mini:not([hidden])) #bildirim { bottom: auto; top: max(170px, calc(env(safe-area-inset-top) + 164px)); }
