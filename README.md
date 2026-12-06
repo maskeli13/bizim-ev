@@ -2,22 +2,22 @@
 
 İkiniz için yapılmış, Sims tarzı küçük bir ev oyunu. iPad'de Safari'den açılıyor, "Ana Ekrana Ekle" ile uygulama gibi tam ekran çalışıyor. İkiniz farklı yerlerden aynı evde, aynı anda oynuyorsunuz.
 
-**Şu an oyunda olanlar (1. aşama)**
-- 16x32 piksellik detaylı karakterler, evdeki **gardıroptan** saç, ten, kıyafet ve aksesuar değiştirme
-- Büyük ev (mutfak, yatak odası, oturma odası) ve kapıdan çıkınca **şehir**: park, çeşme, yollar, satılık evler, NPC'ler
-- Girilebilen binalar: **AVM** (kıyafet, mobilya ve evcil hayvan dükkanları yakında), **Sinema** (koltuklara oturabilirsiniz), **Dişçi**
+**Oyunda neler var?**
+- Tarık ve Ela: LimeZu karakter sayfaları (yürüme ve bekleme animasyonları). Evdeki **gardıroptan** saç, üst ve ten rengi
+- Büyük ev ve kapıdan çıkınca **şehir**: park, çeşme, gölet, yollar, NPC'ler, satılık evler, galeri
 - Kontroller: dokununca oraya yürür. Basılı tutup sürüklersen parmağının altında **joystick** çıkar. Bilgisayarda ok tuşları veya WASD
-- Eşyaları kullanma: atıştır, yemek pişir, kahve yap, masada yemek ye, uyu, TV izle, dans et, kitap oku, çiçek sula
-- 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**, kaldığın yerden devam edersin
-- Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**. Aynı eşyayı birlikte kullanınca ekstra sevgi
-- ⚙️ menüsü: müzik ve efekt sesi ayarı, tam ekran, karakter değiştirme
-- Tüm müzik ve ses efektleri kodla üretiliyor (dosya yok, lisans yok)
+- 4 ihtiyaç barı (açlık, enerji, mutluluk, sevgi) ve para. **Oyun kapalıyken hiçbir şey azalmaz**
+- Sevgiline dokun: **Sarıl**, **Öpücük**, **El salla**, **Çiçek / çikolata ver**. Aynı eşyayı birlikte kullanınca ekstra sevgi
+- **Meslekler:** Dişçi asistanı (diş çekme, tel takma, temizlik) ve Barista (kahve siparişleri, süt köpürtme). Dişçide resepsiyona, kafede kafeye dokunup başvur
+- **Market:** yiyecek (yemek yemek buzdolabındaki yiyeceği harcar), çiçek, çikolata, bebek bezi, bebek maması
+- **Kafe:** kahve, pasta, sevgiline kahve ısmarla (nerede olursa olsun ulaşır)
+- **AVM:** kıyafet dükkanı (yeni saç ve üst renkleri), mobilya dükkanı (piyano, akvaryum, oyun konsolu, bitki, tablo), **pet shop** (kedi, köpek, mama)
+- **Evcil hayvanlar:** evde dolaşır, seni takip eder; sev, mama ver, oyna. Acıkır, ilgi ister
+- **Sinema:** perdeye dokun, YouTube linkini yapıştır. Video oyundaki perdenin üstünde açılır; oynat, duraklat, sarma ikinizde aynı anda
+- **Bebek:** evde sevgiline dokun → "Bebeğimiz olsun mu?" O da kabul edince **gerçek saatle 3 saat** sonra doğar (oyun kapalı olsa da). Doğunca ismini koyarsınız; mama, bez ve sevgi ister, ağlar
+- **Ev ve araba:** satılık evleri alıp içine girebilirsiniz; galeriden araba alıp şehirde hızlı gezersiniz
+- ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
-
-**2. aşama (devam ediyor):**
-- **Dişçi asistanlığı:** Dişçideki resepsiyona dokun, işe başvur. Sonra koltuğa dokun, mesai başlasın. Üç çeşit hasta geliyor: diş çekme (iğne → kerpetenle sallayarak çek → pamuk), tel takma (braket → tel → lastik rengi) ve temizlik (fırçayla ov → su). Hızlı ve hatasız bitirirsen 3 yıldız ve daha çok para kazanırsın. Her hasta enerji harcatır.
-
-**Sıradaki aşamalar:** 2) para kazanma, meslekler ve mini oyunlar (ilk olarak dişçi), AVM'de alışveriş · 3) sinemada YouTube linkiyle birlikte film izleme · 4) ev ve araba satın alma, evcil hayvan, bebek
 
 **Maliyet:** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Karakterler, ağaçlar, çimen, gölet ve evler [LimeZu](https://limezu.itch.io) paketlerinden (Modern Farm + Character Generator); geri kalan eşyalar şimdilik kodla çiziliyor.
 

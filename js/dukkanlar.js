@@ -74,5 +74,8 @@ export function kafeMenusu(sahne) {
       UI.bildirim(`${yonelme(partnerAd())} kahve ısmarladın ☕💕`);
     },
   });
+  // İş: barista
+  if (Durum.kayit.meslek === "barista") secenekler.unshift({ yazi: "Mesaiye başla 👩‍🍳☕", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "barista" }) });
+  else secenekler.push({ yazi: "Barista olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "barista" }) });
   UI.menuAc("Kafe ☕ Ne alırsın?", secenekler);
 }

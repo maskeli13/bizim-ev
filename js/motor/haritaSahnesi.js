@@ -359,19 +359,20 @@ export class HaritaSahnesi extends Phaser.Scene {
     }
     const meslek = MESLEKLER[n.is];
     if (n.ozel === "isBasvuru") {
-      if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten ${meslek.ad.toLowerCase()}sın. Koltuğa geç! 🦷`);
-      return UI.menuAc(`${meslek.ad} — ${meslek.aciklama}`, [{
+      if (Durum.kayit.meslek === n.is) return UI.bildirim(`Zaten bu işte çalışıyorsun. ${meslek.ipucu}`);
+      const eski = MESLEKLER[Durum.kayit.meslek];
+      return UI.menuAc(`${meslek.ad} — ${meslek.aciklama}${eski ? ` (${eski.ad.toLowerCase()} işini bırakırsın)` : ""}`, [{
         yazi: "İşe başla ✍️",
         fn: () => {
           Durum.kayit.meslek = n.is;
           durumKaydet();
           efekt("tamam");
-          UI.bildirim(`Tebrikler! Artık ${meslek.ad.toLowerCase()}sın 🎉`);
+          UI.bildirim(`Tebrikler, işe alındın: ${meslek.ad} 🎉 ${meslek.ipucu}`);
         },
       }]);
     }
     if (n.ozel === "mesai") {
-      if (Durum.kayit.meslek !== n.is) return UI.bildirim("Önce resepsiyondan işe başvur 📝");
+      if (Durum.kayit.meslek !== n.is) return UI.bildirim(n.is === "disci" ? "Önce resepsiyondan işe başvur 📝" : "Önce bu işe başvurmalısın 📝");
       this.mesaiBaslat(meslek);
     }
   }

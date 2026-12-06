@@ -22,6 +22,7 @@ import { sinemaDurumuGeldi } from "./sinema.js";
 import { bebekDokulari, bebekYenile } from "./bebek.js";
 import { mobilyaDokulari } from "./mobilyalar.js";
 import { DisciOyunu } from "./oyunlar/disciOyunu.js";
+import { BaristaOyunu } from "./oyunlar/baristaOyunu.js";
 
 // Çizimleri bir kere üreten açılış sahnesi
 class AcilisSahnesi extends Phaser.Scene {
@@ -81,7 +82,7 @@ async function baslat() {
     backgroundColor: "#1d1626",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu],
+    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu, BaristaOyunu],
   });
   window.oyun = oyun; // konsoldan kurcalamak için
 

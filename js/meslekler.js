@@ -9,5 +9,14 @@ export const MESLEKLER = {
     sahne: "disciOyunu",
     aciklama: "Diş çek, tel tak, diş temizle. Hasta başına 70-200 ₺.",
     enerjiMaliyeti: 8,
+    ipucu: "Koltuğa geç! 🦷",
+  },
+  barista: {
+    ad: "Barista",
+    yer: "kafe",
+    sahne: "baristaOyunu",
+    aciklama: "Kahve siparişlerini doğru sırayla hazırla. Müşteri başına 50-130 ₺.",
+    enerjiMaliyeti: 6,
+    ipucu: "Kafeye dokunup mesaiye başla ☕",
   },
 };
