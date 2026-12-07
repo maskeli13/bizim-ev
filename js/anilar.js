@@ -37,6 +37,7 @@ export const ANILAR = [
   { id: "yildiz", ikon: "🌠", baslik: "Kayan yıldıza dilek" },
   { id: "konsol", ikon: "🎮", baslik: "İlk oyun gecesi" },
   { id: "sevgililer", ikon: "💝", baslik: "Sevgililer Günü" },
+  { id: "teklif", ikon: "💍", baslik: "Evlenme teklifi" },
 ];
 
 const defter = () => (OrtakDurum.veri.anilar ||= {});

@@ -131,6 +131,8 @@ export function binaIciDokulari(sahne) {
   kasa("kasaKiyafet", "#f0a0b8", "#fbe4ec");
   kasa("kasaMobilya", "#a8714a", "#e8d4b8");
   kasa("kasaHayvan", "#e8b830", "#fff1c0");
+  kasa("kasaHediye", "#e8609a", "#ffe4f0");
+  kasa("kasaKuafor", "#5a3a8a", "#ece0f8");
   const gomlek = (x, c) => [[x + 2, 4, 1, 3, KONTUR], [x, 7, 6, 3, c], [x - 1, 8, 8, 2, c], [x + 1, 10, 4, 10, c], [x + 1, 10, 4, 1, tonla(c, 25)]];
   S("askilik", 40, 34, [[1, 4, 38, 2, KONTUR], [2, 4, 2, 28, KONTUR], [36, 4, 2, 28, KONTUR], [0, 31, 40, 3, KONTUR],
     ...gomlek(6, "#e05070"), ...gomlek(13, "#5a8ae8"), ...gomlek(20, "#ffd23f"), ...gomlek(27, "#7ac070")]);

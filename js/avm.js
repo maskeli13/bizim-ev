@@ -4,7 +4,8 @@
 //  Hediyeler çantaya girer (Durum.kayit.canta) ve sevgiline verilir.
 // ============================================================
 import { Durum, durumKaydet, ihtiyacEkle, paraEkle, partnerAd, yonelme, benimAd } from "./durum.js";
-import { esyaTanimla, ekle } from "./envanter.js";
+import { esyaTanimla, ekle, sil, sayi, ESYALAR } from "./envanter.js";
+import { tabakKoy } from "./mekanlar.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { selfieCek } from "./selfie.js";
@@ -89,10 +90,31 @@ export function standMenusu(sahne, n) {
     ...s.urunler.map(([e, f]) => ({ yazi: `${e.ikon} ${e.ad} — ${f} ₺`, fn: () => { if (!ode(f)) return; ekle(e.id); durumKaydet(); UI.bildirim(`${e.ikon} ${e.ad} çantanda 🎒 Bir masaya oturup yiyebilirsin`); } })),
   ]);
 }
-// Masaya oturunca: çantadaki yiyeceklerden biri ya da sadece otur
-export const YEMEK_KATI_MENUSU = Object.values(STANDLAR).flatMap((s) => s.urunler.slice(0, 2)).map(([e, f]) => ({
-  id: e.id, yazi: `${e.ikon} ${e.ad}`, fiyat: f, sure: 6000, tabak: ["tabakYemek"], etki: e.ye, birlikte: { sevgi: 8 },
-}));
+// Masaya oturunca: çantadaki yiyeceklerden biri, ya da garsonsuz hızlı sipariş
+export function yemekKatiOtur(sahne, id, yerNo) {
+  const n = sahne.nesneler[id], masa = sahne.nesneler[`ykMasa${n.masa}`];
+  sahne.ben.eylemBaslat(id, yerNo);
+  const ye = (e) => {
+    const y = { sure: 6000, tabak: [e.id.includes("kulah") || e.id.includes("waffle") || e.id.includes("milkshake") ? "tabakTatli" : "tabakYemek"] };
+    sahne.ben.eylemBaslat(id, yerNo, { ad: `${e.ad} yiyorsun`, sure: y.sure, ikon: "yemek", etki: e.ye, birlikte: { sevgi: 8 } });
+    tabakKoy(sahne, masa, n, y); efekt("yemek");
+  };
+  const cantada = Object.entries(Durum.kayit.envanter || {}).filter(([k, v]) => v > 0 && ESYALAR[k]?.tur === "yemek").map(([k]) => ESYALAR[k]);
+  UI.menuAc(`Yemek katı 🍔 · Paran: ${Durum.kayit.para} ₺`, [
+    ...cantada.slice(0, 6).map((e) => ({ yazi: `🎒 ${e.ikon} ${e.ad} (çantadan, ${sayi(e.id)})`, fn: () => { sil(e.id); durumKaydet(); ye(e); } })),
+    ...Object.values(STANDLAR).map((s) => s.urunler[0]).map(([e, f]) => ({ yazi: `${e.ikon} ${e.ad} sipariş et — ${f} ₺`, fn: () => { if (ode(f)) ye(e); } })),
+    { yazi: "🪑 Sadece oturacağım", fn: () => {} },
+  ]);
+}
+export function avmOzel(sahne, n) {
+  if (n.avm === "kuyumcu") return kuyumcuMenusu();
+  if (n.avm === "hediye") return hediyelikMenusu();
+  if (n.avm === "stand") return standMenusu(sahne, n);
+  if (n.avm === "atari") return atariOyna(sahne, n);
+  if (n.avm === "gise") return biletGisesi();
+  if (n.avm === "foto") return fotoKabini(sahne);
+  if (n.avm === "kuaforBilgi") return UI.bildirim("Boş bir kuaför koltuğuna otur ✂️ Saç, bakım ve manikür orada");
+}
 
 // ---------- Atari salonu ----------
 const ATARI_OYUNLARI = ["kopuk", "siparisHafiza", "buketHafiza", "sulama", "patlat", "bilet", "rontgen", "cila"];

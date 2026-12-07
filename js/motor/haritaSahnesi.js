@@ -50,6 +50,7 @@ import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 import { agaclariKur, agacDokunuldu } from "../agaclar.js";
 import { restoran, spor } from "../haritalar/mekanlar.js";
 import { mekanKur, restoranSiparis, restoranBar } from "../mekanlar.js";
+import { avmOzel, yemekKatiOtur, kuaforMenusu, hediyeSecenekleri, hediyeMi, hediyeVer, hediyeEfekti } from "../avm.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, evCati, market, kafe, galeri, magara, restoran, spor };
 
@@ -429,6 +430,8 @@ export class HaritaSahnesi extends Phaser.Scene {
         });
       }
       if (n.eylem.oyun === "restoran") return restoranSiparis(this, id, yerNo);
+      if (n.eylem.oyun === "yemekKati") return yemekKatiOtur(this, id, yerNo);
+      if (n.eylem.oyun === "kuafor") return kuaforMenusu(this, id, yerNo);
       if (n.eylem.oyun === "piyano") {
         this.ben.yon = n.yerler[yerNo].yon;
         return piyanoAc(this);
@@ -464,6 +467,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "aktivite") return aktiviteMenusu(this, n);
     if (n.ozel === "restoranBar") return restoranBar(this);
+    if (n.ozel === "avm") return avmOzel(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "ciftci") return ciftciDukkani(this);
@@ -584,6 +588,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       ...(Durum.kayit.canta?.cicek > 0 ? [{ yazi: `Çiçek ver 💐 (${Durum.kayit.canta.cicek})`, fn: () => this.partnereGit("cicek") }] : []),
       ...(bebekTeklifEdilebilir(this) ? [{ yazi: "Bebeğimiz olsun mu? 👶", fn: () => this.partnereGit("bebek") }] : []),
       ...(Durum.kayit.canta?.cikolata > 0 ? [{ yazi: `Çikolata ver 🍫 (${Durum.kayit.canta.cikolata})`, fn: () => this.partnereGit("cikolata") }] : []),
+      ...hediyeSecenekleri(this),
     ]);
   }
 
@@ -603,6 +608,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     const dx = this.partner.x - this.ben.x, dy = this.partner.y - this.ben.y;
     this.ben.yon = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : dy > 0 ? "on" : "arka";
     if (tip === "bebek") return bebekTeklifEt(this);
+    if (hediyeMi(tip) && !hediyeVer(tip)) return;
     if (tip === "cicek" || tip === "cikolata") {
       if (!(Durum.kayit.canta?.[tip] > 0)) return;
       Durum.kayit.canta[tip]--;
@@ -615,6 +621,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   }
 
   etkilesimEfekti(tip, benBaslattim) {
+    if (hediyeMi(tip)) return hediyeEfekti(this, tip, benBaslattim);
     const kim = benBaslattim ? benimAd() : partnerAd();
     if (tip === "saril") {
       efekt("kalp"); this.kalpYagmuru(6); ihtiyacEkle({ sevgi: 30, mutluluk: 5 });

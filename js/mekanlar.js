@@ -44,7 +44,7 @@ export function restoranSiparis(sahne, id, yerNo) {
 }
 
 // Masaya tabak (oturan tarafa yakın) ve istersen şarap
-function tabakKoy(sahne, masa, sandalye, y) {
+export function tabakKoy(sahne, masa, sandalye, y) {
   const taraf = sandalye.x < masa.x ? -5 : 5;
   const parcalar = y.tabak.map((d, i) => sahne.add.image(masa.x + taraf + (i ? -taraf * 1.4 : 0), masa.y - 16 - i, d).setOrigin(0.5, 1).setDepth(masa.y + 1 + i));
   if (y.sarap) parcalar.push(sahne.add.image(masa.x + 9, masa.y - 13, "sarapSisesi").setOrigin(0.5, 1).setDepth(masa.y + 3).setScale(0.8));
