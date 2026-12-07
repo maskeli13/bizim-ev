@@ -164,4 +164,178 @@ c.yapistir(TAHTA_KAPI, 36, 62)
 c.kutu(34, 54, 62, 60, (74, 44, 24, 255))
 c.temel(2, 94)
 c.kaydet("binaKafe")
+
+import math
+def ucgen(c, x0, x1, y_alt, y_ust, renk, kenar=KONTUR):
+    m = (x0 + x1) / 2
+    c.d.polygon([(x0, y_alt), (m, y_ust), (x1, y_alt)], fill=kenar)
+    c.d.polygon([(x0 + 3, y_alt - 1), (m, y_ust + 2), (x1 - 3, y_alt - 1)], fill=renk)
+def sutun(c, x, y0, y1, w=8):
+    c.kutu(x - 1, y0 - 3, x + w + 1, y0 + 1, (236, 230, 214, 255))
+    c.kutu(x, y0, x + w, y1, (250, 247, 238, 255)); c.dikdortgen(x + w - 3, y0 + 1, x + w - 1, y1 - 1, (214, 208, 192, 255))
+    c.kutu(x - 1, y1 - 2, x + w + 1, y1 + 2, (236, 230, 214, 255))
+def basamak(c, x0, x1, y, n=3):
+    for i in range(n):
+        c.kutu(x0 - i * 4, y + i * 3, x1 + i * 4, y + i * 3 + 4, (200, 198, 196, 255))
+def isikli_cam(c, x0, y0, x1, y1, cerceve, kemer=False):
+    c.kutu(x0, y0, x1, y1, cerceve)
+    c.dikdortgen(x0 + 2, y0 + 2, x1 - 2, y1 - 2, (255, 214, 120, 255))
+    c.dikdortgen(x0 + 2, y0 + 2, x1 - 2, y0 + 5, (255, 236, 170, 255))
+    c.dikdortgen((x0 + x1) // 2 - 1, y0 + 1, (x0 + x1) // 2 + 1, y1 - 1, cerceve)
+    if kemer:
+        c.d.pieslice([x0, y0 - (x1 - x0) // 2, x1 - 1, y0 + (x1 - x0) // 2], 180, 360, fill=cerceve)
+        c.d.pieslice([x0 + 2, y0 - (x1 - x0) // 2 + 2, x1 - 3, y0 + (x1 - x0) // 2 - 2], 180, 360, fill=(255, 226, 150, 255))
+icon = lambda ad, b=12: ac(LZ, ad).resize((b, b), Image.NEAREST)
+
+# ---------- KÜTÜPHANE (144x112, kapı ortada) ----------
+c = Cizim(144, 112)
+c.duz_duvar(6, 36, 138, 104, (232, 220, 196, 255), (220, 206, 180, 255), 8)
+c.kutu(2, 28, 142, 38, (214, 198, 170, 255)); c.dikdortgen(3, 29, 141, 31, (236, 224, 200, 255))
+ucgen(c, 0, 144, 29, 2, (196, 176, 146, 255))
+# alınlıkta açık kitap
+c.kutu(60, 12, 72, 22, (250, 247, 238, 255)); c.kutu(71, 12, 84, 22, (250, 247, 238, 255))
+for y in (15, 18): c.dikdortgen(62, y, 70, y + 1, (150, 130, 110, 255)); c.dikdortgen(74, y, 82, y + 1, (150, 130, 110, 255))
+for x in (12, 34, 102, 124): sutun(c, x, 42, 98)
+for x0 in (21, 111): c.cam(x0, 50, x0 + 13, 88, cerceve=(120, 90, 60, 255))
+c.cam(44, 48, 56, 70, cerceve=(120, 90, 60, 255)); c.cam(88, 48, 100, 70, cerceve=(120, 90, 60, 255))
+c.kutu(58, 64, 86, 70, (120, 90, 60, 255))
+c.yapistir(TAHTA_KAPI, 60, 70); c.yapistir(TAHTA_KAPI.transpose(Image.FLIP_LEFT_RIGHT), 60 + 0, 70)
+c.yapistir(TAHTA_KAPI, 60, 70)
+basamak(c, 40, 104, 99, 3)
+c.temel(6, 138)
+c.kaydet("binaKutuphane")
+
+# ---------- FIRIN (112x96, kapı ortada) ----------
+c = Cizim(112, 96)
+c.kutu(2, 22, 110, 96, None); c.doku(3, 23, 109, 95, renk_kaydir(tugla_d, 0.05, 1.0, 1.05))
+c.kutu(78, 0, 92, 22, (140, 70, 50, 255)); c.dikdortgen(79, 1, 91, 4, (90, 60, 50, 255))
+c.kutu(0, 14, 112, 24, (90, 56, 34, 255)); c.dikdortgen(1, 15, 111, 17, (140, 96, 60, 255))
+tente(c, 4, 108, 32, "tezgahTuruncu", 0.0)
+for x0 in (8, 70):
+    c.kutu(x0, 56, x0 + 34, 86, (90, 56, 34, 255)); c.dikdortgen(x0 + 2, 58, x0 + 32, 84, (255, 226, 160, 255))
+    c.dikdortgen(x0 + 2, 74, x0 + 32, 76, (160, 110, 70, 255))
+    for i, ad in enumerate(["ikon_ekmek", "ikon_kruvasan", "ikon_ekmek"]): c.yapistir(icon(ad, 10), x0 + 3 + i * 10, 63)
+    for i, ad in enumerate(["ikon_kruvasan", "ikon_ekmek", "ikon_kruvasan"]): c.yapistir(icon(ad, 9), x0 + 4 + i * 10, 77)
+c.kutu(40, 50, 72, 56, (90, 56, 34, 255))
+c.yapistir(TAHTA_KAPI, 44, 62)
+c.temel(2, 110)
+c.kaydet("binaFirin")
+
+# ---------- SPOR SALONU (160x112) ----------
+c = Cizim(160, 112)
+c.duz_duvar(2, 22, 158, 112, (64, 70, 92, 255), (54, 60, 80, 255), 12)
+c.kutu(0, 10, 160, 24, (240, 120, 40, 255)); c.dikdortgen(1, 11, 159, 14, (255, 170, 90, 255))
+c.cam(8, 32, 152, 66, 18, cerceve=(36, 40, 56, 255))
+# camda ağırlık siluetleri
+for x in (20, 58, 96, 132):
+    c.dikdortgen(x, 52, x + 14, 54, (60, 64, 80, 255)); c.dikdortgen(x - 2, 48, x + 1, 58, (60, 64, 80, 255)); c.dikdortgen(x + 13, 48, x + 16, 58, (60, 64, 80, 255))
+c.kutu(4, 68, 156, 74, (240, 120, 40, 255))
+c.cam(10, 78, 62, 106, 13, cerceve=(36, 40, 56, 255)); c.cam(98, 78, 150, 106, 13, cerceve=(36, 40, 56, 255))
+c.cam_kapi(67, 78, 26, 30)
+c.temel(2, 158)
+c.kaydet("binaSpor")
+
+# ---------- RESTORAN (160x112) ----------
+c = Cizim(160, 112)
+c.duz_duvar(2, 26, 158, 112, (120, 40, 52, 255), (104, 32, 44, 255), 10)
+c.kutu(0, 14, 160, 28, (40, 30, 34, 255)); c.dikdortgen(1, 15, 159, 17, (90, 70, 74, 255))
+for x in range(6, 156, 8): c.dikdortgen(x, 24, x + 3, 27, (255, 214, 120, 255))
+for x0 in (10, 38, 106, 134):
+    isikli_cam(c, x0, 50, x0 + 18, 90, (40, 30, 34, 255), kemer=True)
+for x0 in (10, 38, 106, 134):
+    c.dikdortgen(x0 + 5, 82, x0 + 13, 84, (255, 255, 255, 255)); c.dikdortgen(x0 + 8, 78, x0 + 10, 82, (255, 240, 200, 255))
+c.kutu(62, 60, 98, 66, (40, 30, 34, 255))
+c.kutu(66, 66, 94, 106, (60, 36, 28, 255)); c.dikdortgen(68, 68, 79, 105, (110, 60, 40, 255)); c.dikdortgen(81, 68, 92, 105, (110, 60, 40, 255))
+c.dikdortgen(76, 84, 78, 88, (255, 214, 120, 255)); c.dikdortgen(82, 84, 84, 88, (255, 214, 120, 255))
+for x in (46, 102): c.yapistir(ac(IN, "saksiAgac2"), x, 106 - 23)
+c.temel(2, 158)
+c.kaydet("binaRestoran")
+
+# ---------- MÜZE (192x128) ----------
+c = Cizim(192, 128)
+c.duz_duvar(8, 46, 184, 116, (238, 236, 230, 255), (226, 224, 216, 255), 10)
+c.kutu(4, 36, 188, 48, (220, 216, 206, 255)); c.dikdortgen(5, 37, 187, 39, (246, 244, 238, 255))
+for x in range(10, 184, 8): c.dikdortgen(x, 44, x + 4, 46, (200, 196, 186, 255))
+ucgen(c, 0, 192, 37, 4, (226, 222, 212, 255))
+c.d.ellipse([86, 18, 106, 34], fill=KONTUR); c.d.ellipse([88, 20, 104, 32], fill=(255, 214, 63, 255))
+for x in (14, 40, 66, 118, 144, 170): sutun(c, x, 52, 108)
+# afişler
+for x0, ad in ((24, "tablo1"), (148, "tabloDeniz")):
+    im = ac(IN, ad); c.kutu(x0, 56, x0 + 22, 92, (138, 40, 52, 255)); c.yapistir(im.crop((0, 0, min(18, im.width), min(28, im.height))), x0 + 2, 60)
+c.kutu(80, 70, 112, 108, (90, 74, 62, 255)); c.dikdortgen(82, 72, 95, 107, (140, 110, 80, 255)); c.dikdortgen(97, 72, 110, 107, (140, 110, 80, 255))
+basamak(c, 60, 132, 112, 3)
+c.temel(8, 184)
+c.kaydet("binaMuze")
+
+# ---------- SERA (144x96) ----------
+c = Cizim(144, 96)
+cer = (240, 244, 240, 255)
+c.d.pieslice([2, 6, 141, 74], 180, 360, fill=KONTUR); c.d.pieslice([4, 8, 139, 72], 180, 360, fill=(170, 220, 200, 200))
+c.kutu(2, 38, 142, 92, (170, 220, 200, 200), KONTUR)
+for x in range(10, 140, 16): c.dikdortgen(x, 10 if 30 < x < 114 else 22, x + 2, 92, cer)
+for y in (38, 62): c.dikdortgen(3, y, 141, y + 2, cer)
+for i, ad in enumerate(["saksiAgac", "bitkiKucuk", "saksiAgac2", "bitkiKucuk", "saksiAgac"]):
+    im = ac(IN, ad); x = 10 + i * 26
+    if i != 2: c.yapistir(im, x, 90 - im.height)
+for i, ad in enumerate(["ekin_cilek", "ekin_domates", "ekin_havuc"]):
+    im = ac(LZ, ad); c.yapistir(im.crop((0, max(0, im.height - 16), min(16, im.width), im.height)), 14 + i * 40, 44)
+c.kutu(58, 58, 86, 92, cer); c.dikdortgen(60, 60, 84, 92, (196, 236, 220, 220)); c.dikdortgen(71, 60, 73, 92, cer)
+c.dikdortgen(0, 91, 144, 96, (120, 110, 100, 255))
+c.kaydet("binaSera")
+
+# ---------- DÖNME DOLAP (144x160) ----------
+c = Cizim(144, 160)
+cx, cy, R = 72, 70, 62
+ayak = (90, 90, 110, 255)
+for dx in (-1, 1):
+    c.d.line([(cx, cy), (cx + dx * 44, 150)], fill=KONTUR, width=6); c.d.line([(cx, cy), (cx + dx * 44, 150)], fill=ayak, width=4)
+c.d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=KONTUR, width=5); c.d.ellipse([cx - R + 1, cy - R + 1, cx + R - 1, cy + R - 1], outline=(240, 240, 250, 255), width=3)
+c.d.ellipse([cx - R + 14, cy - R + 14, cx + R - 14, cy + R - 14], outline=(200, 200, 220, 255), width=2)
+renkler = [(232, 69, 60), (255, 210, 63), (63, 127, 217), (63, 168, 106), (255, 143, 177), (138, 95, 208), (255, 143, 64), (95, 184, 255)]
+for i in range(8):
+    a = i * math.pi / 4
+    x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+    c.d.line([(cx, cy), (x, y)], fill=(210, 210, 228, 255), width=2)
+for i in range(16):
+    a = i * math.pi / 8; x, y = cx + (R) * math.cos(a), cy + (R) * math.sin(a)
+    c.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 240, 160, 255))
+for i in range(8):
+    a = i * math.pi / 4 + 0.2; x, y = int(cx + R * math.cos(a)), int(cy + R * math.sin(a))
+    c.dikdortgen(x - 1, y, x + 1, y + 4, KONTUR)
+    c.kutu(x - 8, y + 4, x + 8, y + 16, renkler[i] + (255,)); c.dikdortgen(x - 6, y + 6, x + 6, y + 10, (214, 240, 250, 255))
+c.d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=KONTUR); c.d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 210, 63, 255))
+c.kutu(48, 136, 96, 160, (232, 69, 60, 255)); c.dikdortgen(49, 137, 95, 140, (255, 140, 130, 255))
+c.cam(54, 142, 72, 156); c.kutu(76, 144, 92, 160, (90, 56, 34, 255))
+c.kaydet("binaDonmeDolap")
+
+# ---------- DENİZ FENERİ (64x144) ----------
+c = Cizim(64, 144)
+for i, y in enumerate(range(40, 128, 11)):
+    t = (y - 40) / 88; yar = int(12 + t * 10)
+    c.kutu(32 - yar, y, 32 + yar, y + 12, (232, 69, 60, 255) if i % 2 == 0 else (248, 248, 252, 255))
+    c.dikdortgen(32 + yar - 5, y + 1, 32 + yar - 1, y + 11, (190, 50, 50, 255) if i % 2 == 0 else (214, 216, 224, 255))
+c.kutu(14, 32, 50, 40, (60, 60, 80, 255))
+c.kutu(20, 14, 44, 33, (60, 60, 80, 255)); c.dikdortgen(22, 16, 42, 31, (255, 230, 120, 255)); c.dikdortgen(30, 16, 34, 31, (60, 60, 80, 255))
+c.d.polygon([(18, 15), (32, 2), (46, 15)], fill=KONTUR); c.d.polygon([(21, 14), (32, 5), (43, 14)], fill=(232, 69, 60, 255))
+for x in range(15, 50, 4): c.dikdortgen(x, 30, x + 1, 36, (40, 40, 56, 255))
+c.kutu(10, 120, 54, 144, (230, 224, 210, 255)); c.yapistir(TAHTA_KAPI.resize((16, 20), Image.NEAREST), 24, 124)
+c.cam(32 - 4, 70, 32 + 4, 82, cerceve=(60, 60, 80, 255))
+c.kaydet("binaFener")
+
+# ---------- ARABA GALERİSİ (160x96, kapı ortada 67..93) ----------
+c = Cizim(160, 96)
+c.duz_duvar(2, 20, 158, 96, (218, 222, 230, 255), (204, 208, 218, 255), 12)
+c.kutu(0, 4, 160, 22, (28, 36, 64, 255)); c.dikdortgen(1, 5, 159, 7, (63, 127, 217, 255))
+for i in range(0, 156, 6):
+    c.dikdortgen(2 + i, 18, 5 + i, 20, (255, 255, 255, 255) if (i // 6) % 2 else (30, 30, 40, 255))
+# büyük cam vitrinler (arabalar oyunda üstüne konuyor)
+c.cam(6, 28, 64, 88, 29, cerceve=(40, 44, 60, 255)); c.cam(96, 28, 154, 88, 29, cerceve=(40, 44, 60, 255))
+for x0 in (8, 98): c.dikdortgen(x0, 80, x0 + 54, 86, (160, 168, 184, 255))
+c.kutu(64, 28, 96, 60, (40, 44, 60, 255)); c.dikdortgen(66, 30, 94, 58, (63, 127, 217, 255))
+# direksiyon logosu
+c.d.ellipse([70, 34, 90, 54], outline=(255, 255, 255, 255), width=2); c.dikdortgen(71, 43, 89, 45, (255, 255, 255, 255)); c.dikdortgen(79, 44, 81, 53, (255, 255, 255, 255))
+c.cam_kapi(67, 62, 26, 30)
+for x in (20, 46, 112, 138): c.dikdortgen(x, 22, x + 3, 26, (255, 214, 63, 255))
+c.temel(2, 158)
+c.kaydet("binaGaleri")
 print("tamam")

@@ -16,7 +16,7 @@ export const LIMEZU_DOSYALARI = [
   // Evler
   "binaEv", "binaKucukEv1", "binaKucukEv2", "binaKucukEv3", "binaKucukEv4",
   "binaIkiKat1", "binaIkiKat2", "binaVilla1", "binaVilla2", "havuz", // araclar/ev_birlestir.py
-  "binaMarket", "binaDisci", "binaSinema", "binaAvm", "binaKafe", // araclar/bina_ciz.py
+  "binaMarket", "binaDisci", "binaSinema", "binaAvm", "binaKafe", "binaGaleri", "binaKutuphane", "binaFirin", "binaSpor", "binaRestoran", "binaMuze", "binaSera", "binaDonmeDolap", "binaFener", // araclar/bina_ciz.py
   // Küçük süsler
   "kaya1", "kaya2", "kutukYigini", "kuyu", "cimTutam1", "cimTutam2", "cimObegi",
   // Market içi

@@ -25,10 +25,24 @@ export const yeniOrtak = () => ({
 
 export const OrtakDurum = { veri: yeniOrtak(), degisince: null };
 
+// Harita büyüdü: her ev tipinden artık tek bir ev var. Kaldırılan evleri aynı tipteki eve taşı.
+const EV_GOC = { satilik1: "satilik0", satilik2: "satilik3", satilik4: "satilik3", satilik5: "satilik6", satilik7: "satilik6", ikikat2: "ikikat1", villa2: "villa1" };
+export const evGoc = (id) => (id ? EV_GOC[id] || id : id);
+function evleriTasi(v) {
+  v.evler = [...new Set((v.evler || []).map(evGoc))];
+  const yeni = {};
+  for (const [k, d] of Object.entries(v.dekor || {})) {
+    const [ev, ...ek] = k.split("_"), k2 = [evGoc(ev), ...ek].join("_");
+    if (!(k2 in yeni) || k2 === k) yeni[k2] = d;
+  }
+  v.dekor = yeni;
+}
+
 export function ortakYukle() {
   const yerel = JSON.parse(depo.al("ortak") || "null");
   OrtakDurum.veri = { ...yeniOrtak(), ...(yerel || {}) };
   OrtakDurum.veri.esyalar = { ...yeniOrtak().esyalar, ...OrtakDurum.veri.esyalar };
+  evleriTasi(OrtakDurum.veri);
 }
 
 // Sevgilinden gelen ortak durum daha yeniyse onu kullan
@@ -36,6 +50,7 @@ export function ortakGeldi(uzak) {
   if (!uzak || (uzak.zaman || 0) <= OrtakDurum.veri.zaman) return;
   OrtakDurum.veri = { ...yeniOrtak(), ...uzak };
   OrtakDurum.veri.evciller ||= [];
+  evleriTasi(OrtakDurum.veri);
   depo.yaz("ortak", JSON.stringify(OrtakDurum.veri));
   OrtakDurum.degisince?.();
 }

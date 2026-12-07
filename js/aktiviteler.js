@@ -1,0 +1,283 @@
+// ============================================================
+//  AKTİVİTELER — şehirdeki etkinlik binaları
+//  kütüphane, fırın, spor salonu, restoran, müze, sera,
+//  lunapark (dönme dolap), deniz feneri, dondurmacı, kamp ateşi, sahil.
+//  Binalara girilmez: dokununca bu menüler açılır.
+//  Kısa etkinlikler ekranın ortasında küçük bir "sahne kartı" gösterir.
+// ============================================================
+import { Durum, durumKaydet, ihtiyacEkle, paraEkle, partnerAd } from "./durum.js";
+import { esyaTanimla, ekle } from "./envanter.js";
+import { efekt } from "./ses.js";
+import * as UI from "./arayuz.js";
+
+// Fırından çantaya giren yiyecekler
+const YIYECEK = (id, ad, ikon, ye) => ({ id, ad, ikon, ye, tur: "yemek",
+  aciklama: Object.entries(ye).map(([k, v]) => `${{ aclik: "tokluk", enerji: "enerji", mutluluk: "keyif" }[k]} +${v}`).join(" ") });
+const FIRIN = [
+  [YIYECEK("yemek_simit", "Simit", "🥯", { aclik: 18, mutluluk: 3 }), 12],
+  [YIYECEK("yemek_pogaca", "Poğaça", "🥐", { aclik: 20, mutluluk: 3 }), 15],
+  [YIYECEK("yemek_acma", "Açma", "🥖", { aclik: 18, mutluluk: 4 }), 15],
+  [YIYECEK("yemek_kurabiye", "Kurabiye", "🍪", { aclik: 8, mutluluk: 8 }), 10],
+  [YIYECEK("yemek_dondurma", "Dondurma", "🍦", { aclik: 6, mutluluk: 12 }), 20],
+];
+esyaTanimla(FIRIN.map(([e]) => e));
+
+const MUZE_ESERLERI = [
+  ["tablo1", "Sabah Işığı", "Leyla Aras, 1921"], ["tablo3", "Mavi Pencere", "Kerem Sayın, 1954"],
+  ["tabloDeniz", "Dalgaların Şarkısı", "İsimsiz, 19. yy"], ["tablo5", "Kırmızı Ev", "Nur Esen, 1988"],
+  ["tabloGunbatimi", "Gün Batımı", "Ali Rıza Bey, 1902"], ["tablo7", "Bahar", "Deniz Ak, 2011"],
+  ["tabloOrman", "Ormanda Yürüyüş", "Selim Ay, 1936"], ["tablo9", "Sessizlik", "Mira Tan, 1975"],
+];
+const KITAPLAR = ["eski bir aşk romanı", "uzay hakkında bir ansiklopedi", "bir yemek kitabı", "komik bir çizgi roman",
+  "bir şiir kitabı", "dedektif romanı", "dünya gezisi anıları", "bitki bakımı rehberi"];
+
+const kayit = () => (Durum.kayit.aktivite ||= {});
+const ode = (fiyat) => {
+  if (Durum.kayit.para < fiyat) { UI.bildirim("Paran yetmiyor 💸"); efekt("hata"); return false; }
+  if (fiyat) { paraEkle(-fiyat); efekt("para"); }
+  return true;
+};
+// Sevgilin yakındaysa (ekranda, birkaç kare içinde) bazı etkinlikler ikinize birden iyi gelir
+export function partnerYakin(sahne, kare = 5) {
+  const p = sahne.partner?.sprite, b = sahne.ben?.sprite;
+  return !!(p && b && p.visible && Math.hypot(p.x - b.x, p.y - b.y) < kare * 16);
+}
+
+// ---------- Sahne kartı: emoji + yazı + ilerleme çubuğu ----------
+function kart(ikon, baslik, alt, sure) {
+  return new Promise((bitti) => {
+    const el = document.createElement("div");
+    el.className = "etkinlik-kart";
+    el.innerHTML = `<div class="ek-ikon"></div><div class="ek-baslik"></div><div class="ek-alt"></div><div class="ek-cubuk"><i></i></div>`;
+    el.querySelector(".ek-ikon").textContent = ikon;
+    el.querySelector(".ek-baslik").textContent = baslik;
+    el.querySelector(".ek-alt").textContent = alt || "";
+    document.body.appendChild(el);
+    const cubuk = el.querySelector(".ek-cubuk i");
+    cubuk.style.transition = `width ${sure}ms linear`;
+    requestAnimationFrame(() => requestAnimationFrame(() => (cubuk.style.width = "100%")));
+    setTimeout(() => { el.classList.add("gidiyor"); setTimeout(() => el.remove(), 250); bitti(); }, sure);
+  });
+}
+async function etkinlik(sahne, { ikon, baslik, alt, sure = 3000, etki, birlikte, ses, sonra }) {
+  sahne.ben.durdur?.();
+  sahne.sinematik = true;
+  if (ses) efekt(ses);
+  await kart(ikon, baslik, alt, sure);
+  sahne.sinematik = false;
+  const yakin = birlikte && partnerYakin(sahne);
+  if (etki) ihtiyacEkle(etki);
+  if (yakin) ihtiyacEkle(birlikte);
+  durumKaydet();
+  sahne.ben.ikonGoster?.(yakin ? "kalp" : "mutlu");
+  efekt(yakin ? "kalp" : "tamam");
+  UI.bildirim(sonra ? sonra(yakin) : yakin ? `${partnerAd()} ile birlikte çok güzeldi 💕` : `${baslik} ✓`);
+}
+
+// ---------- Mini oyun: hızlı dokunma (spor salonu) ----------
+function dokunmaOyunu(baslik, ikon, sure = 6000) {
+  return new Promise((bitti) => {
+    const el = document.createElement("div");
+    el.className = "etkinlik-kart oyun";
+    el.innerHTML = `<div class="ek-ikon"></div><div class="ek-baslik"></div><div class="ek-alt">Olabildiğince hızlı dokun!</div><button class="ek-dugme">💪 BAS!</button><div class="ek-cubuk"><i></i></div><div class="ek-sayi">0</div>`;
+    el.querySelector(".ek-ikon").textContent = ikon;
+    el.querySelector(".ek-baslik").textContent = baslik;
+    document.body.appendChild(el);
+    let n = 0;
+    const d = el.querySelector(".ek-dugme"), sayi = el.querySelector(".ek-sayi"), ik = el.querySelector(".ek-ikon");
+    d.onpointerdown = (e) => { e.preventDefault(); n++; sayi.textContent = n; efekt("tik"); ik.style.transform = `scale(${1 + (n % 2) * 0.15})`; };
+    const cubuk = el.querySelector(".ek-cubuk i");
+    cubuk.style.transition = `width ${sure}ms linear`;
+    requestAnimationFrame(() => requestAnimationFrame(() => (cubuk.style.width = "100%")));
+    setTimeout(() => { d.disabled = true; el.classList.add("gidiyor"); setTimeout(() => el.remove(), 250); bitti(n); }, sure);
+  });
+}
+
+// ---------- Müze: tablo tablo gezme ----------
+function muzeGezisi(sahne) {
+  sahne.sinematik = true;
+  const sira = [...MUZE_ESERLERI].sort(() => Math.random() - 0.5).slice(0, 5);
+  let i = 0;
+  const el = document.createElement("div");
+  el.className = "etkinlik-kart muze";
+  el.innerHTML = `<div class="ek-cerceve"><img alt=""></div><div class="ek-baslik"></div><div class="ek-alt"></div><button class="ek-dugme">Sonraki eser ▶</button>`;
+  document.body.appendChild(el);
+  const goster = () => {
+    const [res, ad, sanatci] = sira[i];
+    el.querySelector("img").src = `varliklar/interiors/${res}.png`;
+    el.querySelector(".ek-baslik").textContent = `“${ad}”`;
+    el.querySelector(".ek-alt").textContent = `${sanatci} · ${i + 1}/${sira.length}`;
+    el.querySelector(".ek-dugme").textContent = i === sira.length - 1 ? "Müzeden çık 🚪" : "Sonraki eser ▶";
+    efekt("sayfa");
+  };
+  el.querySelector(".ek-dugme").onclick = () => {
+    if (++i < sira.length) return goster();
+    el.remove();
+    sahne.sinematik = false;
+    ihtiyacEkle({ mutluluk: 20 });
+    const yakin = partnerYakin(sahne);
+    if (yakin) ihtiyacEkle({ sevgi: 10 });
+    durumKaydet();
+    efekt("tamam");
+    UI.bildirim(yakin ? "Sanat dolu bir randevu 🖼️💕" : "Ne güzel eserlerdi 🖼️");
+  };
+  goster();
+}
+
+// ---------- Kamera turu (dönme dolap / deniz feneri) ----------
+function kameraTuru(sahne, duraklar, sure, bitince) {
+  const cam = sahne.cameras.main, zoom = cam.zoom;
+  sahne.sinematik = true;
+  sahne.ben.durdur?.();
+  cam.stopFollow();
+  let i = 0;
+  const sonraki = () => {
+    if (i >= duraklar.length) {
+      cam.zoomTo(zoom, 900);
+      cam.pan(sahne.ben.sprite.x, sahne.ben.sprite.y, 900, "Sine.easeInOut", false, (c, t) => {
+        if (t < 1) return;
+        cam.startFollow(sahne.ben.sprite, true, 0.15, 0.15, 0, 12);
+        sahne.sinematik = false;
+        bitince?.();
+      });
+      return;
+    }
+    const [x, y, z] = duraklar[i++];
+    cam.zoomTo(zoom * z, sure);
+    cam.pan(x, y, sure, "Sine.easeInOut", false, (c, t) => { if (t >= 1) sahne.time.delayedCall(500, sonraki); });
+  };
+  sonraki();
+}
+
+// ---------- Menüler ----------
+const MENULER = {
+  kutuphane: (sahne) => UI.menuAc("Kütüphane 📚 · Sessiz ve huzurlu", [
+    { yazi: "📖 Bir kitap oku", fn: () => {
+      const k = KITAPLAR[Math.floor(Math.random() * KITAPLAR.length)];
+      etkinlik(sahne, { ikon: "📖", baslik: "Kitap okuyorsun", alt: `Rafta ${k} buldun`, sure: 3500, ses: "sayfa",
+        etki: { mutluluk: 14, enerji: -3 }, birlikte: { sevgi: 8 }, sonra: (y) => (y ? `Yan yana kitap okumak 📚💕` : `Okudun: ${k} 📖`) });
+    } },
+    { yazi: "🧠 Meslek kitaplarına çalış (yarın daha iyi kazan)", fn: () => {
+      const bugun = new Date().toDateString();
+      if (kayit().calisma === bugun) return UI.bildirim("Bugün yeterince çalıştın, beynin yandı 😅 Yarın gel");
+      etkinlik(sahne, { ikon: "📝", baslik: "Ders çalışıyorsun", alt: "Not alıyorsun, sayfalar çevriliyor…", sure: 4000, ses: "sayfa",
+        etki: { enerji: -8, mutluluk: 4 }, sonra: () => { kayit().calisma = bugun; Durum.kayit.kariyerBonus = bugun; durumKaydet(); return "Bugünkü mesailerde +%10 kazanç 🎓"; } });
+    } },
+  ]),
+  firin: (sahne) => UI.menuAc(`Fırın 🥖 · Sıcak sıcak · Paran: ${Durum.kayit.para} ₺`, [
+    ...FIRIN.filter(([e]) => e.id !== "yemek_dondurma").map(([e, f]) => ({ yazi: `${e.ikon} ${e.ad} (çantaya) — ${f} ₺`, fn: () => {
+      if (!ode(f)) return;
+      ekle(e.id); durumKaydet(); UI.bildirim(`${e.ad} çantana girdi 🎒`);
+    } })),
+    { yazi: "☕ Çay + simit, burada ye — 18 ₺", fn: () => { if (ode(18)) etkinlik(sahne, { ikon: "🥯", baslik: "Çay simit keyfi", sure: 2500, ses: "yemek", etki: { aclik: 22, mutluluk: 6 }, birlikte: { sevgi: 5 } }); } },
+  ]),
+  spor: (sahne) => UI.menuAc(`Spor salonu 🏋️ · Giriş 20 ₺ · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🏋️ Ağırlık kaldır (mini oyun) — 20 ₺", fn: async () => {
+      if (Durum.kayit.ihtiyac.enerji < 15) return UI.bildirim("Çok yorgunsun, önce dinlen 😴");
+      if (!ode(20)) return;
+      sahne.sinematik = true;
+      const n = await dokunmaOyunu("Ağırlık kaldır!", "🏋️");
+      sahne.sinematik = false;
+      const puan = Math.min(30, Math.round(n / 1.5));
+      ihtiyacEkle({ mutluluk: puan, enerji: -15 }); durumKaydet();
+      kayit().rekor = Math.max(kayit().rekor || 0, n);
+      efekt("tamam"); UI.bildirim(`${n} tekrar! 💪 Keyif +${puan} · Rekorun: ${kayit().rekor}`);
+    } },
+    { yazi: "🏃 Koşu bandı — 20 ₺", fn: () => { if (Durum.kayit.ihtiyac.enerji < 15) return UI.bildirim("Çok yorgunsun 😴"); if (ode(20)) etkinlik(sahne, { ikon: "🏃", baslik: "Koşu bandındasın", alt: "Tempo artıyor…", sure: 4000, ses: "adim", etki: { mutluluk: 15, enerji: -12, aclik: -8 } }); } },
+    { yazi: "🧘 Çift yogası — 30 ₺", fn: () => { if (ode(30)) etkinlik(sahne, { ikon: "🧘", baslik: "Yoga yapıyorsunuz", alt: "Derin nefes al… ver…", sure: 4500, etki: { mutluluk: 12, enerji: 5 }, birlikte: { sevgi: 15 } }); } },
+  ]),
+  restoran: (sahne) => UI.menuAc(`Restoran 🍝 · Mum ışığında · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🕯️ Romantik akşam yemeği — 120 ₺", fn: () => {
+      if (!ode(120)) return;
+      etkinlik(sahne, { ikon: "🕯️", baslik: "Romantik akşam yemeği", alt: "Keman çalıyor, mumlar yanıyor…", sure: 5000, ses: "nota",
+        etki: { aclik: 60, mutluluk: 20 }, birlikte: { sevgi: 35 }, sonra: (y) => (y ? `${partnerAd()} ile unutulmaz bir akşam 🕯️💕` : "Yalnız ama lezzetliydi… Bir dahakine sevgilinle gel 🕯️") });
+    } },
+    { yazi: "🍕 Pizza — 45 ₺", fn: () => { if (ode(45)) etkinlik(sahne, { ikon: "🍕", baslik: "Pizza yiyorsun", sure: 2500, ses: "yemek", etki: { aclik: 45, mutluluk: 6 }, birlikte: { sevgi: 6 } }); } },
+    { yazi: "🍝 Makarna — 40 ₺", fn: () => { if (ode(40)) etkinlik(sahne, { ikon: "🍝", baslik: "Makarna yiyorsun", sure: 2500, ses: "yemek", etki: { aclik: 40, mutluluk: 5 }, birlikte: { sevgi: 6 } }); } },
+    { yazi: "🍰 Tatlı tabağı — 30 ₺", fn: () => { if (ode(30)) etkinlik(sahne, { ikon: "🍰", baslik: "Tatlı keyfi", sure: 2000, ses: "yemek", etki: { aclik: 15, mutluluk: 12 }, birlikte: { sevgi: 6 } }); } },
+  ]),
+  muze: (sahne) => UI.menuAc(`Müze 🏛️ · Tablolar ve heykeller · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🎟️ Bilet al ve gez — 15 ₺", fn: () => { if (ode(15)) muzeGezisi(sahne); } },
+  ]),
+  sera: (sahne) => {
+    const son = kayit().sera || 0, kalan = son + 2 * 3600e3 - Date.now();
+    UI.menuAc("Sera 🌷 · Her 2 saatte bir çiçek toplanabilir", [
+      { yazi: kalan > 0 ? `🌷 Çiçekler yeniden açıyor (${Math.ceil(kalan / 60000)} dk)` : "🌷 Çiçek topla (çantaya, sevgiline ver)", fn: () => {
+        if (kalan > 0) return UI.bildirim("Çiçekler henüz açmadı 🌱");
+        etkinlik(sahne, { ikon: "🌷", baslik: "Çiçek topluyorsun", alt: "Gül, lale, papatya…", sure: 3000, etki: { mutluluk: 8 }, sonra: () => {
+          kayit().sera = Date.now(); Durum.kayit.canta ||= {}; Durum.kayit.canta.cicek = (Durum.kayit.canta.cicek || 0) + 2; durumKaydet();
+          return "2 çiçek çantanda 🌹 Sevgiline dokunup verebilirsin";
+        } });
+      } },
+      { yazi: "🌿 Bitkilerin arasında dolaş", fn: () => etkinlik(sahne, { ikon: "🌿", baslik: "Serada geziniyorsun", alt: "Toprak ve çiçek kokusu…", sure: 3000, etki: { mutluluk: 10, enerji: 4 }, birlikte: { sevgi: 6 } }) },
+    ]);
+  },
+  lunapark: (sahne) => UI.menuAc(`Lunapark 🎡 · Dönme dolap · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🎡 Dönme dolaba bin — 25 ₺", fn: () => {
+      if (!ode(25)) return;
+      efekt("nota");
+      UI.bildirim("Yükseliyorsun… bütün şehir ayaklarının altında 🎡");
+      const G = sahne.G * 16, H = sahne.Y * 16;
+      kameraTuru(sahne, [[G * 0.62, H * 0.15, 0.45], [G * 0.3, H * 0.3, 0.38], [G * 0.85, H * 0.6, 0.38]], 2200, () => {
+        const yakin = partnerYakin(sahne);
+        ihtiyacEkle({ mutluluk: 22 }); if (yakin) ihtiyacEkle({ sevgi: 18 }); durumKaydet();
+        efekt(yakin ? "kalp" : "tamam");
+        UI.bildirim(yakin ? "En tepede el ele 🎡💕" : "Muhteşem manzara 🎡");
+      });
+    } },
+    { yazi: "🎯 Balon patlatma (ödüllü) — 10 ₺", fn: async () => {
+      if (!ode(10)) return;
+      sahne.sinematik = true;
+      const n = await dokunmaOyunu("Balon patlat!", "🎈", 5000);
+      sahne.sinematik = false;
+      const odul = n >= 35 ? 40 : n >= 25 ? 15 : 0;
+      if (odul) paraEkle(odul);
+      ihtiyacEkle({ mutluluk: 10 }); durumKaydet();
+      UI.bildirim(odul ? `${n} balon! Ödül: ${odul} ₺ 🎉` : `${n} balon… 25 olsa ödül vardı 🎈`);
+    } },
+  ]),
+  fener: (sahne) => UI.menuAc("Deniz feneri 🌊 · 120 basamak", [
+    { yazi: "🔭 Tepeye çık, denizi izle", fn: () => {
+      if (Durum.kayit.ihtiyac.enerji < 10) return UI.bildirim("Merdivenler için çok yorgunsun 😮‍💨");
+      ihtiyacEkle({ enerji: -6 });
+      const G = sahne.G * 16, H = sahne.Y * 16;
+      kameraTuru(sahne, [[G * 0.95, H * 0.3, 0.6], [G * 0.95, H * 0.75, 0.6]], 2600, () => {
+        const yakin = partnerYakin(sahne);
+        ihtiyacEkle({ mutluluk: 16 }); if (yakin) ihtiyacEkle({ sevgi: 12 }); durumKaydet();
+        UI.bildirim(yakin ? "Rüzgar, deniz ve sen 🌊💕" : "Ufuk çizgisi ne kadar da uzak 🌊");
+      });
+    } },
+  ]),
+  dondurma: (sahne) => UI.menuAc(`Dondurmacı 🍦 · Paran: ${Durum.kayit.para} ₺`, [
+    ...["🍓 Çilekli", "🍫 Çikolatalı", "🍋 Limonlu"].map((t) => ({ yazi: `${t} dondurma — 20 ₺`, fn: () => { if (ode(20)) etkinlik(sahne, { ikon: "🍦", baslik: `${t.slice(2)} dondurma`, sure: 1800, ses: "yemek", etki: { aclik: 6, mutluluk: 12 }, birlikte: { sevgi: 6 } }); } })),
+    { yazi: "🎒 Paket al (çantaya) — 20 ₺", fn: () => { if (ode(20)) { ekle("yemek_dondurma"); durumKaydet(); UI.bildirim("Dondurma çantanda 🍦 (çabuk ye!)"); } } },
+  ]),
+  kamp: (sahne) => UI.menuAc("Kamp ateşi 🔥 · Çıtır çıtır yanıyor", [
+    { yazi: "🔥 Ateşin başında otur", fn: () => etkinlik(sahne, { ikon: "🔥", baslik: "Ateşi izliyorsun", alt: "Kıvılcımlar gökyüzüne uçuyor…", sure: 4000, etki: { mutluluk: 12, enerji: 10 }, birlikte: { sevgi: 12 } }) },
+    { yazi: "🍡 Marshmallow kızart", fn: () => etkinlik(sahne, { ikon: "🍡", baslik: "Marshmallow kızarıyor", alt: "Dışı çıtır, içi yumuşacık", sure: 3000, ses: "yemek", etki: { aclik: 8, mutluluk: 12 }, birlikte: { sevgi: 8 } }) },
+    { yazi: "🎸 Gitar çalıp şarkı söyle", fn: () => etkinlik(sahne, { ikon: "🎸", baslik: "Şarkı söylüyorsun", sure: 4000, ses: "nota", etki: { mutluluk: 15, enerji: -3 }, birlikte: { sevgi: 14 } }) },
+  ]),
+  sahil: (sahne) => UI.menuAc("Kumsal 🏖️", [
+    { yazi: "☀️ Şezlongda güneşlen", fn: () => etkinlik(sahne, { ikon: "🏖️", baslik: "Güneşleniyorsun", alt: "Dalga sesleri…", sure: 4000, ses: "su", etki: { enerji: 14, mutluluk: 10 }, birlikte: { sevgi: 8 } }) },
+    { yazi: "🌊 Denize gir", fn: () => etkinlik(sahne, { ikon: "🌊", baslik: "Denizdesin", alt: "Su buz gibi! 🥶", sure: 3500, ses: "su", etki: { mutluluk: 18, enerji: -6 }, birlikte: { sevgi: 10 } }) },
+    { yazi: "🏰 Kumdan kale yap", fn: () => etkinlik(sahne, { ikon: "🏰", baslik: "Kumdan kale yapıyorsun", sure: 3500, etki: { mutluluk: 12 }, birlikte: { sevgi: 8 } }) },
+  ]),
+};
+
+export function aktiviteMenusu(sahne, n) {
+  MENULER[n.aktivite]?.(sahne);
+}
+
+// Kamp ateşi: titreyen alev + kıvılcımlar
+export function aktiviteleriKur(sahne) {
+  for (const n of Object.values(sahne.def.nesneler || {})) {
+    if (!n.kampAtesi) continue;
+    const isik = sahne.add.circle(n.x, n.y - 8, 22, 0xffa040, 0.18).setDepth(n.y + 1).setBlendMode(Phaser.BlendModes.ADD);
+    sahne.tweens.add({ targets: isik, scale: 1.25, alpha: 0.28, duration: 300, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    if (!sahne.textures.exists("kivilcim")) { const g = sahne.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 2, 2); g.generateTexture("kivilcim", 2, 2); g.destroy(); }
+    sahne.add.particles(n.x, n.y - 12, "kivilcim", {
+      speedY: { min: -40, max: -18 }, speedX: { min: -8, max: 8 }, lifespan: 1100, frequency: 140,
+      tint: [0xffd23f, 0xff8f40, 0xff5a3a], alpha: { start: 1, end: 0 }, scale: { start: 1, end: 0.4 },
+    }).setDepth(n.y + 2);
+  }
+}

@@ -35,7 +35,7 @@ import { sevgililerGunuMu, sevgililerKur, hediyeAc } from "../sevgililer.js";
 import { bahceOlustur, bahceDokunuldu, bahceGuncelle, ciftciDukkani } from "../bahce.js";
 import { bebekOlustur, bebekDokunuldu, bebekGuncelle, bebekTeklifEdilebilir, bebekTeklifEt, bebekTeklifiGeldi, hamilelikBasla } from "../bebek.js";
 import { sinemaBasla, sinemaBitir, sinemaGuncelle, perdeMenusu } from "../sinema.js";
-import { OrtakDurum, ortakKaydet } from "../ortakDurum.js";
+import { OrtakDurum, ortakKaydet, evGoc } from "../ortakDurum.js";
 import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, partnerEvcilGuncelle } from "../evcilIslemleri.js";
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
@@ -45,6 +45,7 @@ import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani } from "../dekor.
 import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
+import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, market, kafe, galeri, magara };
 
@@ -56,7 +57,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   init(veri) {
     this.def = HARITALAR[veri.harita] || ev;
-    if ((veri.harita === "evKucuk" || veri.harita === "evUst") && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv;
+    if ((veri.harita === "evKucuk" || veri.harita === "evUst") && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv = evGoc(Durum.kayit.sonEv);
     this.duzen = veri.duzen || null; // evi düzenleme modu (dekor.js)
     this._duzenAcik = !!veri.duzen;
     this.girisAdi = veri.giris;
@@ -132,6 +133,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.dokunmatik = new Dokunmatik(this, (x, y) => this.dokunuldu(x, y));
     hareketKur(this);
     dogaKur(this);
+    aktiviteleriKur(this);
     magaraKur(this);
 
     UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
@@ -447,6 +449,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "foto") return cerceveMenusu(this);
     if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
+    if (n.ozel === "aktivite") return aktiviteMenusu(this, n);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "ciftci") return ciftciDukkani(this);
@@ -514,6 +517,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         let terfi = null;
         if (kazanc > 0) {
           ({ kazanc, terfi } = isTamamlandi(Durum.kayit, Durum.kayit.meslek, kazanc));
+          if (Durum.kayit.kariyerBonus === new Date().toDateString()) kazanc = Math.round(kazanc * 1.1); // kütüphanede çalışıldı
           paraEkle(kazanc);
           ihtiyacEkle({ enerji: -meslek.enerjiMaliyeti, mutluluk: yildiz * 2 - 2 });
           Durum.kayit.kazanilan = (Durum.kayit.kazanilan || 0) + kazanc;

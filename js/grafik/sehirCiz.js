@@ -202,6 +202,57 @@ export function sehirDokulari(sahne) {
   }
   S("satilikTabela", 34, 26, [...kutu(0, 0, 34, 14, "#ffffff", false), [2, 2, 30, 10, "#e8453c"], [15, 14, 4, 12, KONTUR], [16, 14, 2, 12, "#8b5a3c"]]);
 
+
+  // ---------- SAHİL ----------
+  for (let i = 0; i < 3; i++) cizimDokusu(sahne, `kum${i}`, 16, 16, (r) => {
+    r(0, 0, 16, 16, "#ecd9a0");
+    const t = tohumlu(31 + i);
+    for (let k = 0; k < 6 + i * 3; k++) r(Math.floor(t() * 15), Math.floor(t() * 15), 1, 1, t() < 0.5 ? "#d8c088" : "#f6e8bc");
+    if (i === 2) { r(5, 9, 3, 2, "#f4f0ea"); r(6, 8, 1, 1, "#e8a0a0"); } // deniz kabuğu
+  });
+  for (let i = 0; i < 2; i++) cizimDokusu(sahne, `deniz${i}`, 16, 16, (r) => {
+    r(0, 0, 16, 16, "#3a9fc0");
+    r(2 + i * 6, 4 + i * 5, 5, 1, "#6cc4dc"); r(9 - i * 4, 11 - i * 3, 4, 1, "#6cc4dc");
+  });
+  cizimDokusu(sahne, "denizKiyi", 16, 16, (r) => {
+    r(0, 0, 16, 16, "#3a9fc0"); r(0, 0, 4, 16, "#d4be86");
+    for (let y = 0; y < 16; y++) r(3 + ((y >> 2) % 2), y, 3, 1, "#f4fbff");
+    r(10, 5, 4, 1, "#6cc4dc");
+  });
+  cizimDokusu(sahne, "iskele", 16, 16, (r) => {
+    r(0, 0, 16, 16, "#8b5a3c");
+    for (let y = 0; y < 16; y += 4) { r(0, y, 16, 3, "#b07a4e"); r(0, y, 16, 1, "#c8925e"); }
+    r(3, 1, 1, 1, "#5a3a24"); r(12, 9, 1, 1, "#5a3a24");
+  });
+  for (const [ad, a, b] of [["semsiye1", "#e8453c", "#ffffff"], ["semsiye2", "#3f7fd9", "#ffd23f"]]) {
+    cizimDokusu(sahne, ad, 32, 34, (r) => {
+      r(15, 10, 2, 24, KONTUR); r(15, 10, 1, 24, "#d8d8d8");
+      for (let y = 0; y < 10; y++) { const w = 4 + y * 3; r(16 - w / 2 - 1, y + 1, w + 2, 1, KONTUR); for (let x = 0; x < w; x++) r(16 - w / 2 + x, y + 1, 1, 1, Math.floor((x / w) * 6) % 2 ? a : b); }
+      r(1, 11, 30, 1, KONTUR);
+      r(10, 32, 12, 2, "rgba(0,0,0,0.15)");
+    });
+  }
+  cizimDokusu(sahne, "sezlong", 16, 26, (r) => {
+    r(2, 2, 12, 22, KONTUR); r(3, 3, 10, 20, "#ffffff");
+    for (let y = 4; y < 22; y += 4) r(3, y, 10, 2, "#5fb8ff");
+    r(2, 8, 12, 1, KONTUR); r(2, 24, 2, 2, KONTUR); r(12, 24, 2, 2, KONTUR);
+  });
+  cizimDokusu(sahne, "kampAtesi", 24, 22, (r) => {
+    r(2, 16, 20, 4, KONTUR); r(3, 17, 18, 2, "#8b5a3c"); r(5, 14, 14, 4, KONTUR); r(6, 15, 12, 2, "#a06a44");
+    for (let i = 0; i < 7; i++) r(4 + i * 2.5, 19, 2, 3, "#8a8a9a");
+    r(8, 6, 8, 9, "#ff8f40"); r(10, 2, 4, 6, "#ff8f40"); r(9, 9, 6, 6, "#ffd23f"); r(11, 6, 2, 4, "#ffd23f"); r(11, 11, 2, 3, "#fff6c0");
+  });
+  cizimDokusu(sahne, "cadir", 48, 32, (r, ctx) => {
+    ctx.fillStyle = KONTUR; ctx.beginPath(); ctx.moveTo(1, 31); ctx.lineTo(24, 1); ctx.lineTo(47, 31); ctx.fill();
+    ctx.fillStyle = "#4a9a5a"; ctx.beginPath(); ctx.moveTo(4, 30); ctx.lineTo(24, 4); ctx.lineTo(44, 30); ctx.fill();
+    ctx.fillStyle = "#3a7a4a"; ctx.beginPath(); ctx.moveTo(24, 4); ctx.lineTo(44, 30); ctx.lineTo(30, 30); ctx.fill();
+    ctx.fillStyle = "#1d2a20"; ctx.beginPath(); ctx.moveTo(17, 30); ctx.lineTo(24, 14); ctx.lineTo(31, 30); ctx.fill();
+  });
+  cizimDokusu(sahne, "balon", 16, 40, (r) => {
+    const renk = ["#e8453c", "#ffd23f", "#3f7fd9"];
+    renk.forEach((c, i) => { const x = 1 + i * 5, y = 2 + (i % 2) * 4; r(x, y, 6, 8, KONTUR); r(x + 1, y + 1, 4, 6, c); r(x + 1, y + 1, 1, 2, "#ffffff"); r(x + 3, y + 8, 1, 30 - y, "#c8c8c8"); });
+    r(5, 36, 6, 4, "#8a8a9a");
+  });
   // Tabelalar (piksel yazı tipiyle)
   yaziDokusu(sahne, "tabelaAvm", "AVM", "#ffffff", "#4a2f80", 2);
   yaziDokusu(sahne, "tabelaSinema", "SİNEMA", "#ffffff", "#5a1020", 2);
@@ -212,4 +263,14 @@ export function sehirDokulari(sahne) {
   yaziDokusu(sahne, "tabelaSatilik", "SATILIK", "#ffffff", null);
   yaziDokusu(sahne, "tabelaGaleri", "GALERİ", "#ffffff", "#2a3a6a");
   yaziDokusu(sahne, "tabelaBahce", "BAHÇEMİZ", "#ffffff", "#4a7a2a");
+  for (const [ad, yazi, golge] of [["kutuphane", "KÜTÜPHANE", "#5a4630"], ["firin", "FIRIN", "#3a2010"], ["spor", "SPOR SALONU", "#7a3a10"],
+    ["restoran", "RESTORAN", "#3a1a20"], ["muze", "MÜZE", "#5a5040"], ["sera", "SERA", "#2a5a3a"], ["lunapark", "LUNAPARK", "#7a1a20"], ["dondurma", "DONDURMA", "#8a2a50"]])
+  {
+    // Okunsun diye yazının arkasına koyu bir levha
+    const y = yaziDokusu(sahne, `_yazi_${ad}`, yazi, "#ffffff", null).getSourceImage();
+    if (sahne.textures.exists(`tabela_${ad}`)) sahne.textures.remove(`tabela_${ad}`);
+    const d = sahne.textures.createCanvas(`tabela_${ad}`, y.width + 6, y.height + 2), c = d.context;
+    c.fillStyle = "#3a3a50"; c.fillRect(1, 0, y.width + 4, y.height + 2); c.fillRect(0, 1, y.width + 6, y.height);
+    c.fillStyle = golge; c.fillRect(1, 1, y.width + 4, y.height); c.drawImage(y, 3, 0); d.refresh();
+  }
 }

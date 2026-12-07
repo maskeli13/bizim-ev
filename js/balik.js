@@ -48,14 +48,14 @@ function takim() {
 export function golDokunuldu(sahne, x, y) {
   if (sahne.def.ad !== "sehir") return false;
   const s = Math.floor(x / 16), r = Math.floor(y / 16);
-  if (sahne.def.plan[r]?.[s] !== "w") return false;
+  if (!["w", "d"].includes(sahne.def.plan[r]?.[s])) return false;
   efekt("su");
   // Göle en yakın yürünebilir kıyı karesine git
   let en = null, enD = Infinity;
   for (let dr = -6; dr <= 6; dr++) for (let ds = -8; ds <= 8; ds++) {
     const k = [s + ds, r + dr];
     if (!sahne.yurunebilir(...k)) continue;
-    const kiyi = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => sahne.def.plan[k[1] + b]?.[k[0] + a] === "w");
+    const kiyi = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => ["w", "d"].includes(sahne.def.plan[k[1] + b]?.[k[0] + a]));
     const d = ds * ds + dr * dr;
     if (kiyi && d < enD) { en = k; enD = d; }
   }
