@@ -11,6 +11,7 @@ import { konsolMenusu, konsolOlayi } from "../konsol/konsol.js";
 import { zeminiBoya, agacMevsimi, mevsimKur, mevsimBilgi } from "../mevsim.js";
 import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
+import { MESLEK_EK } from "../oyunlar/ekOyunlar.js";
 import { Ag } from "../ag.js";
 import { efekt, muzikCal, motorSesi } from "../ses.js";
 import * as UI from "../arayuz.js";
@@ -292,6 +293,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       const npc = new Karakter(this, anahtar, t.kare);
       npc.yon = t.yon;
       npc.laflar = [t.laf];
+      npc.lafMeslek = t.lafMeslek; // o işte çalışıyorsan söylenecek laf
       npc.sabit = true;
       npc.nesne = t.nesne; // dokununca bu nesnenin işi açılsın (ör. resepsiyon → iş başvurusu)
       npc.rehber = t.rehber; // Melis ve Arda (hikaye)
@@ -344,8 +346,9 @@ export class HaritaSahnesi extends Phaser.Scene {
         const konus = (metin) => { const [sx, sy] = this._ekrana(npc.x, npc.y - 36); UI.konusma(sx, sy, metin); };
         if (npc.rehber) { npc.konusuyor = 4000; konus(npc.laflar[0]); return rehberMenusu(this); }
         if (npc.komsu) { npc.konusuyor = 6000; return komsuDokunuldu(this, npc, konus); }
-        if (npc.nesne && this.def.nesneler[npc.nesne]) { konus(Phaser.Utils.Array.GetRandom(npc.laflar)); return this.nesneyeGit(npc.nesne); }
-        konus(Phaser.Utils.Array.GetRandom(npc.laflar));
+        const laf = npc.lafMeslek?.[Durum.kayit.meslek] || Phaser.Utils.Array.GetRandom(npc.laflar);
+        if (npc.nesne && this.def.nesneler[npc.nesne]) { konus(laf); return this.nesneyeGit(npc.nesne); }
+        konus(laf);
         return;
       }
     }
@@ -508,12 +511,18 @@ export class HaritaSahnesi extends Phaser.Scene {
     const tenler = ["#f6d0aa", "#f2c79b", "#e0ac7e", "#c68a5c", "#8d5a3b"];
     this.ben.durdur();
     this.scene.pause();
-    this.scene.launch(meslek.sahne, {
+    // Her seferinde aynı oyun gelmesin: asıl mini oyun ile ek oyunlar karışık (art arda aynısı gelmez)
+    const secenekler = [null, ...(MESLEK_EK[Durum.kayit.meslek] || [])].filter((o) => o !== this._sonMiniOyun || (MESLEK_EK[Durum.kayit.meslek] || []).length === 0);
+    const ek = Phaser.Utils.Array.GetRandom(secenekler);
+    this._sonMiniOyun = ek;
+    const sahneAdi = ek ? "ekOyun" : meslek.sahne;
+    this.scene.launch(sahneAdi, {
+      oyun: ek,
       ten: Phaser.Utils.Array.GetRandom(tenler),
       tur,
       kademe: kariyer(Durum.kayit, Durum.kayit.meslek).kademe,
       bitince: (kazanc, yildiz, devam, sonrakiTur) => {
-        this.scene.stop(meslek.sahne);
+        this.scene.stop(sahneAdi);
         let terfi = null;
         if (kazanc > 0) {
           ({ kazanc, terfi } = isTamamlandi(Durum.kayit, Durum.kayit.meslek, kazanc));

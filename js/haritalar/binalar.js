@@ -106,7 +106,7 @@ export const sinema = {
     },
     // Koltuk sıraları aşağıda kodla ekleniyor
   },
-  sabitNpc: [{ kare: [3, 11], yon: "on", nesne: "misir", laf: "Mısır alır mısınız? 🍿" }],
+  sabitNpc: [{ kare: [3, 11], yon: "on", nesne: "misir", laf: "Mısır alır mısınız? 🍿", lafMeslek: { misirci: "Vardiya senin, tezgah emanet 🍿" } }],
 };
 // 3 sıra x 8 koltuk. Her koltuğa oturulabiliyor.
 for (let sira = 0; sira < 3; sira++) {
@@ -141,8 +141,8 @@ export const disci = {
     bekleme2: { doku: "sandalye", x: 136, y: 200, alan: [8, 11, 1, 1] },
   },
   sabitNpc: [
-    { kare: [3, 7], yon: "on", nesne: "resepsiyon", laf: "İş başvurusu için bana dokun 😊", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#4ab3a8", ten: null } },
-    { kare: [12, 6], yon: "on", nesne: "koltuk", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
+    { kare: [3, 7], yon: "on", nesne: "resepsiyon", laf: "İş başvurusu için bana dokun 😊", lafMeslek: { disci: "Doktor Ayşe seni bekliyor, koltuğa geç 🦷" }, gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#4ab3a8", ten: null } },
+    { kare: [12, 6], yon: "on", nesne: "koltuk", laf: "Ben Doktor Ayşe. Resepsiyondan başvur, asistanım ol! 🦷", lafMeslek: { disci: "Hoş geldin asistanım! Hasta hazır, hadi başlayalım 🦷" }, gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e8e8e8", ten: "#e0ac7e" } },
   ],
 };
 
@@ -174,7 +174,7 @@ export const market = {
   sabitNpc: [
     { kare: [4, 7], yon: "on", nesne: "manav", laf: "Taze taze meyve sebze! 🍎", gorunum: { sayfa: "oyuncu1", sac: "#4a3226", ust: "#5fb35f", ten: "#e0ac7e" } },
     { kare: [9, 7], yon: "on", nesne: "tatli", laf: "Çikolatalarımız çok taze! 🍫", gorunum: { sayfa: "oyuncu2", sac: "#c98b3a", ust: "#e88fb8", ten: null } },
-    { kare: [12, 7], yon: "on", nesne: "cicek", laf: "Sevgiline çiçek mi bakmıştın? 🌹", gorunum: { sayfa: "oyuncu2", sac: "#b0412e", ust: "#ff8f40", ten: null } },
+    { kare: [12, 7], yon: "on", nesne: "cicek", laf: "Sevgiline çiçek mi bakmıştın? 🌹", lafMeslek: { cicekci: "Siparişler geldi, buketleri hazırlayalım 💐" }, gorunum: { sayfa: "oyuncu2", sac: "#b0412e", ust: "#ff8f40", ten: null } },
     { kare: [17, 7], yon: "on", nesne: "bebek", laf: "Minikler için her şey burada 👶", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#3f7fd9", ten: "#c68a5c" } },
     { kare: [5, 10], yon: "sol", nesne: "kasa", laf: "Hoş geldiniz! Kasadan her şeyi alabilirsiniz 🛒", gorunum: { sayfa: "oyuncu2", sac: "#2a2230", ust: "#e0607e", ten: "#e0ac7e" } },
   ],
@@ -201,7 +201,7 @@ export const kafe = {
     bitki2: { doku: "bitki", x: 264, y: 80, alan: [16, 4, 1, 1] },
   },
   sabitNpc: [
-    { kare: [5, 4], yon: "on", nesne: "bar", laf: "Hoş geldiniz! Ne içersiniz? ☕", gorunum: { sayfa: "oyuncu2", sac: "#4a3226", ust: "#7a4a2e", ten: "#e0ac7e" } },
+    { kare: [5, 4], yon: "on", nesne: "bar", laf: "Hoş geldiniz! Ne içersiniz? ☕", lafMeslek: { barista: "Mesai arkadaşım geldi! Siparişler birikiyor ☕", kurye: "Paket hazır, kapıda bekliyor 🛵" }, gorunum: { sayfa: "oyuncu2", sac: "#4a3226", ust: "#7a4a2e", ten: "#e0ac7e" } },
   ],
   npc: { adet: 2, alanlar: ["."], laflar: ["Buranın latte'si efsane ☕", "Bir dilim kek daha alsam mı? 🍰", "Yağmurda kahve bir başka 🌧️"] },
 };
@@ -237,7 +237,7 @@ export const galeri = {
     bitki1: { doku: "bitki", x: 296, y: 176, alan: [18, 10, 1, 1] },
   },
   sabitNpc: [
-    { kare: [2, 8], yon: "on", nesne: "masa", laf: "Hoş geldiniz! Hayalinizdeki araba burada 🚗✨", gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#2e3a5c", ten: "#e0ac7e" } },
+    { kare: [2, 8], yon: "on", nesne: "masa", laf: "Hoş geldiniz! Hayalinizdeki araba burada 🚗✨", lafMeslek: { galerici: "Hoş geldin! Bugün müşteri çok, masana geç 🚗" }, gorunum: { sayfa: "oyuncu1", sac: "#2a2230", ust: "#2e3a5c", ten: "#e0ac7e" } },
   ],
   npc: { adet: 1, alanlar: ["."], laflar: ["Pembe olan çok tatlı ya 💕", "Yeşil cip kampa gitmek için birebir ⛺", "Fiyatlar biraz tuzlu 😅"] },
 };

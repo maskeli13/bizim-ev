@@ -38,6 +38,7 @@ import { magaraDokulari } from "./grafik/magaraCiz.js";
 import "./balik.js";
 import { GalericiOyunu } from "./oyunlar/galericiOyunu.js";
 import { MisirciOyunu } from "./oyunlar/misirciOyunu.js";
+import { EkOyun } from "./oyunlar/ekOyunlar.js";
 import { gorevleriAc, gorevRozetiGuncelle } from "./gorevler.js";
 import { oyunuSifirla } from "./sifirla.js";
 
@@ -119,7 +120,7 @@ async function baslat() {
     backgroundColor: "#1d1626",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu, BaristaOyunu, CicekciOyunu, KasiyerOyunu, BalikOyunu, GalericiOyunu, MisirciOyunu, IzleSahnesi],
+    scene: [AcilisSahnesi, HaritaSahnesi, DisciOyunu, BaristaOyunu, CicekciOyunu, KasiyerOyunu, BalikOyunu, GalericiOyunu, MisirciOyunu, EkOyun, IzleSahnesi],
   });
   window.oyun = oyun; // konsoldan kurcalamak için
 
