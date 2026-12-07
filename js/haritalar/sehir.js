@@ -85,10 +85,13 @@ const BINALAR = [
 // Etkinlik binaları: içine girilmez, dokununca aktiviteler.js menüsü açılır
 for (const [id, doku, w, h, sol, alt, tabelaY, baca] of [
   ["kutuphane", "binaKutuphane", 9, 7, 11, 34, -79], ["firin", "binaFirin", 7, 6, 43, 34, -77, [[85, 1, false]]],
-  ["spor", "binaSpor", 10, 7, 53, 34, -95], ["restoran", "binaRestoran", 10, 7, 66, 34, -91],
   ["muze", "binaMuze", 12, 8, 17, 66, -86], ["sera", "binaSera", 9, 6, 58, 66, -64],
   ["lunapark", "binaDonmeDolap", 9, 10, 86, 20, -16], ["fener", "binaFener", 4, 9, KARA, 40, null],
 ]) BINALAR.push({ id, doku, w, h, sol, alt, baca, ozel: "aktivite", aktivite: id, tabela: tabelaY == null ? null : [`tabela_${id}`, 0, tabelaY] });
+
+// Restoran ve spor salonu: içine girilir (haritalar/mekanlar.js)
+BINALAR.push({ id: "spor", doku: "binaSpor", w: 10, h: 7, sol: 53, alt: 34, kapi: "spor:kapi", tabela: ["tabela_spor", 0, -95] });
+BINALAR.push({ id: "restoran", doku: "binaRestoran", w: 10, h: 7, sol: 66, alt: 34, kapi: "restoran:kapi", tabela: ["tabela_restoran", 0, -91] });
 
 // Satılık evler: her ev tipinden haritada yalnızca bir tane (evKucuk.js → evTipi)
 // LimeZu evleri 8 kare genişliğinde; kapı sütunu dokuya göre değişiyor

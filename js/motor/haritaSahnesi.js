@@ -48,8 +48,10 @@ import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farG
 import { aniKaydet } from "../anilar.js";
 import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 import { agaclariKur, agacDokunuldu } from "../agaclar.js";
+import { restoran, spor } from "../haritalar/mekanlar.js";
+import { mekanKur, restoranSiparis, restoranBar } from "../mekanlar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, evCati, market, kafe, galeri, magara };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, evCati, market, kafe, galeri, magara, restoran, spor };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -137,6 +139,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     dogaKur(this);
     aktiviteleriKur(this);
     agaclariKur(this);
+    mekanKur(this);
     disGorunumUygula(this);
     magaraKur(this);
 
@@ -425,6 +428,7 @@ export class HaritaSahnesi extends Phaser.Scene {
           UI.bildirim(`${n.eylem.ad}…`);
         });
       }
+      if (n.eylem.oyun === "restoran") return restoranSiparis(this, id, yerNo);
       if (n.eylem.oyun === "piyano") {
         this.ben.yon = n.yerler[yerNo].yon;
         return piyanoAc(this);
@@ -459,6 +463,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "hediye") return hediyeAc(this);
     if (n.ozel === "satilikEv") return satilikEvMenusu(this, n);
     if (n.ozel === "aktivite") return aktiviteMenusu(this, n);
+    if (n.ozel === "restoranBar") return restoranBar(this);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "ciftci") return ciftciDukkani(this);
@@ -739,11 +744,13 @@ export class HaritaSahnesi extends Phaser.Scene {
     hareketSonra(this, dt);
     if (eylem) {
       const n = this.nesneler[eylem.nesneId];
-      const oran = dt / n.eylem.sure;
-      ihtiyacEkle(n.eylem.etki || {}, oran);
+      const ey = eylem.ozel || n.eylem;
+      const oran = dt / ey.sure;
+      ihtiyacEkle(ey.etki || {}, oran);
       const pe = this.partner.sprite.visible ? this.partner.eylem : null;
       const birlikte = pe && (pe.nesneId === eylem.nesneId || (n.birlikteHerhangi && pe.nesneId.startsWith(n.birlikteHerhangi)));
-      if (n.birlikte && birlikte) ihtiyacEkle(n.birlikte, oran);
+      const bk = ey.birlikte || n.birlikte;
+      if (bk && birlikte) ihtiyacEkle(bk, oran);
     }
     if (sonuc === "bitti") { efekt("tamam"); UI.bildirim("Tamamlandı ✨"); }
 

@@ -68,10 +68,11 @@ export class Karakter {
 
   durdur() { this.yol = []; this.varinca = null; }
 
-  eylemBaslat(nesneId, yerNo) {
+  // ozel: bu oturum için nesnenin eylemini geçersiz kılar (ör. restoranda sipariş edilen yemek)
+  eylemBaslat(nesneId, yerNo, ozel = null) {
     const nesne = this.sahne.nesneler[nesneId];
     const yer = nesne.yerler[yerNo];
-    this.eylem = { nesneId, yerNo, gecen: 0, sure: nesne.eylem.sure };
+    this.eylem = { nesneId, yerNo, gecen: 0, sure: (ozel || nesne.eylem).sure, ozel };
     this.yon = yer.yon;
     if (yer.poz) {
       [this.x, this.y] = yer.poz;
@@ -139,7 +140,7 @@ export class Karakter {
 
     if (this.eylem) {
       this.eylem.gecen += dt;
-      const tanim = this.sahne.nesneler[this.eylem.nesneId].eylem;
+      const tanim = this.eylem.ozel || this.sahne.nesneler[this.eylem.nesneId].eylem;
       this._eylemIkonu(dt, tanim);
       if (this.eylem.gecen >= this.eylem.sure) { this.eylemBitir(); return "bitti"; }
     }
