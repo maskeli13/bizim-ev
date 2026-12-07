@@ -57,7 +57,7 @@ export function sil(id, n = 1) {
   return true;
 }
 
-const TUR_SIRASI = ["yemek", "olta", "yem", "alet", "tohum", "balik", "urun", "cop"];
+const TUR_SIRASI = ["yemek", "olta", "yem", "alet", "tohum", "fidan", "balik", "urun", "cop"];
 const TUR_ADI = { yemek: "Yiyecekler", olta: "Oltalar", yem: "Yemler", alet: "Aletler", tohum: "Tohumlar", balik: "Balıklar", urun: "Ürünler", cop: "Çöpler" };
 
 // Çanta menüsü (HUD'daki 🎒 düğmesi)

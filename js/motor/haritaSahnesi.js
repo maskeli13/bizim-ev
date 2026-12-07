@@ -47,6 +47,7 @@ import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
+import { agaclariKur, agacDokunuldu } from "../agaclar.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, market, kafe, galeri, magara };
 
@@ -135,6 +136,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     hareketKur(this);
     dogaKur(this);
     aktiviteleriKur(this);
+    agaclariKur(this);
     magaraKur(this);
 
     UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
@@ -325,6 +327,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (this.gecisYapiliyor || this.sinematik) return;
     UI.menuKapat();
     if (dekorDokunuldu(this, x, y)) return;
+    if (agacDokunuldu(this, x, y)) return;
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
     if (magaraDokunuldu(this, x, y)) return;

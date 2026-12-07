@@ -21,6 +21,7 @@ import { gorevIlerle } from "./gorevler.js";
 import { mevsimBilgi, mevsim } from "./mevsim.js";
 import { TARLALAR, tarlaBul } from "./tarlalar.js";
 import { esyaTanimla, ekle, sil, sayi, envanter } from "./envanter.js";
+import { fidanSecenekleri } from "./agaclar.js";
 
 const DK = 60 * 1000;
 export const SU_SURESI = 6 * 60 * DK; // sulandıktan sonra bu kadar büyür
@@ -341,6 +342,7 @@ export function ciftciDukkani(sahne) {
   for (const [id, b] of Object.entries(BITKILER)) {
     s.push({ yazi: `${sade(b)} tohumu ×5 · ${sureYazi(b.sure)} — ${b.tohum * 5} ₺`, resim: `varliklar/limezu/tohum_${id}.png`, fn: () => satinAl(sahne, `tohum_${id}`, 5, b.tohum * 5, `5 ${sade(b).toLowerCase()} tohumu`) });
   }
+  s.push({ yazi: "🌳 Ağaç fidanları (evinin etrafına dik)", fn: () => UI.menuAc("Fidanlar 🌳 · Sulayınca 1 saatte genç, 1 saat daha sulayınca yetişkin ağaç olur", [...fidanSecenekleri(() => ciftciDukkani(sahne)), { yazi: "◀ Geri", fn: () => ciftciDukkani(sahne) }]) });
   const urunler = Object.keys(BITKILER).filter((id) => sayi(`urun_${id}`));
   if (urunler.length) {
     const toplam = urunler.reduce((a, id) => a + satisFiyati(id) * sayi(`urun_${id}`), 0);
