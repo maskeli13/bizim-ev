@@ -99,7 +99,7 @@ function kitaplikAc(kapat) {
   const raf = () => {
     kok.innerHTML = `
       <div class="izle-perde"></div>
-      <div class="mini-gorev kart">📚 Kitaplık · Bir kitap seç</div>
+      <div class="mini-gorev kart" style="z-index:3">📚 Kitaplık · Bir kitap seç</div>
       <div class="kitaplik-raf">${liste.map((k, i) => `<button class="kitap-sirt" data-i="${i}" style="--renk:${k.renk}"><span>${k.ad}</span></button>`).join("")}</div>
       <div class="mini-araclar"><button data-s="kapat">Kalk 🚶</button></div>`;
     kok.querySelectorAll(".kitap-sirt").forEach((b) => (b.onclick = () => { efekt("sayfa"); oku(+b.dataset.i, 0); }));
@@ -110,6 +110,7 @@ function kitaplikAc(kapat) {
     kok.innerHTML = `
       <div class="izle-perde"></div>
       <div class="kitap-sayfa" style="--renk:${k.renk}">
+        <button class="kitap-kapat" data-s="cik">✖</button>
         <div class="kitap-baslik">${k.ad}</div>
         <div class="kitap-metin"></div>
         <div class="kitap-no">${s + 1} / ${k.sayfalar.length}</div>
@@ -121,6 +122,15 @@ function kitaplikAc(kapat) {
     kok.querySelector('[data-s="geri"]').onclick = () => { efekt("sayfa"); oku(i, s - 1); };
     kok.querySelector('[data-s="ileri"]').onclick = () => { efekt("sayfa"); oku(i, s + 1); };
     kok.querySelector('[data-s="raf"]').onclick = () => { efekt("tik"); raf(); };
+    kok.querySelector('[data-s="cik"]').onclick = (e) => { e.stopPropagation(); efekt("tik"); kapat(); };
+    // Sayfanın sağ yarısına dokun: ileri, sol yarısına: geri
+    kok.querySelector(".kitap-sayfa").onclick = (e) => {
+      if (e.target.closest("button")) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      const ileri = e.clientX > r.left + r.width / 2;
+      if (ileri && s < k.sayfalar.length - 1) { efekt("sayfa"); oku(i, s + 1); }
+      else if (!ileri && s > 0) { efekt("sayfa"); oku(i, s - 1); }
+    };
   };
   raf();
 }
