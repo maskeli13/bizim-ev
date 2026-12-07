@@ -40,7 +40,7 @@ export function barlariGuncelle(ihtiyac, para) {
     bar.querySelector(".dolgu").style.width = `${deger}%`;
     bar.classList.toggle("dusuk", deger < 25);
   }
-  $("#para").textContent = `${para} ₺`;
+  $("#para").textContent = `${Number(para).toLocaleString("tr-TR")} ₺`;
 }
 
 export function haritaAdi(ad) { $("#harita-adi").textContent = ad; }

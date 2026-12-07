@@ -24,16 +24,24 @@
 
   <!-- Üst bilgi çubuğu -->
   <div id="hud" hidden>
-    <div class="bar" data-ihtiyac="aclik"><span>🍗</span><div class="ic"><div class="dolgu"></div></div></div>
-    <div class="bar" data-ihtiyac="enerji"><span>⚡</span><div class="ic"><div class="dolgu"></div></div></div>
-    <div class="bar" data-ihtiyac="mutluluk"><span>😊</span><div class="ic"><div class="dolgu"></div></div></div>
-    <div class="bar" data-ihtiyac="sevgi"><span>💗</span><div class="ic"><div class="dolgu"></div></div></div>
-    <div id="para">0 ₺</div>
-    <div id="bebek-rozet" hidden></div>
-    <button id="mektup-rozet" hidden aria-label="Yeni mektup">💌</button>
-    <div id="bilgi"><div id="harita-adi"></div><div id="partner-durum"></div></div>
-    <button id="gorev-dugmesi" aria-label="Günlük görevler">📋<span id="gorev-rozet"></span></button>
-    <button id="ayar-dugmesi" aria-label="Ayarlar">⚙️</button>
+    <div id="hud-sol" class="hud-kart">
+      <div class="ihtiyaclar">
+        <div class="bar" data-ihtiyac="aclik" title="Tokluk"><span>🍗</span><div class="ic"><div class="dolgu"></div></div></div>
+        <div class="bar" data-ihtiyac="enerji" title="Enerji"><span>⚡</span><div class="ic"><div class="dolgu"></div></div></div>
+        <div class="bar" data-ihtiyac="mutluluk" title="Keyif"><span>😊</span><div class="ic"><div class="dolgu"></div></div></div>
+        <div class="bar" data-ihtiyac="sevgi" title="Sevgi"><span>💗</span><div class="ic"><div class="dolgu"></div></div></div>
+      </div>
+      <div class="hud-alt">
+        <div id="para">0 ₺</div>
+        <div id="bilgi"><div id="harita-adi"></div><div id="partner-durum"></div></div>
+      </div>
+    </div>
+    <div id="hud-sag">
+      <div id="bebek-rozet" hidden></div>
+      <button id="mektup-rozet" hidden aria-label="Yeni mektup">💌</button>
+      <button id="gorev-dugmesi" aria-label="Günlük görevler">📋<span id="gorev-rozet"></span></button>
+      <button id="ayar-dugmesi" aria-label="Ayarlar">⚙️</button>
+    </div>
   </div>
 
   <!-- Ayarlar -->
