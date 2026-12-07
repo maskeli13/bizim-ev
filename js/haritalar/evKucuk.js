@@ -16,7 +16,7 @@ export function evTipi(evId) {
 }
 
 // Oda planı üretici: G x Y, üstte 3 sıra duvar, kenarlar K, altta kapı
-function oda(G, Y, { mutfak, kapi, merdiven } = {}) {
+function oda(G, Y, { mutfak, kapi, merdiven, merdiven2 } = {}) {
   const plan = [];
   for (let r = 0; r < Y; r++) {
     let satir = "";
@@ -24,6 +24,7 @@ function oda(G, Y, { mutfak, kapi, merdiven } = {}) {
       const mutfakSutunu = mutfak && s >= mutfak[0] - 1 && s < mutfak[0] + mutfak[2];
       if (r < 3) satir += mutfakSutunu && mutfak[1] === 3 ? "d" : "D";
       else if (merdiven != null && r === 3 && (s === merdiven || s === merdiven + 1)) satir += "X";
+      else if (merdiven2 != null && r === 3 && (s === merdiven2 || s === merdiven2 + 1)) satir += "Z";
       else if (r === Y - 1) satir += kapi?.includes(s) ? "Y" : "K";
       else if (s === 0 || s === G - 1) satir += "K";
       else if (mutfak && mutfakSutunu && s >= mutfak[0] && r >= mutfak[1] && r < mutfak[1] + mutfak[3]) satir += "m";
@@ -72,12 +73,28 @@ export const EV_TIPLERI = {
       ["bitkiKucuk", 15, 3], ["tabloGunbatimi", 6, 0], ["aynaBoy", 14, 3]],
   },
   villa: {
-    baslik: "Villamız 🏝️",
-    kur: () => ({ plan: oda(30, 16, { mutfak: [1, 3, 8, 5], kapi: [14, 15] }), kapiKare: [14, 14], susler: pencereler(170, 300, 400), haliYeri: [240, 200] }),
+    baslik: "Villamız 🏝️ (giriş katı)",
+    kur: () => ({ plan: oda(30, 16, { mutfak: [1, 3, 8, 5], kapi: [14, 15], merdiven: 25 }), kapiKare: [14, 14], merdiven: 25, susler: pencereler(170, 300), haliYeri: [240, 200] }),
     stil: { zemin: "i_zeminSariKaro", duvar: "i_duvarBej", pencere: "i_pencereGenis", lamba: "sicak", hali: "i_haliUzun" },
     yer: [["buzdolabi", 1, 3], ["ocak", 3, 3], ["tezgah", 4, 3], ["tezgah", 6, 3], ["masaBuyuk", 3, 9], ["sandalye1", 2, 10], ["sandalye2", 6, 10],
-      ["kanepeGri", 12, 8], ["kanepeBeyaz", 16, 8], ["tv", 14, 12], ["somine", 14, 3], ["yatak", 25, 3], ["dolapBuyuk", 22, 3], ["komodinMor", 28, 3],
+      ["kanepeGri", 12, 8], ["kanepeBeyaz", 16, 8], ["tv", 14, 12], ["somine", 14, 3], ["dolapBuyuk", 21, 3],
       ["saksiAgac", 10, 3], ["saksiAgac2", 28, 13], ["lambaMavi", 19, 8], ["piyano", 22, 11], ["tabloGunbatimi", 11, 0], ["tablo3", 18, 0]],
+  },
+  // Villanın 2. katı: yatak odası (merdivenler: aşağı ve çatı katına)
+  villaUst: {
+    baslik: "Villamız 🏝️ (2. kat · yatak odası)",
+    kur: () => ({ plan: oda(26, 13, { merdiven: 3, merdiven2: 21 }), merdiven: 3, merdiven2: 21, susler: pencereler(110, 250), haliYeri: [200, 150] }),
+    stil: { zemin: "parke", duvar: "i_duvarSomon", pencere: "i_pencerePerde", lamba: "pembe", hali: "i_haliBordo" },
+    yer: [["yatak", 11, 3], ["komodinMor", 9, 3], ["komodinMor", 15, 3], ["dolapBuyuk", 17, 3], ["makyajMasasi", 6, 3], ["aynaBoy", 1, 6],
+      ["kanepeKirmizi", 8, 9], ["tvKucuk", 9, 11], ["lambaKirmizi", 6, 9], ["bitkiKucuk", 23, 10], ["tabloDeniz", 7, 0]],
+  },
+  // Villanın 3. katı: çatı katı (kitaplık, çalışma köşesi, oyun)
+  villaCati: {
+    baslik: "Villamız 🏝️ (3. kat · çatı katı)",
+    kur: () => ({ plan: oda(22, 12, { merdiven: 3 }), merdiven: 3, susler: pencereler(100, 230), haliYeri: [180, 130] }),
+    stil: { zemin: "parke", duvar: "i_duvarNane", pencere: "i_pencereAhsap", lamba: "sicak", hali: "i_haliHasir" },
+    yer: [["kitaplikBeyaz", 8, 3], ["kitaplikBeyaz", 11, 3], ["masaMorBuyuk", 15, 7], ["sandalye1", 14, 8], ["koltukBeyaz", 8, 8], ["kure", 18, 3],
+      ["konsol", 4, 9], ["akvaryum", 18, 7], ["saksiAgac", 20, 3], ["lambaAbajur", 6, 8], ["tablo7", 15, 0]],
   },
 };
 
@@ -95,7 +112,9 @@ function dinamikHarita(ad, tipBul) {
       // Y: dışarı çıkış (girdiğin evin kapısı)
       Y: { doku: "esik", get kapi() { return `sehir:${EvKucuk.sonEv}Kapisi`; } },
       // X: merdiven (üst kata / alt kata)
-      X: { doku: "parke", get kapi() { return ad === "evUst" ? "evKucuk:merdiven" : "evUst:merdiven"; } },
+      X: { doku: "parke", get kapi() { return ad === "evUst" ? "evKucuk:merdiven" : ad === "evCati" ? "evUst:merdiven2" : "evUst:merdiven"; } },
+      // Z: villanın 2. katından çatı katına çıkan ikinci merdiven
+      Z: { doku: "parke", kapi: "evCati:merdiven" },
     },
     girisler: {},
     susler: [],
@@ -115,6 +134,10 @@ function dinamikHarita(ad, tipBul) {
         if (!k.kapiKare) this.girisler.kapi = this.girisler.merdiven;
         this.susler.push({ doku: "merdivenAhsap", x: k.merdiven * 16 + 16, y: 5 * 16 + 6, alt: true, derinlik: -4 });
       }
+      if (k.merdiven2 != null) {
+        this.girisler.merdiven2 = { kare: [k.merdiven2, 5], yon: "on" };
+        this.susler.push({ doku: "merdivenAhsap", x: k.merdiven2 * 16 + 16, y: 5 * 16 + 6, alt: true, derinlik: -4 });
+      }
       this.nesneler = {};
       return t;
     },
@@ -123,4 +146,5 @@ function dinamikHarita(ad, tipBul) {
 }
 
 export const evKucuk = dinamikHarita("evKucuk", () => evTipi(EvKucuk.sonEv));
-export const evUst = dinamikHarita("evUst", () => "ikikatUst");
+export const evUst = dinamikHarita("evUst", () => (evTipi(EvKucuk.sonEv) === "villa" ? "villaUst" : "ikikatUst"));
+export const evCati = dinamikHarita("evCati", () => "villaCati");

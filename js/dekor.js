@@ -186,11 +186,13 @@ export function evAnahtari(def) {
   if (def.ad === "ev") return "ev";
   if (def.ad === "evKucuk") return EvKucuk.sonEv;
   if (def.ad === "evUst") return `${EvKucuk.sonEv}_ust`;
+  if (def.ad === "evCati") return `${EvKucuk.sonEv}_cati`;
   return null;
 }
 function tipBilgisi(anahtar) {
   if (anahtar === "ev") return EV_VARSAYILAN;
-  if (anahtar.endsWith("_ust")) return EV_TIPLERI.ikikatUst;
+  if (anahtar.endsWith("_ust")) return evTipi(anahtar.replace(/_ust$/, "")) === "villa" ? EV_TIPLERI.villaUst : EV_TIPLERI.ikikatUst;
+  if (anahtar.endsWith("_cati")) return EV_TIPLERI.villaCati;
   return EV_TIPLERI[evTipi(anahtar)];
 }
 
@@ -402,7 +404,7 @@ export function atesMenusu(sahne, id, isin) {
 function evimizMi(anahtar) {
   if (!anahtar) return false;
   if (anahtar === "ev") return true;
-  return (ver().evler || []).includes(anahtar.replace(/_ust$/, ""));
+  return (ver().evler || []).includes(anahtar.replace(/_(ust|cati)$/, ""));
 }
 function dugmeGuncelle(sahne, anahtar) {
   let b = document.getElementById("duzen-dugmesi");

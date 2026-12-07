@@ -41,7 +41,7 @@ import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, par
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.js";
-import { evKucuk, evUst, EvKucuk } from "../haritalar/evKucuk.js";
+import { evKucuk, evUst, evCati, EvKucuk } from "../haritalar/evKucuk.js";
 import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani, atesMenusu } from "../dekor.js";
 import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
@@ -49,7 +49,7 @@ import { aniKaydet } from "../anilar.js";
 import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 import { agaclariKur, agacDokunuldu } from "../agaclar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, market, kafe, galeri, magara };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, evCati, market, kafe, galeri, magara };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -59,7 +59,7 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   init(veri) {
     this.def = HARITALAR[veri.harita] || ev;
-    if ((veri.harita === "evKucuk" || veri.harita === "evUst") && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv = evGoc(Durum.kayit.sonEv);
+    if (["evKucuk", "evUst", "evCati"].includes(veri.harita) && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv = evGoc(Durum.kayit.sonEv);
     this.duzen = veri.duzen || null; // evi düzenleme modu (dekor.js)
     this._duzenAcik = !!veri.duzen;
     this.girisAdi = veri.giris;
