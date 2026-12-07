@@ -152,9 +152,29 @@ export function arabaOlustur(sahne) {
   const a = OrtakDurum.veri.araba;
   if (sahne.def.ad !== "sehir" || !a) return;
   if (!sahne.textures.exists(a)) return;
+  // Evden (bizim ev ya da satın aldığımız bir ev) çıktıysak araba o evin kapısının önünde beklesin
+  const evId = /^(.+)Kapisi$/.exec(sahne.girisAdi || "")?.[1];
+  if (evId && (evId === "ev" || evSahibiMi(evId))) {
+    const yeni = evIcinPark(sahne, evId);
+    if (yeni) { OrtakDurum.veri.arabaKonum = yeni; ortakKaydet(); }
+  }
   const k = parkKonumu();
   sahne.parkArabasi = sahne.add.image(k.x, k.y, a).setOrigin(0.5, 1).setDepth(k.y);
   Durum.surus = false; // binalara arabayla girilmediği için şehre hep yaya gelinir
+}
+
+// Kapının yanında arabanın sığacağı boş bir kare (kapının tam önü yürüme yolu olarak kalsın)
+function evIcinPark(sahne, evId) {
+  if (evId === "ev") return { x: PARK_YERI.x, y: PARK_YERI.y };
+  const n = sahne.def.nesneler[evId];
+  if (!n?.evKapisi) return null;
+  const [s, r] = n.evKapisi;
+  const bos = (x, y) => sahne.yurunebilir(x, y) && !sahne.kapilar.has(y * sahne.G + x);
+  for (const [dx, dy] of [[2, 0], [-2, 0], [3, 0], [-3, 0], [2, 1], [-2, 1], [3, 1], [-3, 1], [2, 2], [-2, 2]]) {
+    const x = s + dx, y = r + dy;
+    if (bos(x, y) && bos(x - 1, y) && bos(x + 1, y)) return { x: x * 16 + 8, y: y * 16 + 20 };
+  }
+  return null;
 }
 
 export function arabaDokunuldu(sahne, x, y) {
