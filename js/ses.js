@@ -73,6 +73,8 @@ function gurultu(sure, filtreF = 1000, filtreTip = "bandpass", ses = 0.2, gecikm
 }
 
 const EFEKTLER = {
+  marsBas: () => { gurultu(0.5, 300, "lowpass", 0.25); ton(60, 0.25, "sawtooth", 0.12, 0, 90); ton(90, 0.4, "sawtooth", 0.1, 0.25, 55); },
+  korna: () => { ton(392, 0.25, "square", 0.08); ton(494, 0.25, "square", 0.06); },
   tik: () => ton(880, 0.05, "square", 0.08),
   adim: () => gurultu(0.05, 500, "lowpass", 0.12),
   kapi: () => { gurultu(0.15, 300, "lowpass", 0.3); ton(220, 0.12, "triangle", 0.15, 0.05); },
@@ -111,6 +113,36 @@ export function piyanoNotasi(f) {
     ton(f, 1.3, "triangle", 0.22);
     ton(f * 2, 0.6, "sine", 0.06);
     ton(f / 2, 0.9, "sine", 0.05);
+  } catch (e) { /* ses hatası oyunu durdurmasın */ }
+}
+
+// ---------------- ARABA MOTORU ----------------
+// Sürerken sürekli çalan motor uğultusu: hız arttıkça incelir (testere + alçak geçiren filtre)
+let motor = null;
+export function motorSesi(acik, hizOrani = 0) {
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    if (acik && !motor) {
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o1.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; f.frequency.value = 420;
+      g.gain.value = 0.0001;
+      o1.connect(f); o2.connect(f); f.connect(g).connect(efektKazanc);
+      o1.start(); o2.start();
+      motor = { o1, o2, f, g };
+      g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.3);
+    }
+    if (!motor) return;
+    if (!acik) {
+      const m = motor; motor = null;
+      m.g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+      m.o1.stop(ctx.currentTime + 0.45); m.o2.stop(ctx.currentTime + 0.45);
+      return;
+    }
+    const t = ctx.currentTime, frek = 38 + hizOrani * 52;
+    motor.o1.frequency.setTargetAtTime(frek, t, 0.15);
+    motor.o2.frequency.setTargetAtTime(frek * 0.5, t, 0.15);
+    motor.f.frequency.setTargetAtTime(300 + hizOrani * 500, t, 0.2);
+    motor.g.gain.setTargetAtTime(0.035 + hizOrani * 0.03, t, 0.2);
   } catch (e) { /* ses hatası oyunu durdurmasın */ }
 }
 

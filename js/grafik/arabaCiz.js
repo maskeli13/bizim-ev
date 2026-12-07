@@ -93,6 +93,35 @@ const CIZIMLER = {
   },
 };
 
+// Önden ve arkadan görünüş (yukarı/aşağı giderken). tip başına genişlik ve kabin
+const ON_ARKA = {
+  hatchback: { w: 24, kabin: 10, jant: "#b8bcc8" }, sedan: { w: 26, kabin: 9, jant: "#b8bcc8" }, cip: { w: 30, kabin: 12, jant: "#8a8a9a", yedek: true },
+  kabrio: { w: 26, kabin: 0, jant: "#e8e8f0" }, luks: { w: 28, kabin: 9, jant: "#f4f4ff" }, spor: { w: 28, kabin: 6, jant: "#ffd23f", ruzgarlik: true },
+};
+function onArkaCiz(c, a, arka) {
+  const o = ON_ARKA[a.tip], r = a.renk, w = o.w;
+  const ust = 12 - o.kabin + (o.kabin ? 0 : 6);
+  // tekerlekler (yandan görünen kalın lastik)
+  dikdortgen(c, 0, 17, 5, 8, K); dikdortgen(c, 1, 18, 3, 6, "#3a3a46");
+  dikdortgen(c, w - 5, 17, 5, 8, K); dikdortgen(c, w - 4, 18, 3, 6, "#3a3a46");
+  if (o.kabin) { govde(c, 3, ust, w - 6, o.kabin + 3, r); cam(c, 5, ust + 2, w - 10, o.kabin - 2); }
+  else { dikdortgen(c, 4, 9, w - 8, 3, K); dikdortgen(c, 5, 10, w - 10, 1, "#9ad1ff"); dikdortgen(c, 6, 12, w - 12, 2, "#f4e6d0"); }
+  govde(c, 1, 12, w - 2, 11, r);
+  if (!arka) {
+    dikdortgen(c, 3, 15, 5, 3, K); dikdortgen(c, 4, 16, 3, 1, "#fff6a0");
+    dikdortgen(c, w - 8, 15, 5, 3, K); dikdortgen(c, w - 7, 16, 3, 1, "#fff6a0");
+    dikdortgen(c, Math.floor(w / 2) - 4, 16, 8, 3, K); dikdortgen(c, Math.floor(w / 2) - 3, 17, 6, 1, "#8a8a9a");
+  } else {
+    dikdortgen(c, 3, 15, 4, 2, "#ff5050"); dikdortgen(c, w - 7, 15, 4, 2, "#ff5050");
+    dikdortgen(c, Math.floor(w / 2) - 3, 17, 6, 3, K); dikdortgen(c, Math.floor(w / 2) - 2, 18, 4, 1, "#ffffff");
+    dikdortgen(c, 5, 21, 2, 2, "#5a5a66"); // egzoz
+    if (o.ruzgarlik) { dikdortgen(c, 1, 9, w - 2, 2, K); dikdortgen(c, 2, 9, w - 4, 1, tonla(r, 1.4)); }
+    if (o.yedek) { daire(c, Math.floor(w / 2), 14, 4, K); daire(c, Math.floor(w / 2), 14, 3, "#3a3a46"); }
+  }
+  dikdortgen(c, 1, 22, w - 2, 1, tonla(r, 0.6));
+  return [w, 25];
+}
+
 export function arabaDokulari(sahne) {
   for (const [ad, a] of Object.entries(ARABALAR)) {
     if (sahne.textures.exists(ad)) sahne.textures.remove(ad);
@@ -105,6 +134,15 @@ export function arabaDokulari(sahne) {
     const doku = sahne.textures.createCanvas(ad, w + 4, h + 4);
     doku.context.drawImage(gec, 0, 0);
     doku.refresh();
+    for (const arka of [false, true]) {
+      const ad2 = `${ad}_${arka ? "arka" : "on"}`;
+      if (sahne.textures.exists(ad2)) sahne.textures.remove(ad2);
+      const g2 = document.createElement("canvas"); g2.width = 40; g2.height = 34;
+      const c2 = g2.getContext("2d"); c2.translate(2, 3);
+      const [w2, h2] = onArkaCiz(c2, a, arka);
+      const d2 = sahne.textures.createCanvas(ad2, w2 + 4, h2 + 4);
+      d2.context.drawImage(g2, 0, 0); d2.refresh();
+    }
   }
 }
 

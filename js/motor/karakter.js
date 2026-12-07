@@ -176,13 +176,30 @@ export class Karakter {
     if (nesne) this._eylemIkonu(dt, nesne.eylem);
   }
 
+  // Arabanın egzozundan hafif duman (giderken daha sık)
+  _egzoz(dt) {
+    this._dumanSayac = (this._dumanSayac || 0) - dt;
+    if (this._dumanSayac > 0) return;
+    this._dumanSayac = this.yuruyor ? 140 : 520;
+    const w = this.sprite.width;
+    let dx = this.yon === "sag" ? -w / 2 + 2 : this.yon === "sol" ? w / 2 - 2 : -w / 2 + 6;
+    const dy = this.yon === "arka" ? -3 : this.yon === "on" ? -14 : -6;
+    const d = this.sahne.add.circle(this.x + dx, this.y + dy, 2, 0xd8d8e0, 0.55).setDepth(this.yon === "on" ? this.y - 1 : this.y + 1);
+    const yonX = this.yon === "sag" ? -1 : this.yon === "sol" ? 1 : (Math.random() - 0.5);
+    this.sahne.tweens.add({ targets: d, x: d.x + yonX * 10, y: d.y - 6 - Math.random() * 4, scale: 2.4, alpha: 0, duration: 900, onComplete: () => d.destroy() });
+  }
+
   _ciz(dt) {
     this.animSayac += dt * (this.animCarpan || 1);
     // Doku yeniden üretilmiş olabilir (gardırop), o yüzden nesneyi karşılaştırıyoruz
     if (this.arac) {
       // Arabadayken: araba görseli (yandan), sağa giderken çevrilir, hafif sallanır
-      if (this.sprite.texture.key !== this.arac) this.sprite.setTexture(this.arac);
-      if (this.yon === "sag" || this.yon === "sol") this.sprite.setFlipX(this.yon === "sag");
+      // Yöne göre görünüş: yandan (sağa giderken aynalı), önden (aşağı), arkadan (yukarı)
+      const gorunus = this.yon === "on" ? `${this.arac}_on` : this.yon === "arka" ? `${this.arac}_arka` : this.arac;
+      const doku = this.sahne.textures.exists(gorunus) ? gorunus : this.arac;
+      if (this.sprite.texture.key !== doku) { this.sprite.setTexture(doku); this._golgeBuyuk = false; }
+      this.sprite.setFlipX(this.yon === "sag");
+      this._egzoz(dt);
       this.sprite.setPosition(Math.round(this.x), Math.round(this.y + 4));
       this.sprite.setDepth(this.y);
       if (!this._golgeBuyuk) { this._golgeBuyuk = true; this.golge.setSize(this.sprite.width - 6, 5); }

@@ -325,3 +325,4 @@ body.sinematik #hud, body.sinematik #hareket-dugmeleri { display: none !importan
   border-radius: 14px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); max-width: 92vw; }
 #duzen-bandi button { background: #5ad17a; color: #1d3a24; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 14px; }
 #duzen-bandi[hidden] { display: none; }
+.mini-onay { font-weight: 700; color: #2f8a3a; margin: 8px 0; font-size: 17px; }

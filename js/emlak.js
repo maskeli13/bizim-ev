@@ -3,6 +3,7 @@
 //  arabaya binip şehirde gezme.
 //  Satın alınanlar ikinizin ortak malı (OrtakDurum.veri.evler / araba).
 // ============================================================
+import { motorSesi } from "./ses.js";
 import { evTipi } from "./haritalar/evKucuk.js";
 import { Durum, paraEkle, durumKaydet } from "./durum.js";
 import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
@@ -158,13 +159,15 @@ export function arabayaBin(sahne, sessiz = false) {
   if (sahne.parkArabasi) [sahne.ben.x, sahne.ben.y] = [sahne.parkArabasi.x, sahne.parkArabasi.y - 4];
   sahne.parkArabasi?.setVisible(false);
   Durum.surus = true;
-  if (!sessiz) { efekt("kapi"); UI.bildirim("Vınnn 🚗 İnmek için kendine dokun"); }
+  if (!sessiz) { efekt("marsBas"); UI.bildirim("Vınnn 🚗 İnmek için kendine dokun"); }
+  setTimeout(() => sahne.ben.arac && motorSesi(true, 0), sessiz ? 0 : 500);
 }
 
 export function arabadanIn(sahne, sessiz = false) {
   if (!sahne.ben.arac) return;
   sahne.ben.arac = null;
   sahne.ben.hiz = sahne.yurumeHizi;
+  motorSesi(false);
   Durum.surus = false;
   // Araba indiğin yerde kalır (kalıcı)
   const konum = { x: Math.round(sahne.ben.x), y: Math.round(sahne.ben.y + 4) };

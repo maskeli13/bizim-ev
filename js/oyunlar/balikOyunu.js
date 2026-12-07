@@ -280,7 +280,16 @@ export class BalikOyunu extends Phaser.Scene {
       </div>`;
     let secim = tuttu ? "canta" : null;
     const secimYaz = () => kok.querySelectorAll('[data-s="sat"],[data-s="canta"]').forEach((x) => x.classList.toggle("secili", x.dataset.s === secim));
-    kok.querySelectorAll('[data-s="sat"],[data-s="canta"]').forEach((x) => (x.onclick = () => { efekt("tik"); secim = x.dataset.s; secimYaz(); }));
+    // "Hemen sat" seçilince hemen satılsın (göle geri dönmeden): düğmeler onay yazısına dönüşür
+    kok.querySelectorAll('[data-s="sat"],[data-s="canta"]').forEach((x) => (x.onclick = () => {
+      secim = x.dataset.s;
+      efekt(secim === "sat" ? "para" : "pop");
+      if (secim === "sat") { paraEkle(b.fiyat); secim = "satildi"; } // para hemen gelsin
+      x.parentElement.outerHTML = `<div class="mini-onay">${secim === "satildi" ? `💰 Satıldı! +${b.fiyat} ₺` : "🎒 Çantaya kondu"}</div>`;
+      const bitir = kok.querySelector('[data-s="bitir"]'), devam = kok.querySelector('[data-s="devam"]');
+      bitir.onclick = () => { efekt("tik"); this._cik(b, secim, false); };
+      devam.onclick = () => { efekt("tik"); this._cik(b, secim, true); };
+    }));
     secimYaz();
     kok.querySelector('[data-s="bitir"]').onclick = () => { efekt("tik"); this._cik(tuttu ? b : null, secim, false); };
     kok.querySelector('[data-s="devam"]').onclick = () => { efekt("tik"); this._cik(tuttu ? b : null, secim, true); };

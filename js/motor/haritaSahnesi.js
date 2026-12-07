@@ -12,7 +12,7 @@ import { zeminiBoya, agacMevsimi, mevsimKur, mevsimBilgi } from "../mevsim.js";
 import { yildizIzlenebilir, yildizlaraBak } from "../yildiz.js";
 import { MESLEKLER, isTamamlandi, kariyerYazisi, kariyer } from "../meslekler.js";
 import { Ag } from "../ag.js";
-import { efekt, muzikCal } from "../ses.js";
+import { efekt, muzikCal, motorSesi } from "../ses.js";
 import * as UI from "../arayuz.js";
 import { karakterDokusuUret, rastgeleGorunum } from "../grafik/sayfaKarakter.js";
 import { Karakter, KARE, kareMerkezi } from "./karakter.js";
@@ -701,7 +701,12 @@ export class HaritaSahnesi extends Phaser.Scene {
   // ================= HER KARE =================
   update(_, dt) {
     dt = Math.min(dt, 100);
-    if (this.gecisYapiliyor) return;
+    if (this.gecisYapiliyor) return motorSesi(false);
+    // Araba motoru: giderken uğultu yükselir
+    if ((this._motorSayac = (this._motorSayac || 0) - dt) <= 0) {
+      this._motorSayac = 200;
+      motorSesi(!!this.ben.arac, this.ben.yuruyor ? 1 : 0);
+    }
 
     if (this.sinematik) { // sinematik: sadece karakterler oynasın
       this.ben.joystick = null; this.ben.guncelle(dt); this.partner.guncelle(dt);

@@ -164,7 +164,7 @@ export function balikTut(sahne) {
         }
         const esya = `${tutulan.cop ? "cop" : "balik"}_${tutulan.id}`;
         if (secim === "sat") paraEkle(tutulan.fiyat);
-        else ekle(esya);
+        else if (secim !== "satildi") ekle(esya);
         durumKaydet();
         Ag.kayitGonder(Durum.kayit);
         if (yeniTur) setTimeout(() => UI.bildirim(`Ansiklopediye yeni tür: ${tutulan.ikon} ${tutulan.ad}!`), devam ? 0 : 2200);
@@ -172,9 +172,10 @@ export function balikTut(sahne) {
       if (devam) return balikTut(sahne);
       sahne.scene.resume();
       if (tutulan) {
-        efekt(secim === "sat" ? "para" : "pop");
-        UI.bildirim(secim === "sat" ? `${tutulan.ad} satıldı +${tutulan.fiyat} ₺ 💰` : `${tutulan.ad} çantana kondu 🎒`);
-        sahne.ben.ikonGoster(secim === "sat" ? "para" : "yemek");
+        const satti = secim === "sat" || secim === "satildi";
+        efekt(satti ? "para" : "pop");
+        UI.bildirim(satti ? `${tutulan.ad} satıldı +${tutulan.fiyat} ₺ 💰` : `${tutulan.ad} çantana kondu 🎒`);
+        sahne.ben.ikonGoster(satti ? "para" : "yemek");
       }
     },
   });
