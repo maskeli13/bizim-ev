@@ -10,6 +10,7 @@ import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import sehir from "./haritalar/sehir.js";
 import { EvKucuk } from "./haritalar/evKucuk.js";
 import { PARK_YERI } from "./haritalar/sehir.js";
 import { kareMerkezi } from "./motor/karakter.js";
@@ -29,10 +30,49 @@ function paraYeter(fiyat) {
 }
 function kaydet() { durumKaydet(); Ag.kayitGonder(Durum.kayit); ortakKaydet(); }
 
+// ---------- Evin dış görünüşü ----------
+// Aynı ölçüde ve kapısı aynı yerde olan modeller birbirine dönüşebilir; her eve renk tonu da verilebilir.
+// Kayıt (ortak): OrtakDurum.veri.disGorunum[evId] = { doku, renk }
+const DIS_FIYAT = 250;
+const MODELLER = [["binaKucukEv1", "Kırmızı çatılı ev"], ["binaKucukEv2", "Mavi çatılı ev"], ["binaKucukEv4", "Yeşil çatılı ev"]];
+const RENKLER = [[0, "Doğal renkler"], [0xffd6e4, "Pembe tonlar"], [0xe4d8ff, "Lavanta"], [0xd4f5e2, "Nane yeşili"], [0xfff0c4, "Altın sarısı"], [0xccd8f4, "Gece mavisi"], [0xffe0c8, "Şeftali"]];
+const disKayit = () => (OrtakDurum.veri.disGorunum ||= {});
+
+export function disGorunumUygula(sahne) {
+  if (sahne.def.ad !== "sehir") return;
+  for (const [id, g] of Object.entries(disKayit())) {
+    const sp = sahne.nesneSpritelari?.[id];
+    if (!sp) continue;
+    if (g.doku && sahne.textures.exists(g.doku)) sp.setTexture(g.doku);
+    if (g.renk) sp.setTint(g.renk); else sp.clearTint();
+  }
+}
+
+export function disGorunumMenusu(sahne, evId) {
+  const n = sehir.nesneler[evId];
+  if (!n) return UI.bildirim("Bu evin dışı değiştirilemiyor 🤔");
+  const g = disKayit()[evId] || {};
+  const simdiki = g.doku || n.doku;
+  const degistir = (yeni, yazi) => {
+    if (!paraYeter(DIS_FIYAT)) return;
+    paraEkle(-DIS_FIYAT);
+    disKayit()[evId] = { ...g, ...yeni };
+    kaydet(); efekt("tamam");
+    UI.bildirim(`${yazi} ✨ Evin dışı yenilendi`);
+    disGorunumUygula(sahne);
+  };
+  const secenekler = [];
+  if (MODELLER.some(([d]) => d === n.doku)) {
+    for (const [d, ad] of MODELLER) secenekler.push({ yazi: simdiki === d ? `🏠 ${ad} ✓` : `🏠 ${ad} — ${DIS_FIYAT} ₺`, resim: `varliklar/limezu/${d}.png`, fn: () => simdiki !== d && degistir({ doku: d }, ad) });
+  }
+  for (const [renk, ad] of RENKLER) secenekler.push({ yazi: (g.renk || 0) === renk ? `🎨 ${ad} ✓` : `🎨 ${ad} — ${DIS_FIYAT} ₺`, fn: () => (g.renk || 0) !== renk && degistir({ renk }, ad) });
+  UI.menuAc(`Evin dış görünüşü 🏡 · Her değişiklik ${DIS_FIYAT} ₺${sahne.def.ad === "sehir" ? "" : " · Dışarı çıkınca göreceksin"}`, secenekler);
+}
+
 // ---------- Satılık ev ----------
 export function satilikEvMenusu(sahne, n) {
   if (evSahibiMi(n.evId)) {
-    return UI.menuAc("Bu ev sizin 🏡💕", [{ yazi: "İçeri gir 🚪", fn: () => eveGir(sahne, n) }]);
+    return UI.menuAc("Bu ev sizin 🏡💕", [{ yazi: "İçeri gir 🚪", fn: () => eveGir(sahne, n) }, { yazi: "🎨 Dış görünüşü değiştir", fn: () => disGorunumMenusu(sahne, n.evId) }]);
   }
   const tip = { studyo: "Stüdyo daire (tek oda)", kucuk: "Küçük ev", genis: "Geniş ev (mutfaklı)", ikikat: "İki katlı ev (üstte yatak odası)", villa: "Havuzlu villa 🏝️" }[evTipi(n.evId)];
   UI.menuAc(`Satılık: ${tip} · ${tl(n.fiyat)} — Alınca ikinizin olur, içini istediğiniz gibi döşersiniz`, [

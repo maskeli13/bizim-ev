@@ -18,6 +18,7 @@ import { Ag } from "./ag.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { aniKaydet } from "./anilar.js";
+import { disGorunumMenusu } from "./emlak.js";
 import { EvKucuk, EV_TIPLERI, evTipi } from "./haritalar/evKucuk.js";
 
 const K = 16;
@@ -433,6 +434,7 @@ export function evMenusu(sahne) {
     { yazi: `📦 Depodan koy (${depoListe.reduce((t, [, n]) => t + n, 0)})`, fn: () => depoMenusu(sahne) },
     { yazi: "🧺 Eşyayı depoya kaldır", fn: () => duzenBaslat(sahne, "kaldir") },
     ...Object.entries(STILLER).map(([tur, st]) => ({ yazi: `${st.baslik.split(" ").pop()} ${st.baslik.replace(/\s*\S+$/, "")} değiştir`, fn: () => stilMenusu(sahne, tur) })),
+    { yazi: "🏡 Evin dış görünüşü", fn: () => disGorunumMenusu(sahne, anahtar.replace(/_(ust|cati)$/, "")) },
   ]);
 }
 

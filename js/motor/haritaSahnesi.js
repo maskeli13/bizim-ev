@@ -44,7 +44,7 @@ import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.j
 import { evKucuk, evUst, evCati, EvKucuk } from "../haritalar/evKucuk.js";
 import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani, atesMenusu } from "../dekor.js";
 import { isikDurumu } from "../gunIsigi.js";
-import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
+import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi, disGorunumUygula } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 import { agaclariKur, agacDokunuldu } from "../agaclar.js";
@@ -137,6 +137,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     dogaKur(this);
     aktiviteleriKur(this);
     agaclariKur(this);
+    disGorunumUygula(this);
     magaraKur(this);
 
     UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
