@@ -16,8 +16,10 @@ export const yeniOrtak = () => ({
   esyalar: { mama: 0, yiyecek: 10, bez: 0, bebekMamasi: 0 },
   evler: [], // satın alınan evler (şehirdeki "satilik3" gibi kimlikler)
   araba: null, // satın alınan arabanın dokusu (ör. "arabaKirmizi")
-  mobilyalar: [], // AVM'den alınan mobilyalar (mobilyalar.js)
-  evMobilya: {}, // satın alınan evlerdeki mobilyalar { satilik0: ["akvaryum"] }
+  mobilyalar: [], // (eski sürüm) AVM'den alınan mobilyalar; dekor.js'e taşınır
+  evMobilya: {}, // (eski sürüm) satın alınan evlerdeki mobilyalar
+  dekor: {}, // her evin eşya düzeni ve görünümü (dekor.js)
+  esyaDepo: {}, // alınmış ama henüz yerleştirilmemiş eşyalar
   sepet: {}, // bahçeden toplanıp satılmayı bekleyen ürünler { cilek: 2 }
 });
 

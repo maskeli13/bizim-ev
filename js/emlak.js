@@ -3,6 +3,7 @@
 //  arabaya binip şehirde gezme.
 //  Satın alınanlar ikinizin ortak malı (OrtakDurum.veri.evler / araba).
 // ============================================================
+import { evTipi } from "./haritalar/evKucuk.js";
 import { Durum, paraEkle, durumKaydet } from "./durum.js";
 import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { Ag } from "./ag.js";
@@ -32,7 +33,8 @@ export function satilikEvMenusu(sahne, n) {
   if (evSahibiMi(n.evId)) {
     return UI.menuAc("Bu ev sizin 🏡💕", [{ yazi: "İçeri gir 🚪", fn: () => eveGir(sahne, n) }]);
   }
-  UI.menuAc(`Satılık ev 🏡 ${tl(n.fiyat)} — Alınca ikinizin olur, istediğiniz zaman girebilirsiniz`, [
+  const tip = { studyo: "Stüdyo daire (tek oda)", kucuk: "Küçük ev", genis: "Geniş ev (mutfaklı)", ikikat: "İki katlı ev (üstte yatak odası)", villa: "Havuzlu villa 🏝️" }[evTipi(n.evId)];
+  UI.menuAc(`Satılık: ${tip} · ${tl(n.fiyat)} — Alınca ikinizin olur, içini istediğiniz gibi döşersiniz`, [
     {
       yazi: `Satın al — ${tl(n.fiyat)}`,
       fn: () => {

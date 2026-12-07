@@ -317,3 +317,11 @@ body.sinematik #hud, body.sinematik #hareket-dugmeleri { display: none !importan
 #can-bari[hidden] { display: none; }
 #can-bari .ic { width: 110px; height: 10px; background: #3a2b3f; border: 2px solid #fff; border-radius: 2px; }
 #can-bari .dolgu { height: 100%; background: #5fd068; transition: width .2s; }
+
+/* Evi düzenleme (dekor.js) */
+#duzen-dugmesi { background: none; border: 0; box-shadow: none; font-size: 22px; padding: 0 2px; min-height: 36px; cursor: pointer; }
+#duzen-bandi { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  display: flex; gap: 10px; align-items: center; background: rgba(40, 30, 60, 0.92); color: #fff; padding: 8px 10px 8px 14px;
+  border-radius: 14px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); max-width: 92vw; }
+#duzen-bandi button { background: #5ad17a; color: #1d3a24; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 14px; }
+#duzen-bandi[hidden] { display: none; }

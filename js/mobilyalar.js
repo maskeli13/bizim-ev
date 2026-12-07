@@ -1,76 +1,9 @@
 // ============================================================
-//  MOBİLYALAR — AVM'deki mobilya dükkanından alınıp eve konan
-//  eşyalar. Her birinin evde sabit bir yeri var.
-//  Çizimleri aşağıda (kodla). Alınanlar: OrtakDurum.veri.mobilyalar
+//  MOBİLYA ÇİZİMLERİ — piyano, akvaryum, konsol, bitki, tablo.
+//  Katalog, satın alma ve yerleştirme artık dekor.js'te.
 // ============================================================
-import { Durum, paraEkle, durumKaydet } from "./durum.js";
-import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
-import { Ag } from "./ag.js";
-import { efekt } from "./ses.js";
-import * as UI from "./arayuz.js";
 import { sekillerdenDoku, kutu } from "./grafik/evCiz.js";
 import { KONTUR } from "./grafik/renk.js";
-import { aniKaydet } from "./anilar.js";
-
-export const MOBILYALAR = {
-  piyano: {
-    ad: "Piyano 🎹", fiyat: 900,
-    nesne: {
-      doku: "piyano", x: 360, y: 190, alan: [21, 10, 3, 2],
-      yerler: [{ kare: [22, 12], yon: "arka" }],
-      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 }, oyun: "piyano" },
-    },
-    kucuk: {
-      doku: "piyano", x: 56, y: 78, alan: [2, 3, 3, 2],
-      yerler: [{ kare: [3, 5], yon: "arka" }],
-      eylem: { ad: "Piyano çal", sure: 5000, ikon: "nota", ses: "nota", etki: { mutluluk: 25 }, oyun: "piyano" },
-    },
-  },
-  akvaryum: {
-    ad: "Akvaryum 🐠", fiyat: 600,
-    nesne: {
-      doku: "akvaryum", x: 408, y: 318, alan: [24, 18, 3, 2],
-      yerler: [{ kare: [25, 20], yon: "arka" }],
-      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 }, izle: "akvaryum" },
-    },
-    kucuk: {
-      doku: "akvaryum", x: 184, y: 78, alan: [10, 3, 3, 2],
-      yerler: [{ kare: [11, 5], yon: "arka" }],
-      eylem: { ad: "Balıkları izle", sure: 4000, ikon: "yildiz", ses: "su", etki: { mutluluk: 15, enerji: 5 }, izle: "akvaryum" },
-    },
-  },
-  konsol: {
-    ad: "Oyun konsolu 🎮", fiyat: 750,
-    nesne: {
-      doku: "konsol", x: 216, y: 304, alan: [13, 18, 1, 1],
-      yerler: [
-        { kare: [14, 13], yon: "on", poz: [244, 200], derinlik: 215 },
-        { kare: [17, 13], yon: "on", poz: [267, 200], derinlik: 215 },
-      ],
-      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 }, oyun: "konsol" },
-      birlikte: { sevgi: 15 },
-    },
-    kucuk: {
-      doku: "konsol", x: 72, y: 174, alan: [4, 10, 1, 1],
-      yerler: [
-        { kare: [3, 8], yon: "on", poz: [68, 120], derinlik: 135 },
-        { kare: [6, 8], yon: "on", poz: [91, 120], derinlik: 135 },
-      ],
-      eylem: { ad: "Oyun oyna", sure: 5000, ikon: "yildiz", ses: "pop", etki: { mutluluk: 30, enerji: -5 }, oyun: "konsol" },
-      birlikte: { sevgi: 15 },
-    },
-  },
-  buyukBitki: {
-    ad: "Büyük saksı bitkisi 🌿", fiyat: 150,
-    nesne: { doku: "buyukBitki", x: 488, y: 320, alan: [30, 19, 1, 1] },
-    kucuk: { doku: "buyukBitki", x: 24, y: 174, alan: [1, 10, 1, 1] },
-  },
-  tablo: {
-    ad: "Kalpli tablo 🖼️", fiyat: 200,
-    nesne: { doku: "tabloKalp", x: 432, y: 32, alan: null, derinlik: 1 },
-    kucuk: { doku: "tabloKalp", x: 252, y: 32, alan: null, derinlik: 1 },
-  },
-};
 
 // ---------- Çizimler ----------
 export function mobilyaDokulari(sahne) {
@@ -100,58 +33,4 @@ export function mobilyaDokulari(sahne) {
     ...kutu(0, 0, 30, 24, "#c89a6a"), [3, 3, 24, 18, "#fff0f4"],
     [9, 7, 4, 2, "#e0607e"], [17, 7, 4, 2, "#e0607e"], [8, 9, 14, 3, "#e0607e"], [10, 12, 10, 2, "#e0607e"], [12, 14, 6, 2, "#e0607e"], [14, 16, 2, 1, "#e0607e"],
   ]);
-}
-
-// Bir yerdeki (büyük ev ya da satın alınan ev) mobilyalar
-export function yerdekiMobilyalar(yer) {
-  if (yer === "ev") return OrtakDurum.veri.mobilyalar || [];
-  return OrtakDurum.veri.evMobilya?.[yer] || [];
-}
-
-// Ev haritasının nesnelerine alınan mobilyaları ekler (ev her açıldığında)
-export function mobilyalariYerlestir(def, evId) {
-  if (def.ad !== "ev" && def.ad !== "evKucuk") return;
-  const kucuk = def.ad === "evKucuk";
-  const alinan = yerdekiMobilyalar(kucuk ? evId : "ev");
-  for (const [id, m] of Object.entries(MOBILYALAR)) {
-    const nesne = kucuk ? m.kucuk : m.nesne;
-    if (nesne && alinan.includes(id)) def.nesneler[id] = nesne;
-    else delete def.nesneler[id];
-  }
-}
-
-function mobilyaAl(sahne, id, yer) {
-  const m = MOBILYALAR[id];
-  if (yerdekiMobilyalar(yer).includes(id)) return UI.bildirim(`${m.ad} zaten orada 🏡`);
-  if (Durum.kayit.para < m.fiyat) { efekt("hata"); return UI.bildirim(`Paran yetmiyor 💸 (${m.fiyat} ₺ lazım)`); }
-  paraEkle(-m.fiyat);
-  if (yer === "ev") OrtakDurum.veri.mobilyalar = [...yerdekiMobilyalar("ev"), id];
-  else OrtakDurum.veri.evMobilya = { ...(OrtakDurum.veri.evMobilya || {}), [yer]: [...yerdekiMobilyalar(yer), id] };
-  aniKaydet("mobilya", m.ad.replace(/\s*\p{Extended_Pictographic}.*$/u, ""));
-  durumKaydet(); Ag.kayitGonder(Durum.kayit); ortakKaydet();
-  efekt("tamam");
-  sahne.ben.ikonGoster("yildiz");
-  UI.bildirim(`${m.ad} ${yer === "ev" ? "eve" : "yeni evinize"} gönderildi 🚚 Gidince göreceksin`);
-}
-
-// ---------- AVM mobilya dükkanı ----------
-export function mobilyaDukkani(sahne) {
-  // Yerler: büyük ev + satın alınan evler
-  const yerler = [["ev", "Evimiz 🏠"], ...(OrtakDurum.veri.evler || []).map((e, i) => [e, `${i + 2}. evimiz 🏡`])];
-  const secenekler = Object.entries(MOBILYALAR).map(([id, m]) => {
-    const uygun = yerler.filter(([y]) => y === "ev" || m.kucuk);
-    const eksik = uygun.filter(([y]) => !yerdekiMobilyalar(y).includes(id));
-    return {
-      yazi: !eksik.length ? `${m.ad} ✓ evde` : `${m.ad} — ${m.fiyat.toLocaleString("tr-TR")} ₺`,
-      fn: () => {
-        if (!eksik.length) return UI.bildirim(`${m.ad} zaten evinizde 🏡`);
-        if (uygun.length === 1) return mobilyaAl(sahne, id, "ev");
-        UI.menuAc(`${m.ad} hangi eve gitsin?`, eksik.map(([y, ad]) => ({ yazi: ad, fn: () => mobilyaAl(sahne, id, y) })));
-      },
-    };
-  });
-  // İş: kasiyer
-  if (Durum.kayit.meslek === "kasiyer") secenekler.unshift({ yazi: "Kasada mesaiye başla 🧾", fn: () => sahne.ozelEylem({ ozel: "mesai", is: "kasiyer" }) });
-  else secenekler.push({ yazi: "Kasiyer olarak işe başvur 📝", fn: () => sahne.ozelEylem({ ozel: "isBasvuru", is: "kasiyer" }) });
-  UI.menuAc("Mobilya dükkanı 🛋️ Aldıkların eve konur", secenekler);
 }

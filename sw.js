@@ -1,11 +1,11 @@
 // Service worker: oyun dosyalarını iPad'e kaydeder, böylece hızlı açılır.
 // Oyunu güncellediğinde SURUM'u değiştir (v2, v3...) ki yeni dosyalar insin.
-const SURUM = "bizim-ev-v59";
+const SURUM = "bizim-ev-v60";
 const DOSYALAR = [
   "./", "./index.html", "./css/stil.css", "./manifest.webmanifest",
   "./kutuphane/phaser.min.js", "./kutuphane/firebase.js",
   "./js/oyun.js", "./js/hareket.js", "./js/magara.js", "./js/grafik/magaraCiz.js", "./js/hikaye.js", "./js/yanGorev.js", "./js/tarlalar.js", "./js/izle.js", "./js/envanter.js", "./js/baliklar.js", "./js/doga.js", "./js/ayarlar.js", "./js/durum.js", "./js/ag.js", "./js/ses.js", "./js/arayuz.js",
-  "./js/grafik/sayfaKarakter.js", "./js/ortakDurum.js", "./js/evcilIslemleri.js", "./js/motor/evcil.js", "./js/dukkanlar.js", "./js/sinema.js", "./js/bebek.js", "./js/emlak.js", "./js/mobilyalar.js", "./js/haritalar/evKucuk.js", "./js/grafik/renk.js", "./js/grafik/limezu.js",
+  "./js/grafik/sayfaKarakter.js", "./js/ortakDurum.js", "./js/evcilIslemleri.js", "./js/motor/evcil.js", "./js/dukkanlar.js", "./js/sinema.js", "./js/bebek.js", "./js/emlak.js", "./js/mobilyalar.js", "./js/dekor.js", "./js/haritalar/evKucuk.js", "./js/grafik/renk.js", "./js/grafik/limezu.js",
   "./js/grafik/evCiz.js", "./js/grafik/sehirCiz.js", "./js/grafik/binaIciCiz.js",
   "./js/grafik/ikonCiz.js", "./js/grafik/yazi.js",
   "./js/motor/haritaSahnesi.js", "./js/motor/karakter.js", "./js/motor/dokunmatik.js", "./js/motor/yolBul.js",

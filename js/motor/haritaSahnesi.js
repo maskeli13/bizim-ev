@@ -40,13 +40,13 @@ import { evcilleriOlustur, evcilleriGuncelle, evcilDokunuldu, hayvanDukkani, par
 import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.js";
-import { evKucuk, EvKucuk } from "../haritalar/evKucuk.js";
-import { mobilyalariYerlestir, mobilyaDukkani } from "../mobilyalar.js";
+import { evKucuk, evUst, EvKucuk } from "../haritalar/evKucuk.js";
+import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani } from "../dekor.js";
 import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe, galeri, magara };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, market, kafe, galeri, magara };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -56,7 +56,9 @@ export class HaritaSahnesi extends Phaser.Scene {
 
   init(veri) {
     this.def = HARITALAR[veri.harita] || ev;
-    if (veri.harita === "evKucuk" && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv;
+    if ((veri.harita === "evKucuk" || veri.harita === "evUst") && Durum.kayit.sonEv) EvKucuk.sonEv = Durum.kayit.sonEv;
+    this.duzen = veri.duzen || null; // evi düzenleme modu (dekor.js)
+    this._duzenAcik = !!veri.duzen;
     this.girisAdi = veri.giris;
     this.baslangicXY = veri.xy;
     this.gecisYapiliyor = false;
@@ -65,7 +67,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   create() {
     Ortak.sahne = this;
     const d = this.def;
-    mobilyalariYerlestir(d, EvKucuk.sonEv); // evde: alınan mobilyalar
+    dekorUygula(this, d); // evlerde: plan, zemin/duvar ve yerleştirilen eşyalar
     this.G = d.plan[0].length;
     this.Y = d.plan.length;
     this.nesneler = d.nesneler;
@@ -114,6 +116,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     kuryeBekleyen(this);
     yanGorevHaritaya(this);
     sevgililerKur(this);
+    dekorKur(this);
 
     // --- Sinema perdesi ---
     if (d.ad === "sinema") sinemaBasla(this); else sinemaBitir();
@@ -175,6 +178,7 @@ export class HaritaSahnesi extends Phaser.Scene {
         let karo = d.karolar[harf];
         let kapi = null;
         if (harf === "X") { kapi = hucre.length > 1 ? hucre.slice(2) : karo?.kapi; if (!karo) karo = { doku: "kaldirim" }; }
+        else if (karo?.kapi) kapi = karo.kapi;
         if (!karo) karo = { doku: "kenar", engel: true };
         if (karo.duvar) {
           const kaynak = this.textures.get(karo.duvar).getSourceImage();
@@ -209,6 +213,7 @@ export class HaritaSahnesi extends Phaser.Scene {
       const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y);
       if (n.ayna) sp.setFlipX(true);
       this.nesneSpritelari[id] = sp;
+      for (const e of n.ekler || []) this.add.image(e.x, e.y, e.doku).setOrigin(0.5, 1).setDepth(e.derinlik ?? e.y).setFlipX(!!e.ayna);
       if (n.ust) this.add.image(n.x, n.y, n.ust).setOrigin(0.5, 1).setDepth(n.ustDerinlik ?? n.y + 1);
       if (n.tabela) { const [t, dx, dy] = n.tabela; this.add.image(n.x + dx, n.y + dy, t).setDepth(n.y + 1); }
       if (n.urunler) { // tezgahın üstüne ürün ikonları
@@ -315,6 +320,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   dokunuldu(x, y) {
     if (this.gecisYapiliyor || this.sinematik) return;
     UI.menuKapat();
+    if (dekorDokunuldu(this, x, y)) return;
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
     if (magaraDokunuldu(this, x, y)) return;
@@ -363,6 +369,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   nesneyeGit(id) {
     const n = this.def.nesneler[id];
     if (n.yonlendir) return this.nesneyeGit(n.yonlendir);
+    if (n.havuzEvi && !evSahibiMi(n.havuzEvi)) return UI.bildirim("Bu havuz villanın 🏝️ Villayı alırsanız yüzebilirsiniz");
     efekt("tik");
 
     // Binaya giriş: kapıya yürü (kapıya basınca içeri girilir)

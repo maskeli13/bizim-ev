@@ -48,7 +48,7 @@ function dokular(sahne) {
 
 // İç mekanda: pencerelerin camından dışarıdaki kar/yağmur görünür
 function pencereHavasi(sahne) {
-  const pencereler = (sahne.def.susler || []).filter((s) => s.doku === "pencere");
+  const pencereler = (sahne.def.susler || []).filter((s) => s.pencere || s.doku === "pencere");
   if (!pencereler.length) return;
   let simdiki = null, parcalar = [];
   const kur = () => {
@@ -59,7 +59,7 @@ function pencereHavasi(sahne) {
     parcalar = [];
     if (hava === "acik") return;
     for (const p of pencereler) {
-      const cx = p.x + 8, cy = p.y + 3, cw = 24, ch = 25; // camın perdeler arası
+      const [cx, cy, cw, ch] = p.cam || [p.x + 8, p.y + 3, 24, 25]; // camın perdeler arası
       const maske = sahne.make.graphics({ add: false }).fillRect(cx, cy, cw, ch);
       const kar = hava === "kar";
       const ton = sahne.add.rectangle(cx, cy, cw, ch, kar ? 0xc8d4e4 : 0x3a4a6a, kar ? 0.55 : 0.55).setOrigin(0).setDepth(1);

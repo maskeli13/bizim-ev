@@ -6,6 +6,7 @@
 //  - Kitaplık: rafta kitaplar, birini seç ve oku
 //  Kapatınca karakter eşyayı normal kullanmaya devam eder (etkisi oradan gelir).
 // ============================================================
+import { esyaVarMi } from "./dekor.js";
 import { durumKaydet } from "./durum.js";
 import { OrtakDurum, ortakKaydet } from "./ortakDurum.js";
 import { efekt } from "./ses.js";
@@ -24,7 +25,7 @@ const VARSAYILAN_BALIKLAR = [
   { id: "melek", ad: "Melek balığı", renk: 0xf0e0a0, seviye: 1 },
 ];
 const akvaryumListesi = () => (OrtakDurum.veri.akvaryum ||= []);
-const akvaryumVarMi = () => (OrtakDurum.veri.mobilyalar || []).includes("akvaryum") || Object.values(OrtakDurum.veri.evMobilya || {}).some((l) => l.includes("akvaryum"));
+const akvaryumVarMi = () => esyaVarMi("akvaryum");
 
 // Çantadaki balığa "Akvaryuma koy" seçeneği
 turEylemi("balik", (esyaId) => {

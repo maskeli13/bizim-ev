@@ -35,7 +35,10 @@ doldur(52, 49, 10, 5, "w");
 // Güney: mağaraya giden patika (yoldan), yanında demirci
 doldur(41, 71, 10, 1, "p"); doldur(50, 70, 1, 1, "p");
 // Güneyde ikinci küçük gölet
-doldur(14, 62, 7, 4, "w");
+doldur(4, 71, 8, 3, "w");
+// Güneydeki pahalı evlerin önündeki patikalar (iki katlılar ve villalar)
+doldur(1, 69, 36, 1, "p"); doldur(53, 69, 26, 1, "p");
+doldur(51, 71, 3, 1, "p"); doldur(53, 70, 1, 1, "p");
 // Balıkçı Rıza'nın tezgahına kaldırımdan patika, oradan göle
 doldur(45, 47, 1, 3, "p"); doldur(45, 50, 7, 1, "p");
 doldur(10, 50, 30, 1, "p");
@@ -63,10 +66,16 @@ const BINALAR = [
 const EV_KAPISI = { binaKucukEv1: 5, binaKucukEv2: 5, binaKucukEv3: 2, binaKucukEv4: 5 };
 const SATILIK = [[1, "binaKucukEv1"], [10, "binaKucukEv3"], [19, "binaKucukEv2"], [28, "binaKucukEv4"],
   [42, "binaKucukEv2"], [51, "binaKucukEv4"], [60, "binaKucukEv1"], [69, "binaKucukEv3"]];
+// Fiyat evin tipine göre: 0-1 stüdyo, 2-4 küçük, 5-7 geniş (evKucuk.js)
+const SATILIK_FIYAT = [2500, 2800, 4000, 4200, 4500, 6000, 6500, 7000];
 SATILIK.forEach(([sol, doku], i) => {
-  const fiyat = 3000 + ((i * 7) % 5) * 750;
-  BINALAR.push({ id: `satilik${i}`, doku, w: 8, h: 10, sol, alt: 34, kapiSutun: EV_KAPISI[doku], kapi: `evKucuk:kapi:satilik${i}`, ozel: "satilikEv", fiyat, satilik: true });
+  BINALAR.push({ id: `satilik${i}`, doku, w: 8, h: 10, sol, alt: 34, kapiSutun: EV_KAPISI[doku], kapi: `evKucuk:kapi:satilik${i}`, ozel: "satilikEv", fiyat: SATILIK_FIYAT[i], satilik: true });
 });
+// Güneydeki pahalı evler: iki katlılar ve havuzlu villalar
+for (const [id, doku, w, h, sol, kapiSutun, fiyat] of [
+  ["ikikat1", "binaIkiKat1", 13, 10, 2, 10, 12000], ["villa1", "binaVilla1", 14, 9, 17, 5, 25000],
+  ["ikikat2", "binaIkiKat2", 10, 10, 55, 7, 14000], ["villa2", "binaVilla2", 14, 9, 65, 5, 30000],
+]) BINALAR.push({ id, doku, w, h, sol, alt: 66, kapiSutun, kapi: `evKucuk:kapi:${id}`, ozel: "satilikEv", fiyat, satilik: true });
 
 const nesneler = {};
 const girisler = {};
@@ -86,11 +95,22 @@ for (const b of BINALAR) {
     ozel: b.ozel, dukkan: b.dukkan,
     tabela: b.tabela,
   };
-  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: x - 44, y: y + 14, alan: null, yonlendir: b.id, tabela: ["tabelaSatilik", 0, -19], satilikTabelasi: b.id };
+  if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: b.alt === 66 ? b.sol * 16 + 14 : x - 44, y: y + 14, alan: null, yonlendir: b.id, tabela: ["tabelaSatilik", 0, -19], satilikTabelasi: b.id };
   if (b.kapi) {
     for (const s of kapiSutunlari) plan[b.alt - 1][s] = "X:" + b.kapi;
     girisler[`${b.id}Kapisi`] = { kare: [kapiSutunlari[0], b.alt], yon: "on" };
   }
+}
+
+for (const b of BINALAR) if (b.alt === 66) doldur(b.sol + b.kapiSutun, 66, 1, 3, "p");
+// Villaların havuzu (kapının sağında): serinlemek için 🏊
+for (const [id, sol] of [["villa1", 24], ["villa2", 72]]) {
+  nesneler[id + "Havuz"] = {
+    doku: "havuz", x: sol * 16 + 48, y: 69 * 16, alan: [sol, 66, 6, 3], derinlik: 66 * 16 - 8, havuzEvi: id,
+    yerler: [{ kare: [sol + 1, 65], yon: "on", poz: [sol * 16 + 30, 67 * 16 + 14], derinlik: 67 * 16 + 30 }, { kare: [sol + 4, 65], yon: "on", poz: [sol * 16 + 62, 67 * 16 + 14], derinlik: 67 * 16 + 30 }],
+    eylem: { ad: "Havuzda yüz", sure: 6000, ikon: "kalp", ses: "su", etki: { mutluluk: 25, enerji: -5 } },
+    birlikte: { sevgi: 15 },
+  };
 }
 
 // --- Süsler: ağaçlar, lambalar, banklar, çiçekler, çeşme, arabalar ---
@@ -154,7 +174,7 @@ const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 
 for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5], [2, 56, 34, 18, 26], [42, 56, 36, 18, 22]]) {
   for (let i = 0; i < adet; i++) {
     const s = s0 + Math.floor(rnd() * w), r = r0 + Math.floor(rnd() * h);
-    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r) && !tarlaYakin(s, r) && !(s >= 39 && s <= 55 && r >= 63 && r <= 74)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
+    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r) && !tarlaYakin(s, r) && !(s >= 39 && s <= 55 && r >= 63 && r <= 74) && !(r >= 50 && r <= 70 && (s <= 36 || s >= 53))) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
   }
 }
 for (const [s, r] of [[46, 11], [58, 11], [72, 11]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });

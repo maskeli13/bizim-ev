@@ -78,7 +78,8 @@ export function gunIsigiKur(sahne) {
     }
   }
   // İçeride pencereler: gece dışarısı lacivert görünsün
-  const pencereler = dis ? [] : sahne.children.list.filter((o) => o.texture?.key === "pencere");
+  const pencereDokulari = new Set((sahne.def.susler || []).filter((s) => s.pencere || s.doku === "pencere").map((s) => s.doku));
+  const pencereler = dis ? [] : sahne.children.list.filter((o) => pencereDokulari.has(o.texture?.key));
   const uygula = () => {
     const d = isikDurumu();
     for (const p of pencereler) d.gece ? p.setTint(0x4a4a9a) : d.lambalar ? p.setTint(0xffb08a) : p.clearTint();

@@ -36,7 +36,7 @@
 - ⚙️ menüsü: müzik ve efekt sesi, tam ekran, karakter değiştirme
 - Online senkron (Firebase). Firebase ayarlanmadıysa "yerel mod": evde sevgilini bilgisayar oynatır
 
-**Maliyet:** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Karakterler, ağaçlar, çimen, gölet ve evler [LimeZu](https://limezu.itch.io) paketlerinden (Modern Farm + Character Generator); geri kalan eşyalar şimdilik kodla çiziliyor.
+**Maliyet:** Phaser (oyun motoru) ve Firebase'in ücretsiz planı yetiyor. Karakterler, ağaçlar, çimen, gölet ve evler [LimeZu](https://limezu.itch.io) paketlerinden (Modern Farm + Character Generator + Modern Interiors ücretsiz sürümü); geri kalan eşyalar kodla çiziliyor. Modern Interiors'ın ücretsiz sürümü ticari olmayan kullanım içindir.
 
 **Lisans notu:** LimeZu paketleri oyunda kullanılabilir ama paketin kendisi başkasına dağıtılamaz. Bu yüzden depoda paketin tamamı değil, sadece oyunda kullanılan kesilmiş parçalar var (`varliklar/`). Kredi: LimeZu.
 
@@ -51,6 +51,7 @@
 | `js/haritalar/sehir.js` | Şehir: yollar, binalar, ağaçlar, NPC lafları |
 | `js/haritalar/binalar.js` | AVM, sinema ve dişçinin içi |
 | `js/grafik/sayfaKarakter.js` | LimeZu karakter sayfaları: animasyon kareleri, gardırop renk boyama, NPC'ler |
+| `js/dekor.js` | Ev eşyaları kataloğu, 🛠️ serbest yerleştirme, ev görünümü (zemin/duvar/pencere/ışık/halı), AVM mobilya dükkanı |
 | `js/grafik/limezu.js` | `varliklar/limezu/` görsellerini yükler, kodla çizilenlerin yerine koyar |
 | `varliklar/karakterler/` | Tarık (`oyuncu1.png`) ve Ela (`oyuncu2.png`) karakter sayfaları |
 | `varliklar/limezu/` | Paketten kesilmiş ağaç, çimen, gölet, ev görselleri |
