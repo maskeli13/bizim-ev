@@ -113,7 +113,7 @@ function dinamikHarita(ad, tipBul) {
       if (k.merdiven != null) {
         this.girisler.merdiven = { kare: [k.merdiven, 5], yon: "on" };
         if (!k.kapiKare) this.girisler.kapi = this.girisler.merdiven;
-        this.susler.push({ doku: "i_merdiven", x: k.merdiven * 16 + 16, y: 5 * 16 + 2, alt: true, derinlik: -4 });
+        this.susler.push({ doku: "merdivenAhsap", x: k.merdiven * 16 + 16, y: 5 * 16 + 6, alt: true, derinlik: -4 });
       }
       this.nesneler = {};
       return t;

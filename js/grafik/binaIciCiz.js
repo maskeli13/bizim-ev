@@ -8,6 +8,29 @@ import { yaziDokusu } from "./yazi.js";
 export function binaIciDokulari(sahne) {
   const S = (ad, w, h, l) => sekillerdenDoku(sahne, ad, w, h, l);
 
+  // Ahşap merdiven (iki katlı evler): yukarıdaki kata açılan karanlık boşluk, basamaklar, korkuluk
+  if (!sahne.textures.exists("merdivenAhsap")) {
+    const d = sahne.textures.createCanvas("merdivenAhsap", 40, 56), c = d.context;
+    const r = (x, y, w, h, renk) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
+    r(4, 0, 32, 12, KONTUR); r(6, 2, 28, 10, "#1d1410"); r(6, 2, 28, 2, "#2e2018"); // üst kat boşluğu
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const y = 12 + i * 5, ic = Math.round(4 - i * 0.4), x0 = 6 - ic + 0, w = 28 + ic * 2;
+      r(x0, y, w, 5, KONTUR);
+      r(x0 + 1, y, w - 2, 2, i % 2 ? "#d49a64" : "#c8925e"); // basamak üstü
+      r(x0 + 1, y + 2, w - 2, 3, "#8b5a3c"); // basamak yüzü
+      r(x0 + 1, y + 2, w - 2, 1, "#6e4630");
+    }
+    // korkuluklar
+    for (const [x, yon] of [[1, 1], [36, -1]]) {
+      r(x, 6, 3, 50, KONTUR); r(x + 1, 7, 1, 48, "#7a4a2e");
+      for (let y = 10; y < 54; y += 6) r(x + (yon > 0 ? 3 : -2), y, 2, 4, "#6e4630");
+      r(x - 1, 4, 5, 3, KONTUR); r(x, 5, 3, 1, "#b07a4e");
+    }
+    r(0, 54, 40, 2, "#00000030");
+    d.refresh();
+  }
+
   // Zeminler
   S("mermer", 16, 16, [[0, 0, 16, 16, "#ecebf2"], [0, 0, 16, 1, "#d6d4e0"], [0, 0, 1, 16, "#d6d4e0"], [4, 5, 5, 1, "#f8f8fc"], [10, 11, 3, 1, "#dcdae6"]]);
   S("sinemaHali", 16, 16, [[0, 0, 16, 16, "#7a1f2e"], [3, 3, 2, 2, "#9a2f3e"], [11, 11, 2, 2, "#9a2f3e"], [11, 3, 1, 1, "#ffd23f"], [3, 11, 1, 1, "#ffd23f"]]);

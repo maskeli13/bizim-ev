@@ -536,7 +536,7 @@ function konabilirMi(sahne, kayit, u, s, r, haric) {
   const c = KATALOG[u], def = sahne.def;
   if (c.tur === "duvar") {
     for (let x = s; x < s + c.w; x++) if (!"Dd".includes(def.plan[2]?.[x] || "")) return false;
-    const merd = def.susler.find((t) => t.doku === "i_merdiven");
+    const merd = def.susler.find((t) => t.doku === "i_merdiven" || t.doku === "merdivenAhsap");
     if (merd && s + c.w > Math.floor(merd.x / K) - 1 && s <= Math.floor(merd.x / K)) return false;
     const pencereUstu = def.susler.some((t) => {
       if (!t.pencere) return false;
