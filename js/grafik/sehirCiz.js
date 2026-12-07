@@ -104,6 +104,38 @@ export function sehirDokulari(sahne) {
   S("sokakLambasi", 12, 48, [[3, 0, 6, 8, KONTUR], [4, 1, 4, 6, "#ffe680"], [5, 8, 2, 36, KONTUR], [2, 44, 8, 4, KONTUR], [0, 8, 12, 2, KONTUR]]);
   S("bank", 36, 22, [...kutu(0, 0, 36, 7, "#a8704c"), ...kutu(0, 8, 36, 6, "#c08050"), [2, 14, 3, 8, KONTUR], [31, 14, 3, 8, KONTUR]]);
   S("cop", 14, 20, [...kutu(0, 3, 14, 17, "#4caf50"), ...kutu(0, 0, 14, 5, "#3f8f3f"), [4, 8, 6, 1, "#3f8f3f"], [4, 12, 6, 1, "#3f8f3f"]]);
+  // ---------- Güney mahallesi ve sokak detayları ----------
+  S("salincak", 48, 40, [[2, 2, 3, 38, KONTUR], [43, 2, 3, 38, KONTUR], [3, 3, 1, 36, "#e8453c"], [44, 3, 1, 36, "#e8453c"], [0, 0, 48, 4, KONTUR], [1, 1, 46, 2, "#e8453c"],
+    [10, 4, 1, 24, "#8a8d9a"], [19, 4, 1, 24, "#8a8d9a"], [29, 4, 1, 24, "#8a8d9a"], [38, 4, 1, 24, "#8a8d9a"],
+    ...kutu(8, 27, 14, 4, "#3f7fd9"), ...kutu(27, 27, 14, 4, "#ffd23f"), [0, 37, 48, 3, "rgba(0,0,0,0.15)"]]);
+  S("kaydirak", 44, 40, [...kutu(2, 6, 12, 32, "#ff8f40"), ...Array.from({ length: 5 }, (_, i) => [4, 10 + i * 6, 8, 2, "#ffd23f"]), ...kutu(0, 2, 16, 6, "#e8453c"),
+    [14, 6, 6, 4, KONTUR], [16, 10, 6, 4, KONTUR], [20, 14, 6, 4, KONTUR], [24, 18, 6, 4, KONTUR], [28, 22, 6, 4, KONTUR], [32, 26, 6, 4, KONTUR], [36, 30, 8, 4, KONTUR],
+    [15, 7, 5, 2, "#5fb8ff"], [17, 11, 5, 2, "#5fb8ff"], [21, 15, 5, 2, "#5fb8ff"], [25, 19, 5, 2, "#5fb8ff"], [29, 23, 5, 2, "#5fb8ff"], [33, 27, 5, 2, "#5fb8ff"], [37, 31, 6, 2, "#5fb8ff"]]);
+  S("tahterevalli", 52, 18, [[2, 2, 48, 4, KONTUR], [3, 3, 46, 2, "#3fa86a"], ...kutu(22, 6, 8, 10, "#8a8d9a"), ...kutu(0, 0, 8, 6, "#e8453c"), ...kutu(44, 0, 8, 6, "#3f7fd9")]);
+  S("otobusDuragi", 48, 44, [...kutu(0, 0, 48, 6, "#3f7fd9"), [2, 6, 2, 34, KONTUR], [44, 6, 2, 34, KONTUR], [4, 8, 40, 22, "rgba(191,227,255,0.5)"], [4, 8, 40, 1, KONTUR],
+    [6, 10, 10, 14, "#ffffff"], [7, 12, 8, 2, "#e8453c"], [7, 16, 8, 1, "#8a8d9a"], [7, 19, 6, 1, "#8a8d9a"], ...kutu(12, 30, 26, 5, "#a8704c"), [14, 35, 2, 6, KONTUR], [34, 35, 2, 6, KONTUR],
+    [40, 0, 8, 8, "#ffd23f"], [42, 2, 4, 4, "#3a3a50"]]);
+  S("trafikLambasi", 10, 40, [...kutu(1, 0, 8, 22, "#2b2b35"), [3, 2, 4, 4, "#e8453c"], [3, 8, 4, 4, "#5a4a1a"], [3, 14, 4, 4, "#1a4a2a"], [4, 22, 2, 16, KONTUR], [2, 37, 6, 3, KONTUR]]);
+  S("trafikLambasiYesil", 10, 40, [...kutu(1, 0, 8, 22, "#2b2b35"), [3, 2, 4, 4, "#4a1a1a"], [3, 8, 4, 4, "#5a4a1a"], [3, 14, 4, 4, "#5fe07a"], [4, 22, 2, 16, KONTUR], [2, 37, 6, 3, KONTUR]]);
+  S("yanginMuslugu", 10, 14, [...kutu(2, 2, 6, 12, "#e8453c"), ...kutu(0, 5, 10, 3, "#c83a3a"), [3, 0, 4, 3, KONTUR], [3, 3, 1, 8, "#ff8a80"]]);
+  S("buyukSaksi", 16, 22, [[4, 0, 8, 6, "#3fa86a"], [1, 3, 14, 8, "#3fa86a"], [3, 1, 3, 3, "#ff6b8b"], [10, 2, 3, 3, "#ffd23f"], [6, 5, 3, 3, "#ff8fb1"], ...kutu(2, 10, 12, 12, "#c87a4a"), [3, 11, 10, 2, "#e09a6a"]]);
+  S("yonTabelasi", 30, 34, [[13, 6, 3, 28, KONTUR], ...kutu(0, 2, 18, 7, "#3fa86a"), [18, 3, 3, 5, "#3fa86a"], ...kutu(10, 10, 20, 7, "#3f7fd9"), [7, 11, 3, 5, "#3f7fd9"], [3, 4, 10, 2, "#ffffff"], [14, 12, 12, 2, "#ffffff"]]);
+  S("pazarTezgahi", 48, 40, [...kutu(0, 0, 48, 10, "#ffffff"), ...[0, 1, 2, 3, 4, 5].map((i) => [i * 8, 1, 4, 8, "#e8453c"]), [3, 10, 2, 16, "#8a5a3a"], [43, 10, 2, 16, "#8a5a3a"],
+    ...kutu(0, 24, 48, 16, "#a8704c"), [2, 26, 44, 2, "#c89060"], ...kutu(2, 18, 44, 8, "#d8b080", false)]);
+  S("futbolSahasi", 192, 112, [[0, 0, 192, 112, "#4fa84a"], ...Array.from({ length: 6 }, (_, i) => [i * 32, 0, 16, 112, "#58b553"]),
+    [4, 4, 184, 2, "#ffffff"], [4, 106, 184, 2, "#ffffff"], [4, 4, 2, 104, "#ffffff"], [186, 4, 2, 104, "#ffffff"], [95, 4, 2, 104, "#ffffff"],
+    [4, 34, 26, 2, "#ffffff"], [4, 76, 26, 2, "#ffffff"], [28, 34, 2, 44, "#ffffff"], [162, 34, 26, 2, "#ffffff"], [162, 76, 26, 2, "#ffffff"], [162, 34, 2, 44, "#ffffff"],
+    [94, 54, 4, 4, "#ffffff"], [0, 44, 4, 24, "#f4f4f4"], [188, 44, 4, 24, "#f4f4f4"]]);
+  cizimDokusu(sahne, "futbolCember", 36, 36, (r, ctx) => { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(18, 18, 16, 0, Math.PI * 2); ctx.stroke(); });
+  S("kale", 14, 34, [[0, 0, 14, 34, "rgba(255,255,255,0.3)"], [0, 0, 14, 2, "#ffffff"], [0, 32, 14, 2, "#ffffff"], [0, 0, 2, 34, "#ffffff"],
+    ...Array.from({ length: 5 }, (_, i) => [2, 5 + i * 6, 12, 1, "rgba(255,255,255,0.6)"])]);
+  S("futbolTopu", 8, 8, [[2, 0, 4, 8, KONTUR], [0, 2, 8, 4, KONTUR], [1, 1, 6, 6, KONTUR], [2, 1, 4, 6, "#ffffff"], [1, 2, 6, 4, "#ffffff"], [3, 3, 2, 2, KONTUR]]);
+  S("ray", 16, 16, [[0, 0, 16, 16, "#9a8a7a"], [3, 1, 2, 1, "#b0a090"], [11, 9, 2, 1, "#7a6a5a"], [0, 2, 16, 3, "#6e4630"], [0, 11, 16, 3, "#6e4630"],
+    [2, 0, 3, 16, "#5a3a22"], [10, 0, 3, 16, "#5a3a22"], [0, 4, 16, 2, "#c8ccd4"], [0, 10, 16, 2, "#c8ccd4"], [0, 6, 16, 1, "#6a6d7a"], [0, 12, 16, 1, "#6a6d7a"]]);
+  S("lokomotif", 72, 40, [...kutu(4, 8, 56, 26, "#c83a3a"), ...kutu(44, 0, 22, 34, "#c83a3a"), [47, 4, 16, 10, "#bfe3ff"], [6, 10, 36, 3, "#ffd23f"],
+    ...kutu(14, 0, 8, 10, "#2b2b35"), [60, 22, 12, 12, "#2b2b35"], ...[10, 26, 42, 56].flatMap((x) => [...kutu(x - 6, 30, 12, 10, "#2b2b35"), [x - 1, 34, 2, 2, "#c8ccd4"]])]);
+  S("vagon", 64, 40, [...kutu(0, 4, 64, 30, "#3f7fd9"), [0, 4, 64, 3, "#2b5aa0"], ...[6, 22, 38, 52].map((x) => [x, 11, 10, 10, "#bfe3ff"]), [2, 24, 60, 3, "#ffd23f"],
+    ...[10, 54].flatMap((x) => [...kutu(x - 6, 30, 12, 10, "#2b2b35"), [x - 1, 34, 2, 2, "#c8ccd4"]])]);
   S("cicekTarhi", 32, 16, [...kutu(0, 6, 32, 10, "#9b6440"), [2, 2, 4, 5, "#ff6b8b"], [8, 0, 4, 6, "#ffd23f"], [14, 2, 4, 5, "#ff8fb1"], [20, 1, 4, 6, "#8a5fd0"], [26, 2, 4, 5, "#ff6b8b"], [1, 5, 30, 2, "#4caf50"]]);
   cizimDokusu(sahne, "cesme", 64, 48, (r) => {
     r(2, 22, 60, 24, KONTUR); r(3, 23, 58, 22, "#c8c8d4"); r(5, 25, 54, 14, "#5fb8ff"); r(8, 28, 14, 2, "#bfe3ff"); r(36, 33, 14, 2, "#bfe3ff");
@@ -264,7 +296,8 @@ export function sehirDokulari(sahne) {
   yaziDokusu(sahne, "tabelaGaleri", "GALERİ", "#ffffff", "#2a3a6a");
   yaziDokusu(sahne, "tabelaBahce", "BAHÇEMİZ", "#ffffff", "#4a7a2a");
   for (const [ad, yazi, golge] of [["kutuphane", "KÜTÜPHANE", "#5a4630"], ["firin", "FIRIN", "#3a2010"], ["spor", "SPOR SALONU", "#7a3a10"],
-    ["restoran", "RESTORAN", "#3a1a20"], ["muze", "MÜZE", "#5a5040"], ["sera", "SERA", "#2a5a3a"], ["lunapark", "LUNAPARK", "#7a1a20"], ["dondurma", "DONDURMA", "#8a2a50"]])
+    ["restoran", "RESTORAN", "#3a1a20"], ["muze", "MÜZE", "#5a5040"], ["sera", "SERA", "#2a5a3a"], ["lunapark", "LUNAPARK", "#7a1a20"], ["dondurma", "DONDURMA", "#8a2a50"],
+    ["okul", "OKUL", "#7a3a20"], ["hastane", "HASTANE", "#2a4a8a"], ["pastane", "PASTANE", "#8a2a5a"], ["itfaiye", "İTFAİYE", "#8a1a1a"], ["istasyon", "GAR", "#3a2a1a"]])
   {
     // Okunsun diye yazının arkasına koyu bir levha
     const y = yaziDokusu(sahne, `_yazi_${ad}`, yazi, "#ffffff", null).getSourceImage();

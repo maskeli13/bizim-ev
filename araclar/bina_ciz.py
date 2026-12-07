@@ -325,4 +325,77 @@ c.cam_kapi(67, 62, 26, 30)
 for x in (20, 46, 112, 138): c.dikdortgen(x, 22, x + 3, 26, (255, 214, 63, 255))
 c.temel(2, 158)
 c.kaydet("binaGaleri")
+
+# ================= GÜNEY MAHALLESİ =================
+# ---------- OKUL (176x112, kapı ortada 75..101) ----------
+c = Cizim(176, 112)
+c.duz_duvar(4, 30, 172, 106, (240, 200, 150, 255), (226, 184, 132, 255), 8)
+c.kutu(0, 22, 176, 32, (176, 72, 60, 255)); c.dikdortgen(1, 23, 175, 25, (210, 110, 96, 255))
+c.kutu(64, 2, 112, 26, (176, 72, 60, 255)); c.dikdortgen(65, 3, 111, 5, (210, 110, 96, 255))
+c.d.ellipse([78, 6, 98, 24], fill=KONTUR); c.d.ellipse([80, 8, 96, 22], fill=(250, 250, 250, 255))
+c.dikdortgen(87, 10, 89, 16, KONTUR); c.dikdortgen(88, 15, 93, 17, KONTUR)  # saat
+for x in (12, 36, 120, 144):
+    c.cam(x, 40, x + 20, 62, 10, cerceve=(80, 110, 160, 255)); c.cam(x, 72, x + 20, 94, 10, cerceve=(80, 110, 160, 255))
+c.kutu(70, 40, 106, 66, (60, 120, 70, 255)); c.dikdortgen(72, 42, 104, 64, (50, 100, 60, 255))
+for i, y in enumerate((48, 54)): c.dikdortgen(76, y, 98 - i * 8, y + 1, (240, 240, 240, 255))  # karatahta yazısı
+c.cam_kapi(75, 72)
+c.dikdortgen(166, 4, 168, 40, (160, 160, 176, 255)); c.kutu(150, 4, 167, 14, (232, 69, 60, 255)); c.dikdortgen(151, 8, 166, 10, (250, 250, 250, 255))  # bayrak direği
+c.temel(4, 172)
+c.kaydet("binaOkul")
+
+# ---------- HASTANE (160x128, kapı ortada 67..93) ----------
+c = Cizim(160, 128)
+c.duz_duvar(4, 22, 156, 122, (246, 248, 252, 255), (228, 234, 242, 255), 10)
+c.kutu(0, 14, 160, 24, (70, 130, 200, 255)); c.dikdortgen(1, 15, 159, 17, (120, 176, 230, 255))
+for y in (32, 60):
+    for x in (12, 38, 100, 126): c.cam(x, y, x + 22, y + 20, 11, cerceve=(90, 110, 140, 255))
+c.kutu(62, 28, 98, 56, (255, 255, 255, 255)); c.dikdortgen(75, 32, 85, 52, (224, 64, 64, 255)); c.dikdortgen(66, 37, 94, 47, (224, 64, 64, 255))
+c.kutu(54, 84, 106, 92, (70, 130, 200, 255)); c.dikdortgen(55, 85, 105, 87, (120, 176, 230, 255))
+c.cam_kapi(67, 92)
+for x in (12, 38, 100, 126): c.cam(x, 90, x + 22, 110, 11, cerceve=(90, 110, 140, 255))
+c.temel(4, 156)
+c.kaydet("binaHastane")
+
+# ---------- İTFAİYE (144x112, kapı: sağdaki kapı 108..134) ----------
+c = Cizim(144, 112)
+c.kutu(2, 26, 142, 112, None); c.doku(3, 27, 141, 111, renk_kaydir(tugla_d, 0.0, 1.2, 0.85))
+c.kutu(0, 18, 144, 28, (200, 50, 44, 255)); c.dikdortgen(1, 19, 143, 21, (240, 100, 90, 255))
+c.kutu(36, 2, 108, 22, (200, 50, 44, 255)); c.dikdortgen(37, 3, 107, 5, (240, 100, 90, 255))
+for x in range(40, 104, 10): c.dikdortgen(x, 10, x + 6, 14, (255, 214, 63, 255))
+for x0 in (8, 56):  # iki büyük garaj kapısı
+    c.kutu(x0, 50, x0 + 44, 106, (230, 230, 236, 255))
+    for y in range(54, 104, 7): c.dikdortgen(x0 + 2, y, x0 + 42, y + 1, (190, 190, 204, 255))
+    c.cam(x0 + 4, 56, x0 + 40, 68, 9, cerceve=(120, 120, 140, 255))
+c.kutu(106, 44, 136, 52, (200, 50, 44, 255))
+c.yapistir(TAHTA_KAPI, 108, 76); c.cam(108, 54, 134, 70, cerceve=(120, 120, 140, 255))
+c.kutu(118, 34, 126, 42, (255, 214, 63, 255))
+c.temel(2, 142)
+c.kaydet("binaItfaiye")
+
+# ---------- TREN İSTASYONU (192x112, kapı ortada 83..109) ----------
+c = Cizim(192, 112)
+c.duz_duvar(10, 40, 182, 106, (236, 226, 206, 255), (222, 208, 184, 255), 8)
+ucgen(c, 6, 186, 42, 12, (120, 72, 52, 255))
+c.kutu(70, 4, 122, 40, (236, 226, 206, 255))
+c.d.ellipse([84, 10, 108, 34], fill=KONTUR); c.d.ellipse([86, 12, 106, 32], fill=(255, 250, 230, 255))
+c.dikdortgen(95, 15, 97, 23, KONTUR); c.dikdortgen(96, 22, 102, 24, KONTUR)
+for x in (18, 46, 128, 156): isikli_cam(c, x, 52, x + 18, 92, (120, 72, 52, 255), kemer=True)
+c.kutu(76, 52, 116, 62, (40, 70, 120, 255)); c.dikdortgen(78, 54, 114, 56, (80, 120, 180, 255))
+c.cam_kapi(83, 70)
+for x in (66, 120): c.yapistir(ac(IN, "saksiAgac2"), x, 106 - 23)
+c.temel(10, 182)
+c.kaydet("binaIstasyon")
+
+# ---------- KAFE-PASTANE (köşe dükkan, 112x96, kapı ortada) ----------
+c = Cizim(112, 96)
+c.duz_duvar(2, 22, 110, 96, (250, 220, 230, 255), (236, 200, 214, 255), 7)
+c.kutu(0, 14, 112, 24, (200, 90, 140, 255)); c.dikdortgen(1, 15, 111, 17, (240, 140, 180, 255))
+tente(c, 2, 110, 36, "tezgahPembe")
+c.cam(8, 60, 40, 88); c.cam(72, 60, 104, 88)
+for i, col in enumerate([(255, 200, 220, 255), (250, 240, 200, 255), (200, 140, 100, 255)]):
+    c.kutu(12 + i * 9, 76, 19 + i * 9, 84, col); c.kutu(76 + i * 9, 76, 83 + i * 9, 84, col)
+c.cam_kapi(43, 60)
+c.temel(2, 110)
+c.kaydet("binaPastane")
+
 print("tamam")

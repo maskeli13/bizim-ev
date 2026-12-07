@@ -50,6 +50,7 @@ import { aktiviteMenusu, aktiviteleriKur } from "../aktiviteler.js";
 import { agaclariKur, agacDokunuldu } from "../agaclar.js";
 import { restoran, spor } from "../haritalar/mekanlar.js";
 import { mekanKur, restoranSiparis, restoranBar } from "../mekanlar.js";
+import { trafikKur } from "../trafik.js";
 import { avmOzel, yemekKatiOtur, kuaforMenusu, hediyeSecenekleri, hediyeMi, hediyeVer, hediyeEfekti } from "../avm.js";
 
 export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, evUst, evCati, market, kafe, galeri, magara, restoran, spor };
@@ -141,6 +142,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     aktiviteleriKur(this);
     agaclariKur(this);
     mekanKur(this);
+    trafikKur(this);
     disGorunumUygula(this);
     magaraKur(this);
 
@@ -468,6 +470,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "aktivite") return aktiviteMenusu(this, n);
     if (n.ozel === "restoranBar") return restoranBar(this);
     if (n.ozel === "avm") return avmOzel(this, n);
+    if (n.ozel === "pazar") return marketMenusu(this, n.reyon);
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "ciftci") return ciftciDukkani(this);

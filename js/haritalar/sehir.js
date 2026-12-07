@@ -10,7 +10,7 @@
 
 import { tarlaBul } from "../tarlalar.js";
 
-const G = 150, Y = 110; // büyük şehir: doğuda lunapark + sahil, güneyde orman ve büyük göl
+const G = 150, Y = 140; // büyük şehir: doğuda lunapark + sahil, güneyde orman, göl ve yeni mahalle (okul, hastane, istasyon, pazar)
 const KARA = 132; // bu sütundan sonrası kumsal ve deniz
 const plan = Array.from({ length: Y }, () => Array(G).fill("g"));
 const doldur = (s, r, w, h, harf) => {
@@ -21,8 +21,8 @@ const doldur = (s, r, w, h, harf) => {
 doldur(KARA, 0, 6, Y, "q"); doldur(KARA + 6, 0, G - KARA - 6, Y, "d");
 
 // --- Yollar ---
-const YATAY = [22, 44, 88];
-const DIKEY = [[38, 0, Y], [108, 21, 70]]; // [sütun, başlangıç satırı, uzunluk]
+const YATAY = [22, 44, 88, 118];
+const DIKEY = [[38, 0, Y], [108, 21, 99]]; // [sütun, başlangıç satırı, uzunluk]
 for (const r of YATAY) { doldur(0, r - 1, KARA, 1, "k"); doldur(0, r, KARA, 2, "y"); doldur(0, r + 2, KARA, 1, "k"); }
 for (const [v, r0, n] of DIKEY) { doldur(v - 1, r0, 1, n, "k"); doldur(v, r0, 2, n, "y"); doldur(v + 2, r0, 1, n, "k"); }
 for (const r of YATAY) for (let x = 0; x < KARA; x += 2) if (!DIKEY.some(([v, r0, n]) => x >= v - 2 && x <= v + 3 && r >= r0 && r < r0 + n)) plan[r][x] = "-";
@@ -34,6 +34,13 @@ for (const [v, r0, n] of DIKEY) for (const r of YATAY) {
   if (r - 4 >= r0) doldur(v, r - 4, 2, 2, '"');
   if (r + 4 < r0 + n) doldur(v, r + 4, 2, 2, '"');
 }
+
+// --- Tren yolu (en güneyde); demiryolu geçidinde yol devam eder ---
+for (let x = 0; x < KARA; x++) if (plan[134][x] === "g") { plan[134][x] = "r"; plan[135][x] = "r"; }
+// Güney mahallesi: istasyon/pazar/evlerin önündeki patika
+doldur(1, 131, 36, 1, "p"); doldur(41, 131, KARA - 42, 1, "p");
+// Oyun parkı ve futbol sahası patikası
+doldur(62, 116, 30, 1, "p");
 
 // --- Park (sol üst) ---
 doldur(20, 4, 15, 15, "g");
@@ -88,6 +95,17 @@ for (const [id, doku, w, h, sol, alt, tabelaY, baca] of [
   ["muze", "binaMuze", 12, 8, 17, 66, -86], ["sera", "binaSera", 9, 6, 58, 66, -64],
   ["lunapark", "binaDonmeDolap", 9, 10, 86, 20, -16], ["fener", "binaFener", 4, 9, KARA, 40, null],
 ]) BINALAR.push({ id, doku, w, h, sol, alt, baca, ozel: "aktivite", aktivite: id, tabela: tabelaY == null ? null : [`tabela_${id}`, 0, tabelaY] });
+
+// Güney mahallesi (2026-12): okul, hastane, pastane, itfaiye, istasyon ve komşu evleri
+for (const [id, doku, w, h, sol, alt, kapiSutun] of [
+  ["okul", "binaOkul", 11, 7, 3, 117], ["hastane", "binaHastane", 10, 8, 20, 117], ["pastane", "binaPastane", 7, 6, 44, 117],
+  ["itfaiye", "binaItfaiye", 9, 7, 52, 117, 7], ["istasyon", "binaIstasyon", 12, 7, 44, 131],
+]) BINALAR.push({ id, doku, w, h, sol, alt, kapiSutun, ozel: "aktivite", aktivite: id, tabela: [`tabela_${id}`, 0, -h * 16 + 22] });
+for (const [id, doku, w, h, sol, alt] of [
+  ["apt5", "binaApartman3", 6, 9, 60, 131], ["apt6", "binaApartman1", 6, 9, 67, 131], ["komsu1", "binaKucukEv1", 8, 10, 75, 131],
+  ["komsu2", "binaKucukEv2", 8, 10, 84, 131], ["komsu3", "binaKucukEv4", 8, 10, 93, 131], ["apt7", "binaApartman2", 6, 9, 112, 131],
+  ["komsu4", "binaKucukEv3", 8, 10, 120, 131],
+]) BINALAR.push({ id, doku, w, h, sol, alt, bilgi: id.startsWith("apt") ? "Apartmandan müzik sesi geliyor 🎶" : "Komşunun evi 🏡 Bahçesi ne güzel" });
 
 // Restoran ve spor salonu: içine girilir (haritalar/mekanlar.js)
 BINALAR.push({ id: "spor", doku: "binaSpor", w: 10, h: 7, sol: 53, alt: 34, kapi: "spor:kapi", tabela: ["tabela_spor", 0, -95] });
@@ -218,6 +236,68 @@ for (const r of [8, 16, 28, 50, 58, 84, 94, 102]) {
 }
 for (const [s, r] of [[KARA + 1, 40], [KARA + 4, 66], [KARA + 1, 90]]) susler.push({ doku: "kaya1", x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });
 
+// ================= GÜNEY MAHALLESİ: pazar, oyun parkı, futbol sahası =================
+// Pazar tezgahları (pazarcılardan meyve, çiçek, şeker)
+const PAZAR = [["manav", ["ikon_elma", "ikon_portakal", "ikon_karpuz"]], ["cicek", ["ikon_gul", "ikon_lale"]], ["tatli", ["ikon_cikolata", "ikon_kruvasan"]],
+  ["manav", ["ikon_domates", "ikon_marul", "ikon_havuc"]], ["cicek", ["ikon_lale", "ikon_gul"]], ["manav", ["ikon_uzum", "ikon_cilek", "ikon_misir"]]];
+PAZAR.forEach(([reyon, urunler], i) => {
+  const s = 4 + i * 5;
+  nesneler[`pazar${i}`] = { doku: "pazarTezgahi", x: s * 16 + 24, y: 128 * 16, alan: [s, 126, 3, 2], hedefKare: [s + 1, 128], ozel: "pazar", reyon, urunler };
+});
+// Oyun parkı: salıncak, kaydırak, tahterevalli (sevgilinle birlikte daha eğlenceli)
+nesneler.salincak = {
+  doku: "salincak", x: 66.5 * 16, y: 111 * 16, alan: [65, 110, 3, 1],
+  yerler: [{ kare: [65, 111], yon: "on", poz: [66.5 * 16 - 9, 111 * 16 - 10], derinlik: 111 * 16 + 2 }, { kare: [67, 111], yon: "on", poz: [66.5 * 16 + 10, 111 * 16 - 10], derinlik: 111 * 16 + 2 }],
+  eylem: { ad: "Salıncakta sallanıyorsun", sure: 7000, ikon: "kalp", etki: { mutluluk: 15, enerji: -2 } }, birlikte: { sevgi: 12 },
+};
+nesneler.kaydirak = {
+  doku: "kaydirak", x: 71.5 * 16, y: 111 * 16, alan: [70, 109, 2, 2],
+  yerler: [{ kare: [72, 111], yon: "sag", poz: [71.5 * 16 + 14, 111 * 16 - 4] }],
+  eylem: { ad: "Kaydıraktan kayıyorsun 🛝", sure: 4000, ikon: "yildiz", etki: { mutluluk: 12 } }, birlikte: { sevgi: 6 },
+};
+nesneler.tahterevalli = {
+  doku: "tahterevalli", x: 75.5 * 16, y: 114 * 16, alan: [74, 113, 3, 1],
+  yerler: [{ kare: [73, 113], yon: "sag", poz: [75.5 * 16 - 22, 114 * 16 - 10], derinlik: 114 * 16 + 2 }, { kare: [77, 113], yon: "sol", poz: [75.5 * 16 + 22, 114 * 16 - 10], derinlik: 114 * 16 + 2 }],
+  eylem: { ad: "Tahterevallide iniyorsun-çıkıyorsun", sure: 6000, ikon: "kalp", etki: { mutluluk: 12 } }, birlikte: { sevgi: 12 }, birlikteGerek: true,
+};
+for (const [s, r] of [[64, 114], [69, 114]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });
+for (const [s, r] of [[63, 108], [78, 108], [63, 113]]) susler.push({ doku: "agacKucuk", x: s * 16 + 8, y: r * 16 + 16, alan: [s, r, 1, 1] });
+// Futbol sahası (zemin) + kaleler + top
+susler.push({ doku: "futbolSahasi", x: 86 * 16, y: 116 * 16, alt: true, derinlik: -60 });
+susler.push({ doku: "futbolCember", x: 86 * 16, y: 112.5 * 16, orta: true, derinlik: -59 });
+susler.push({ doku: "kale", x: 80 * 16 + 5, y: 114 * 16 + 1, alt: true });
+susler.push({ doku: "kale", x: 92 * 16 - 5, y: 114 * 16 + 1, alt: true, ayna: true });
+nesneler.futbolTopu = { doku: "futbolTopu", x: 86 * 16, y: 113 * 16, alan: null, ozel: "aktivite", aktivite: "futbol" };
+
+// ================= SOKAK DETAYLARI: duraklar, trafik ışıkları, yangın muslukları, saksılar =================
+// Otobüs durakları (kaldırımın arkasındaki çimende): şehrin her yerine hızlı ulaşım
+let durak = 0;
+for (const [r, sutunlar] of [[19, [12, 60, 96, 118]], [41, [12, 60, 92, 116]], [85, [16, 70, 116]], [115, [30, 98, 124]]]) {
+  for (const s0 of sutunlar) {
+    for (let s = s0; s < s0 + 12; s++) {
+      if ([0, 1, 2].every((d) => plan[r][s + d] === "g" && plan[r + 1]?.[s + d] === "g") && !Object.values(nesneler).some((n) => n.alan && s + 3 >= n.alan[0] && s <= n.alan[0] + n.alan[2] && r + 2 >= n.alan[1] && r <= n.alan[1] + n.alan[3] + 1)) {
+        nesneler[`durak${durak++}`] = { doku: "otobusDuragi", x: s * 16 + 24, y: (r + 2) * 16, alan: [s, r + 1, 3, 1], hedefKare: [s + 1, r + 2], ozel: "aktivite", aktivite: "otobus" };
+        break;
+      }
+    }
+  }
+}
+// Kavşaklarda trafik ışıkları ve yön tabelaları
+for (const [v, r0, n] of DIKEY) for (const r of YATAY) {
+  if (r < r0 || r >= r0 + n) continue;
+  susler.push({ doku: (v + r) % 2 ? "trafikLambasi" : "trafikLambasiYesil", x: (v - 1) * 16 + 8, y: (r - 1) * 16 + 14, alan: null, trafikIsigi: true });
+  susler.push({ doku: (v + r) % 2 ? "trafikLambasiYesil" : "trafikLambasi", x: (v + 2) * 16 + 8, y: (r + 2) * 16 + 14, alan: null, trafikIsigi: true });
+  if (plan[r - 2]?.[v - 2] === "g") susler.push({ doku: "yonTabelasi", x: (v - 2) * 16 + 8, y: (r - 1) * 16, alan: [v - 2, r - 2, 1, 1] });
+}
+// Kaldırımlarda yangın muslukları ve çiçekli saksılar (geçişi kapatmasın diye engel değil)
+for (const r of YATAY) for (let s = 7; s < KARA - 2; s += 13) {
+  if (plan[r + 2][s] === "k" && !kapiOnu(s, r + 2)) susler.push({ doku: "yanginMuslugu", x: s * 16 + 8, y: (r + 2) * 16 + 14, alan: null });
+  if (plan[r - 1][s + 6] === "k" && !kapiOnu(s + 6, r - 1)) susler.push({ doku: "buyukSaksi", x: (s + 6) * 16 + 8, y: (r - 1) * 16 + 15, alan: null });
+}
+// Yeni mahallenin sokak lambaları
+const hedefOnu = (s, r) => Object.values(nesneler).some((n) => n.hedefKare && Math.abs(n.hedefKare[0] - s) <= 1 && Math.abs(n.hedefKare[1] - r) <= 1);
+for (let s = 4; s < KARA - 1; s += 9) for (const r of [117, 120]) if (plan[r][s] === "k" && !kapiOnu(s, r) && !hedefOnu(s, r)) sus("sokakLambasi", s, r, true);
+
 // Rastgele ağaçlar (boş çimenlere, deterministik); tarlaların üstüne/yakınına ağaç gelmesin
 const tarlaYakin = (s, r) => { for (let ds = -2; ds <= 2; ds++) for (let dr = -1; dr <= 4; dr++) if (tarlaBul(s + ds, r - dr)) return true; return false; };
 let t = 11;
@@ -226,7 +306,7 @@ const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 
   Object.values(nesneler).some((n) => n.alan && s >= n.alan[0] - 1 && s <= n.alan[0] + n.alan[2] && r >= n.alan[1] - 5 && r <= n.alan[1] + n.alan[3]);
 for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5], [2, 56, 34, 18, 26], [42, 56, 36, 18, 22],
   [80, 2, 26, 16, 12], [111, 2, 20, 16, 8], [80, 26, 26, 16, 10], [111, 26, 20, 7, 5], [111, 36, 20, 18, 8], [80, 47, 26, 38, 30],
-  [111, 66, 20, 10, 6], [111, 80, 20, 6, 4], [2, 76, 34, 10, 16], [42, 76, 64, 10, 20], [2, 92, 34, 16, 40], [42, 92, 64, 16, 26], [111, 92, 20, 16, 12]]) {
+  [111, 66, 20, 10, 6], [111, 80, 20, 6, 4], [2, 76, 34, 10, 16], [42, 76, 64, 10, 20], [2, 92, 34, 16, 40], [42, 92, 64, 16, 26], [111, 92, 20, 16, 12], [2, 100, 34, 6, 8], [96, 104, 10, 12, 6], [111, 104, 20, 12, 10]]) {
   for (let i = 0; i < adet; i++) {
     const s = s0 + Math.floor(rnd() * w), r = r0 + Math.floor(rnd() * h);
     if (r >= Y - 1) continue;
@@ -249,7 +329,8 @@ const NPC_LAFLARI = [
   "Dişçide eleman arıyorlarmış 🦷", "Siz çok tatlı bir çiftsiniz 💕", "Parktaki çeşmeye dilek tuttum ✨",
   "Kafenin pastaları harika 🍰", "Kedimi gören oldu mu? 🐱", "İyi günler!",
   "Dönme dolaptan bütün şehir görünüyor 🎡", "Fırının simitleri sıcacık 🥯", "Sahilde güneşlenmeye gidiyorum 🏖️",
-  "Müzeye yeni tablolar gelmiş 🖼️", "Akşam deniz fenerine çıkın, manzara efsane 🌅", "Seradaki çiçekler açmış 🌷",
+  "Müzeye yeni tablolar gelmiş 🖼️", "Pazarda domatesler çok taze 🍅", "Trenle sahile gitmek çok kolay 🚆", "Çocuklar oyun parkına bayılıyor 🛝",
+  "Akşam maç var, sahaya gelin ⚽", "Otobüs durağından her yere gidiliyor 🚌", "Akşam deniz fenerine çıkın, manzara efsane 🌅", "Seradaki çiçekler açmış 🌷",
 ];
 
 export default {
@@ -263,7 +344,7 @@ export default {
     y: { doku: "yol" }, "-": { doku: "yolYatayCizgi" }, "|": { doku: "yolDikeyCizgi" },
     "=": { doku: "yayaGecidiYatay" }, '"': { doku: "yayaGecidiDikey" },
     k: { doku: "kaldirim" }, p: { doku: "patika" }, w: { doku: suKarosu, engel: true },
-    q: { doku: ["kum0", "kum0", "kum1", "kum0", "kum2"] }, i: { doku: "iskele" },
+    q: { doku: ["kum0", "kum0", "kum1", "kum0", "kum2"] }, i: { doku: "iskele" }, r: { doku: "ray", engel: true },
     d: { doku: (s, r) => (plan[r][s - 1] === "q" ? "denizKiyi" : (s * 3 + r * 5) % 11 ? "deniz0" : "deniz1"), engel: true },
   },
   girisler: { ...girisler, baslangic: { kare: [10, 22], yon: "on" }, otobus: { kare: [24, 21], yon: "on" } },
@@ -275,5 +356,6 @@ export default {
     { kare: [46, 68], yon: "sol", nesne: "demirci", laf: "Mağaraya silahsız girme evlat! ⚒️", gorunum: { sayfa: "oyuncu1", sac: "#2a1a10", ust: "#8a3a2a", ten: "#c68a5c" } },
     { kare: [75, 6], yon: "sol", nesne: "ciftci", laf: "Tohum, kürek, sulama kabı… Toprak bekler! 🌱", gorunum: { sayfa: "oyuncu2", sac: "#8a5a2a", ust: "#6aa84f", ten: "#e0ac7e" } },
     { kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
-  npc: { adet: 26, alanlar: ["k", "p"], laflar: NPC_LAFLARI },
+  trafik: { yatay: YATAY, dikey: DIKEY, sinir: KARA, ray: 134 },
+  npc: { adet: 36, alanlar: ["k", "p"], laflar: NPC_LAFLARI },
 };

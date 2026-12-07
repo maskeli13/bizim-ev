@@ -10,6 +10,8 @@ import { esyaTanimla, ekle } from "./envanter.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
 import { dolabaBin, lunaparkKur } from "./lunapark.js";
+import { kareMerkezi } from "./motor/karakter.js";
+import { OrtakDurum } from "./ortakDurum.js";
 
 // Fırından çantaya giren yiyecekler
 const YIYECEK = (id, ad, ikon, ye) => ({ id, ad, ikon, ye, tur: "yemek",
@@ -22,6 +24,13 @@ const FIRIN = [
   [YIYECEK("yemek_dondurma", "Dondurma", "🍦", { aclik: 6, mutluluk: 12 }), 20],
 ];
 esyaTanimla(FIRIN.map(([e]) => e));
+const PASTANE = [
+  [YIYECEK("yemek_cupcake", "Cupcake", "🧁", { aclik: 10, mutluluk: 10 }), 18],
+  [YIYECEK("yemek_ekler", "Ekler", "🥐", { aclik: 12, mutluluk: 9 }), 15],
+  [YIYECEK("yemek_cheesecake", "Cheesecake", "🍰", { aclik: 18, mutluluk: 12 }), 30],
+  [YIYECEK("yemek_baklava", "Baklava", "🍯", { aclik: 20, mutluluk: 14 }), 35],
+];
+esyaTanimla(PASTANE.map(([e]) => e));
 
 const MUZE_ESERLERI = [
   ["tablo1", "Sabah Işığı", "Leyla Aras, 1921"], ["tablo3", "Mavi Pencere", "Kerem Sayın, 1954"],
@@ -150,6 +159,38 @@ function kameraTuru(sahne, duraklar, sure, bitince) {
   sonraki();
 }
 
+
+// ---------- Hızlı ulaşım (otobüs ve tren) ----------
+function duraklar(sahne) {
+  const g = sahne.def.girisler, n = sahne.def.nesneler;
+  return [
+    ["🏠 Evimiz", g.evKapisi?.kare], ["🛍️ AVM", g.avmKapisi?.kare], ["🎬 Sinema", g.sinemaKapisi?.kare], ["🕯️ Restoran", g.restoranKapisi?.kare],
+    ["🎡 Lunapark", n.lunapark?.hedefKare], ["🏖️ Sahil ve iskele", [sahne.G - 17, 72]], ["⛺ Kamp ve göl", n.kamp?.hedefKare],
+    ["🚉 Güney mahallesi (gar)", n.istasyon?.hedefKare], ["⛏️ Mağara", g.magaraKapisi?.kare],
+  ].filter(([, k]) => k);
+}
+function isinlan(sahne, kare, yazi) {
+  const cam = sahne.cameras.main;
+  sahne.sinematik = true; sahne.ben.durdur?.();
+  cam.fadeOut(350, 0, 0, 0);
+  cam.once("camerafadeoutcomplete", () => {
+    [sahne.ben.x, sahne.ben.y] = kareMerkezi(kare);
+    sahne.ben.yon = "on";
+    cam.centerOn(sahne.ben.x, sahne.ben.y);
+    cam.fadeIn(450, 0, 0, 0);
+    sahne.sinematik = false;
+    UI.bildirim(yazi);
+  });
+}
+function ulasimMenusu(sahne, { baslik, fiyat, arac }) {
+  if (sahne.ben.arac) return UI.bildirim("Önce arabandan in 🚗");
+  UI.menuAc(`${baslik} · Bilet ${fiyat} ₺ · Paran: ${Durum.kayit.para} ₺`, duraklar(sahne).map(([ad, kare]) => ({ yazi: ad, fn: () => {
+    if (!ode(fiyat)) return;
+    efekt("korna");
+    isinlan(sahne, kare, `${arac === "tren" ? "🚆" : "🚌"} ${ad.replace(/^\S+ /, "")} durağına geldin`);
+  } })));
+}
+
 // ---------- Menüler ----------
 const MENULER = {
   kutuphane: (sahne) => UI.menuAc("Kütüphane 📚 · Sessiz ve huzurlu", [
@@ -196,6 +237,51 @@ const MENULER = {
     { yazi: "🍕 Pizza — 45 ₺", fn: () => { if (ode(45)) etkinlik(sahne, { ikon: "🍕", baslik: "Pizza yiyorsun", sure: 2500, ses: "yemek", etki: { aclik: 45, mutluluk: 6 }, birlikte: { sevgi: 6 } }); } },
     { yazi: "🍝 Makarna — 40 ₺", fn: () => { if (ode(40)) etkinlik(sahne, { ikon: "🍝", baslik: "Makarna yiyorsun", sure: 2500, ses: "yemek", etki: { aclik: 40, mutluluk: 5 }, birlikte: { sevgi: 6 } }); } },
     { yazi: "🍰 Tatlı tabağı — 30 ₺", fn: () => { if (ode(30)) etkinlik(sahne, { ikon: "🍰", baslik: "Tatlı keyfi", sure: 2000, ses: "yemek", etki: { aclik: 15, mutluluk: 12 }, birlikte: { sevgi: 6 } }); } },
+  ]),
+  otobus: (sahne) => ulasimMenusu(sahne, { baslik: "Otobüs durağı 🚌", fiyat: 5, arac: "otobus" }),
+  istasyon: (sahne) => UI.menuAc(`Tren garı 🚉 · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🚆 Trenle bir yere git — 15 ₺", fn: () => ulasimMenusu(sahne, { baslik: "Tren 🚆", fiyat: 15, arac: "tren" }) },
+    { yazi: "🌄 Manzaralı tren turu (şehrin etrafında) — 30 ₺", fn: () => {
+      if (!ode(30)) return;
+      efekt("nota"); UI.bildirim("Tren düdüğü çaldı, şehrin etrafında tur başlıyor 🚆");
+      const G = sahne.G * 16, H = sahne.Y * 16;
+      kameraTuru(sahne, [[G * 0.4, H * 0.95, 0.5], [G * 0.88, H * 0.6, 0.45], [G * 0.9, H * 0.15, 0.45], [G * 0.25, H * 0.12, 0.45]], 2300, () => {
+        const yakin = partnerYakin(sahne);
+        ihtiyacEkle({ mutluluk: 20, enerji: 5 }); if (yakin) ihtiyacEkle({ sevgi: 15 }); durumKaydet();
+        UI.bildirim(yakin ? "Cam kenarında yan yana, ne güzel bir yolculuk 🚆💕" : "Ne güzel bir yolculuktu 🚆");
+      });
+    } },
+  ]),
+  okul: (sahne) => UI.menuAc(`Okul 🏫 · Akşam kursları · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🎨 Resim kursu — 25 ₺", fn: () => { if (ode(25)) etkinlik(sahne, { ikon: "🎨", baslik: "Resim yapıyorsun", alt: "Fırça darbeleri, renkler…", sure: 4000, etki: { mutluluk: 16, enerji: -4 }, birlikte: { sevgi: 8 } }); } },
+    { yazi: "🎸 Gitar kursu — 25 ₺", fn: () => { if (ode(25)) etkinlik(sahne, { ikon: "🎸", baslik: "Gitar çalışıyorsun", alt: "Do… re… mi…", sure: 4000, ses: "nota", etki: { mutluluk: 16, enerji: -4 }, birlikte: { sevgi: 8 } }); } },
+    { yazi: "💃 Dans kursu (çiftlere) — 40 ₺", fn: () => { if (ode(40)) etkinlik(sahne, { ikon: "💃", baslik: "Dans kursundasınız", alt: "Bir, iki, üç… dön!", sure: 5000, ses: "nota", etki: { mutluluk: 18, enerji: -8 }, birlikte: { sevgi: 25 } }); } },
+    { yazi: "📚 Mesleki eğitim (bugün maaşına +%10) — 50 ₺", fn: () => { if (!ode(50)) return; Durum.kayit.kariyerBonus = new Date().toDateString(); etkinlik(sahne, { ikon: "📚", baslik: "Eğitimdesin", alt: "Not tutuyorsun…", sure: 4000, etki: { enerji: -8 }, sonra: () => "Bugün mesaide %10 fazla kazanacaksın 💼" }); } },
+  ]),
+  hastane: (sahne) => UI.menuAc(`Hastane 🏥 · Paran: ${Durum.kayit.para} ₺`, [
+    { yazi: "🩺 Check-up (enerji ve keyif yerine gelir) — 40 ₺", fn: () => { if (ode(40)) etkinlik(sahne, { ikon: "🩺", baslik: "Check-up", alt: "Doktor: Turp gibisin! 😄", sure: 3500, etki: { enerji: 35, mutluluk: 10 } }); } },
+    ...(OrtakDurum.veri.bebek?.durum === "hamile" ? [{ yazi: "🤰 Bebek kontrolü (ultrason) — ücretsiz", fn: () => etkinlik(sahne, { ikon: "🤰", baslik: "Ultrason", alt: "Kalp atışını duydunuz… 💓", sure: 4500, etki: { mutluluk: 20 }, birlikte: { sevgi: 30 }, sonra: (y) => (y ? "Bebeğinizi birlikte gördünüz 👶💕" : "Bebek çok sağlıklı 👶") }) }] : []),
+    { yazi: "💉 Grip aşısı — 15 ₺", fn: () => { if (ode(15)) etkinlik(sahne, { ikon: "💉", baslik: "Aşı oluyorsun", alt: "Hiç acımadı… pek 😅", sure: 2000, etki: { enerji: 10 } }); } },
+  ]),
+  pastane: (sahne) => UI.menuAc(`Pastane 🧁 · Paran: ${Durum.kayit.para} ₺`, [
+    ...PASTANE.map(([e, f]) => ({ yazi: `${e.ikon} ${e.ad} (çantaya) — ${f} ₺`, fn: () => { if (!ode(f)) return; ekle(e.id); durumKaydet(); UI.bildirim(`${e.ad} çantanda 🎒`); } })),
+    { yazi: "🎂 Kutlama pastası, burada birlikte yiyin — 60 ₺", fn: () => { if (ode(60)) etkinlik(sahne, { ikon: "🎂", baslik: "Pasta keyfi", alt: "Mumları üfle, dilek tut! ✨", sure: 3500, ses: "yemek", etki: { aclik: 30, mutluluk: 18 }, birlikte: { sevgi: 15 } }); } },
+  ]),
+  itfaiye: (sahne) => UI.menuAc("İtfaiye 🚒 · Kahraman komşular", [
+    { yazi: "🚒 İtfaiye aracını gez", fn: () => etkinlik(sahne, { ikon: "🚒", baslik: "İtfaiye aracındasın", alt: "Siren çalmak serbest değil 😄", sure: 3000, etki: { mutluluk: 12 } }) },
+    { yazi: "🐱 Ağaçta kalan kediyi kurtarmaya yardım et", fn: () => etkinlik(sahne, { ikon: "🐱", baslik: "Kedi kurtarma", alt: "Merdiven… biraz daha…", sure: 4000, etki: { mutluluk: 18, enerji: -6 }, birlikte: { sevgi: 8 }, sonra: () => "Kedi kurtarıldı, itfaiyeciler sana teşekkür etti 🐱🙏" }) },
+  ]),
+  futbol: (sahne) => UI.menuAc("Futbol sahası ⚽", [
+    { yazi: "⚽ Top sektir (rekor dene)", fn: async () => {
+      if (Durum.kayit.ihtiyac.enerji < 10) return UI.bildirim("Çok yorgunsun 😴");
+      sahne.sinematik = true;
+      const n = await dokunmaOyunu("Topu düşürme!", "⚽", 6000);
+      sahne.sinematik = false;
+      kayit().futbol = Math.max(kayit().futbol || 0, n);
+      ihtiyacEkle({ mutluluk: Math.min(25, Math.round(n / 2)), enerji: -10 }); durumKaydet(); efekt("tamam");
+      UI.bildirim(`${n} sektirme! ⚽ Rekorun: ${kayit().futbol}`);
+    } },
+    { yazi: "🥅 Penaltı at (sevgilin kalede)", fn: () => etkinlik(sahne, { ikon: "🥅", baslik: "Penaltı!", alt: Math.random() < 0.6 ? "GOOOOL! ⚽🎉" : "Kaleci kurtardı! 🧤", sure: 2500, etki: { mutluluk: 12, enerji: -5 }, birlikte: { sevgi: 8 } }) },
   ]),
   muze: (sahne) => UI.menuAc(`Müze 🏛️ · Tablolar ve heykeller · Paran: ${Durum.kayit.para} ₺`, [
     { yazi: "🎟️ Bilet al ve gez — 15 ₺", fn: () => { if (ode(15)) muzeGezisi(sahne); } },
