@@ -26,6 +26,7 @@ import { hareketKur, hareketOnce, hareketSonra } from "../hareket.js";
 import { izleAc } from "../izle.js";
 import { yanGorevGuncelle, yanGorevHaritaya, kediDokunuldu } from "../yanGorev.js";
 import { hikayeOlay, hikayeGuncelle, girisSinematigi, rehberMenusu } from "../hikaye.js";
+import { magara, magaraHazirla, magaraKur, magaraDokunuldu, demirciDukkani } from "../magara.js";
 import { dogaKur } from "../doga.js";
 import { golDokunuldu, balikciDukkani } from "../balik.js";
 import { komsuAta, komsuDokunuldu } from "../komsular.js";
@@ -45,7 +46,7 @@ import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
 
-export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe, galeri };
+export const HARITALAR = { ev, sehir, avm, sinema, disci, evKucuk, market, kafe, galeri, magara };
 
 // Sahneler arası paylaşılan bilgiler
 export const Ortak = { sahne: null, partnerVeri: null, partnerGorunumJson: null };
@@ -128,6 +129,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     this.dokunmatik = new Dokunmatik(this, (x, y) => this.dokunuldu(x, y));
     hareketKur(this);
     dogaKur(this);
+    magaraKur(this);
 
     UI.haritaAdi(`${d.baslik} · ${mevsimBilgi().ikon}`);
     muzikCal(d.muzik);
@@ -315,6 +317,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     UI.menuKapat();
     const icinde = (sp) => sp.visible && sp.getBounds().contains(x, y);
 
+    if (magaraDokunuldu(this, x, y)) return;
     if (arabaDokunuldu(this, x, y)) return;
     if (icinde(this.partner.sprite)) return this.partnerMenusu();
     if (evcilDokunuldu(this, x, y)) return;
@@ -440,6 +443,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     if (n.ozel === "galeri") return galeriMenusu(this, n);
     if (n.ozel === "balikci") return balikciDukkani(this);
     if (n.ozel === "ciftci") return ciftciDukkani(this);
+    if (n.ozel === "demirci") return demirciDukkani(this);
     if (n.ozel === "misirMenu") {
       const isimde = Durum.kayit.meslek === "misirci";
       return UI.menuAc(`Mısır tezgahı 🍿 · Paran: ${Durum.kayit.para} ₺`, [
@@ -659,6 +663,7 @@ export class HaritaSahnesi extends Phaser.Scene {
   // ================= GEÇİŞ =================
   gecis(hedef) {
     if (this.gecisYapiliyor) return;
+    if (hedef.startsWith("magara:") && !magaraHazirla(this, hedef)) return;
     this.gecisYapiliyor = true;
     const [harita, giris] = hedef.split(":");
     efekt("kapi");

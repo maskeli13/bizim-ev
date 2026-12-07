@@ -95,6 +95,9 @@ const EFEKTLER = {
   igne: () => { ton(1800, 0.05, "sine", 0.08); gurultu(0.08, 6000, "highpass", 0.06, 0.03); },
   cit: () => { ton(2400, 0.03, "square", 0.08); ton(1600, 0.04, "square", 0.06, 0.03); },
   gicirti: () => ton(300 + Math.random() * 200, 0.08, "sawtooth", 0.06, 0, 200),
+  kilic: () => gurultu(0.12, 1800, "bandpass", 0.25),
+  vurus: () => { ton(180, 0.1, "square", 0.15, 0, 90); gurultu(0.06, 900, "lowpass", 0.3); },
+  aci: () => ton(300, 0.25, "sawtooth", 0.12, 0, 120),
   pop: () => { ton(400, 0.08, "sine", 0.2, 0, 1200); gurultu(0.05, 2000, "bandpass", 0.2, 0.02); },
   ay: () => { ton(700, 0.12, "triangle", 0.15, 0, 1100); ton(1000, 0.25, "triangle", 0.12, 0.1, 500); },
   firca: () => gurultu(0.09, 4000, "bandpass", 0.12),
@@ -139,6 +142,11 @@ const PARCALAR = {
     tempo: 76, dalga: "triangle",
     melodi: [69, 0, 72, 0, 76, 0, 0, 0, 74, 0, 72, 0, 71, 0, 0, 0, 69, 0, 72, 0, 77, 0, 76, 0, 74, 0, 0, 0, 0, 0, 0, 0],
     bas: [45, 45, 41, 41, 45, 45, 40, 40],
+  },
+  magara: {
+    tempo: 70, dalga: "triangle",
+    melodi: [57, 0, 0, 60, 0, 0, 59, 0, 55, 0, 0, 0, 57, 0, 53, 0, 52, 0, 0, 55, 0, 0, 57, 0, 0, 0, 60, 59, 57, 0, 0, 0],
+    bas: [33, 33, 29, 29, 31, 31, 28, 28],
   },
   disci: {
     tempo: 104, dalga: "sine",

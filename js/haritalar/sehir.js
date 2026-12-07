@@ -10,7 +10,7 @@
 
 import { tarlaBul } from "../tarlalar.js";
 
-const G = 80, Y = 56;
+const G = 80, Y = 76; // güneye doğru büyüdü: mağara bölgesi (56-75)
 const plan = Array.from({ length: Y }, () => Array(G).fill("g"));
 const doldur = (s, r, w, h, harf) => {
   for (let y = r; y < r + h; y++) for (let x = s; x < s + w; x++) if (y >= 0 && y < Y && x >= 0 && x < G) plan[y][x] = harf;
@@ -32,6 +32,10 @@ doldur(21, 11, 14, 1, "p"); doldur(27, 5, 2, 15, "p"); doldur(27, 20, 2, 1, "p")
 doldur(1, 34, 36, 1, "p"); doldur(41, 34, 38, 1, "p");
 // --- Gölet (alt şerit) ---
 doldur(52, 49, 10, 5, "w");
+// Güney: mağaraya giden patika (yoldan), yanında demirci
+doldur(41, 71, 10, 1, "p"); doldur(50, 70, 1, 1, "p");
+// Güneyde ikinci küçük gölet
+doldur(14, 62, 7, 4, "w");
 // Balıkçı Rıza'nın tezgahına kaldırımdan patika, oradan göle
 doldur(45, 47, 1, 3, "p"); doldur(45, 50, 7, 1, "p");
 doldur(10, 50, 30, 1, "p");
@@ -51,6 +55,7 @@ const BINALAR = [
   { id: "apt3", doku: "binaApartman3", w: 6, h: 9, sol: 52, alt: 43 },
   { id: "galeri", doku: "binaGaleri", w: 10, h: 6, sol: 66, alt: 54, kapi: "galeri:kapi", tabela: ["tabelaGaleri", 0, -82] },
   { id: "apt4", doku: "binaApartman1", w: 6, h: 9, sol: 72, alt: 43 },
+  { id: "magara", doku: "magaraGirisi", w: 5, h: 4, sol: 48, alt: 70, kapi: "magara:giris", tabela: ["tabelaMagara", 0, -70] },
 ];
 
 // Satılık evler (4. aşamada satın alınabilecek)
@@ -129,6 +134,9 @@ sus("cop", 36, 20); sus("cop", 41, 42);
 doldur(65, 47, 1, 8, "p"); doldur(65, 54, 7, 1, "p");
 // Balıkçı Rıza'nın tezgahı (gölün solunda): olta, yem, balık satışı
 nesneler.balikci = { doku: "tezgahMavi", x: 46 * 16 + 24, y: 49 * 16 + 4, alan: [46, 47, 3, 2], hedefKare: [47, 50], ozel: "balikci", urunler: ["ikon_balik", "ikon_balik", "ikon_balik"] };
+// Demirci Kaan (mağaranın yanında): silah, zırh, maden alımı
+nesneler.demirci = { doku: "tezgahTuruncu", x: 43 * 16 + 24, y: 69 * 16 + 4, alan: [43, 67, 3, 2], hedefKare: [44, 70], ozel: "demirci", tabela: ["tabelaDemirci", 0, -62] };
+susler.push({ doku: "ors", x: 47 * 16, y: 70 * 16, alan: [46, 69, 2, 1] });
 // Çiftçi Necla'nın tezgahı (tarlaların yanında): tohum, alet, ürün alımı
 nesneler.ciftci = { doku: "tezgahYesil", x: 72 * 16 + 24, y: 7 * 16 + 4, alan: [72, 5, 3, 2], hedefKare: [73, 7], ozel: "ciftci", urunler: ["tohum_cilek", "ikon_kurek", "ikon_sulama", "tohum_karpuz"] };
 // Arabamızın park yeri (evin sağı)
@@ -143,10 +151,10 @@ let t = 11;
 const rnd = () => ((t = (t * 9301 + 49297) % 233280) / 233280);
 const doluMu = (s, r) => susler.some((x) => x.alan && Math.abs(x.alan[0] - s) < 2 && Math.abs(x.alan[1] - r) < 2) ||
   Object.values(nesneler).some((n) => n.alan && s >= n.alan[0] - 1 && s <= n.alan[0] + n.alan[2] && r >= n.alan[1] - 5 && r <= n.alan[1] + n.alan[3]);
-for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5]]) {
+for (const [s0, r0, w, h, adet] of [[42, 2, 36, 9, 14], [2, 48, 46, 6, 10], [64, 48, 14, 6, 5], [2, 2, 16, 10, 5], [2, 56, 34, 18, 26], [42, 56, 36, 18, 22]]) {
   for (let i = 0; i < adet; i++) {
     const s = s0 + Math.floor(rnd() * w), r = r0 + Math.floor(rnd() * h);
-    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r) && !tarlaYakin(s, r)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
+    if (plan[r][s] === "g" && plan[r + 1]?.[s] === "g" && !doluMu(s, r) && !tarlaYakin(s, r) && !(s >= 39 && s <= 55 && r >= 63 && r <= 74)) sus(["cicekAgaci", "agac", "agacBuyuk", "cam", "agacKucuk", "husSari", "agac"][Math.floor(rnd() * 7)], s, r);
   }
 }
 for (const [s, r] of [[46, 11], [58, 11], [72, 11]]) susler.push({ doku: "bank", x: s * 16 + 16, y: r * 16 + 14, alan: [s, r, 2, 1] });
@@ -184,6 +192,7 @@ export default {
   sabitNpc: [
     { kare: [25, 14], yon: "on", rehber: true, laf: "Merhaba komşular! 👋", gorunum: { sayfa: "oyuncu2", sac: "#d8a040", ust: "#5aa0e0", ten: "#e0ac7e" } },
     { kare: [26, 14], yon: "on", rehber: true, laf: "Bir şey lazım olursa buradayız 😄", gorunum: { sayfa: "oyuncu1", sac: "#3a2418", ust: "#e07a3a", ten: "#c68a5c" } },
+    { kare: [46, 68], yon: "sol", nesne: "demirci", laf: "Mağaraya silahsız girme evlat! ⚒️", gorunum: { sayfa: "oyuncu1", sac: "#2a1a10", ust: "#8a3a2a", ten: "#c68a5c" } },
     { kare: [75, 6], yon: "sol", nesne: "ciftci", laf: "Tohum, kürek, sulama kabı… Toprak bekler! 🌱", gorunum: { sayfa: "oyuncu2", sac: "#8a5a2a", ust: "#6aa84f", ten: "#e0ac7e" } },
     { kare: [49, 49], yon: "sol", nesne: "balikci", laf: "Rastgele! Olta, yem, ne lazımsa bende 🎣", gorunum: { sayfa: "oyuncu1", sac: "#d8d8d8", ust: "#3a6a9a", ten: "#c68a5c" } }],
   npc: { adet: 14, alanlar: ["k", "p"], laflar: NPC_LAFLARI },

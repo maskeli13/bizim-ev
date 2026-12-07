@@ -34,6 +34,7 @@ import { KasiyerOyunu } from "./oyunlar/kasiyerOyunu.js";
 import { BalikOyunu } from "./oyunlar/balikOyunu.js";
 import { cantaDugmesiKur } from "./envanter.js";
 import { IzleSahnesi } from "./izle.js";
+import { magaraDokulari } from "./grafik/magaraCiz.js";
 import "./balik.js";
 import { GalericiOyunu } from "./oyunlar/galericiOyunu.js";
 import { MisirciOyunu } from "./oyunlar/misirciOyunu.js";
@@ -55,11 +56,13 @@ class AcilisSahnesi extends Phaser.Scene {
     mektupDokulari(this);
     fotoDokulari(this);
     sevgililerDokulari(this);
+    magaraDokulari(this);
     karakterDokusuUret(this, "ben", Durum.kayit.gorunum);
     karakterDokusuUret(this, "partner", AYARLAR.karakterler[Durum.partnerId].gorunum);
     const k = Durum.kayit.konum || {};
     // İlk kez açılıyorsa hikaye otobüsten inişle başlar
     if (!Durum.kayit.girisSinematik) return this.scene.start("harita", { harita: "sehir", giris: "otobus" });
+    if (k.harita === "magara") return this.scene.start("harita", { harita: "sehir", giris: "magaraKapisi" });
     const harita = HARITALAR[k.harita] ? k.harita : "ev";
     this.scene.start("harita", { harita, giris: k.giris, xy: k.xy });
   }

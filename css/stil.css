@@ -309,3 +309,11 @@ body::before, body::after { content: ""; position: fixed; left: 0; right: 0; hei
 body::before { top: 0; } body::after { bottom: 0; }
 body.sinematik::before, body.sinematik::after { height: 9vh; }
 body.sinematik #hud, body.sinematik #hareket-dugmeleri { display: none !important; }
+
+/* Mağara: saldırı düğmesi ve can barı */
+#saldir-dugmesi { width: 68px !important; height: 68px !important; font-size: 32px !important; background: #8a2a3a !important; }
+#saldir-dugmesi[hidden] { display: none; }
+#can-bari { position: fixed; z-index: 5; left: max(10px, env(safe-area-inset-left)); top: max(64px, calc(env(safe-area-inset-top) + 58px)); display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(29, 22, 38, 0.82); border: 3px solid #fff; border-radius: 8px; color: #fff; font-size: 13px; }
+#can-bari[hidden] { display: none; }
+#can-bari .ic { width: 110px; height: 10px; background: #3a2b3f; border: 2px solid #fff; border-radius: 2px; }
+#can-bari .dolgu { height: 100%; background: #5fd068; transition: width .2s; }
