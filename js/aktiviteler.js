@@ -9,6 +9,7 @@ import { Durum, durumKaydet, ihtiyacEkle, paraEkle, partnerAd } from "./durum.js
 import { esyaTanimla, ekle } from "./envanter.js";
 import { efekt } from "./ses.js";
 import * as UI from "./arayuz.js";
+import { dolabaBin, lunaparkKur } from "./lunapark.js";
 
 // Fırından çantaya giren yiyecekler
 const YIYECEK = (id, ad, ikon, ye) => ({ id, ad, ikon, ye, tur: "yemek",
@@ -69,7 +70,7 @@ async function etkinlik(sahne, { ikon, baslik, alt, sure = 3000, etki, birlikte,
   if (etki) ihtiyacEkle(etki);
   if (yakin) ihtiyacEkle(birlikte);
   durumKaydet();
-  sahne.ben.ikonGoster?.(yakin ? "kalp" : "mutlu");
+  sahne.ben.ikonGoster?.(yakin ? "kalp" : "yildiz");
   efekt(yakin ? "kalp" : "tamam");
   UI.bildirim(sonra ? sonra(yakin) : yakin ? `${partnerAd()} ile birlikte çok güzeldi 💕` : `${baslik} ✓`);
 }
@@ -214,16 +215,9 @@ const MENULER = {
   },
   lunapark: (sahne) => UI.menuAc(`Lunapark 🎡 · Dönme dolap · Paran: ${Durum.kayit.para} ₺`, [
     { yazi: "🎡 Dönme dolaba bin — 25 ₺", fn: () => {
+      if (sahne._dolap?.binis) return UI.bildirim("Dolap şu an dönüyor, biraz bekle 🎡");
       if (!ode(25)) return;
-      efekt("nota");
-      UI.bildirim("Yükseliyorsun… bütün şehir ayaklarının altında 🎡");
-      const G = sahne.G * 16, H = sahne.Y * 16;
-      kameraTuru(sahne, [[G * 0.62, H * 0.15, 0.45], [G * 0.3, H * 0.3, 0.38], [G * 0.85, H * 0.6, 0.38]], 2200, () => {
-        const yakin = partnerYakin(sahne);
-        ihtiyacEkle({ mutluluk: 22 }); if (yakin) ihtiyacEkle({ sevgi: 18 }); durumKaydet();
-        efekt(yakin ? "kalp" : "tamam");
-        UI.bildirim(yakin ? "En tepede el ele 🎡💕" : "Muhteşem manzara 🎡");
-      });
+      if (!dolabaBin(sahne)) UI.bildirim("Dönme dolap şu an çalışmıyor 🎡");
     } },
     { yazi: "🎯 Balon patlatma (ödüllü) — 10 ₺", fn: async () => {
       if (!ode(10)) return;
@@ -290,6 +284,7 @@ export function bacaDumani(sahne, x, y, derinlik) {
 
 // Kamp ateşi: titreyen alev + kıvılcımlar; evlerin bacalarından duman
 export function aktiviteleriKur(sahne) {
+  lunaparkKur(sahne);
   dokular(sahne);
   for (const n of Object.values(sahne.def.nesneler || {})) {
     for (const b of n.baca || []) {

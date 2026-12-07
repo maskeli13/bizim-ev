@@ -289,20 +289,7 @@ cx, cy, R = 72, 70, 62
 ayak = (90, 90, 110, 255)
 for dx in (-1, 1):
     c.d.line([(cx, cy), (cx + dx * 44, 150)], fill=KONTUR, width=6); c.d.line([(cx, cy), (cx + dx * 44, 150)], fill=ayak, width=4)
-c.d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=KONTUR, width=5); c.d.ellipse([cx - R + 1, cy - R + 1, cx + R - 1, cy + R - 1], outline=(240, 240, 250, 255), width=3)
-c.d.ellipse([cx - R + 14, cy - R + 14, cx + R - 14, cy + R - 14], outline=(200, 200, 220, 255), width=2)
-renkler = [(232, 69, 60), (255, 210, 63), (63, 127, 217), (63, 168, 106), (255, 143, 177), (138, 95, 208), (255, 143, 64), (95, 184, 255)]
-for i in range(8):
-    a = i * math.pi / 4
-    x, y = cx + R * math.cos(a), cy + R * math.sin(a)
-    c.d.line([(cx, cy), (x, y)], fill=(210, 210, 228, 255), width=2)
-for i in range(16):
-    a = i * math.pi / 8; x, y = cx + (R) * math.cos(a), cy + (R) * math.sin(a)
-    c.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 240, 160, 255))
-for i in range(8):
-    a = i * math.pi / 4 + 0.2; x, y = int(cx + R * math.cos(a)), int(cy + R * math.sin(a))
-    c.dikdortgen(x - 1, y, x + 1, y + 4, KONTUR)
-    c.kutu(x - 8, y + 4, x + 8, y + 16, renkler[i] + (255,)); c.dikdortgen(x - 6, y + 6, x + 6, y + 10, (214, 240, 250, 255))
+# Çark ve kabinler oyunda çiziliyor (dönebilsin diye: js/lunapark.js)
 c.d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=KONTUR); c.d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 210, 63, 255))
 c.kutu(48, 136, 96, 160, (232, 69, 60, 255)); c.dikdortgen(49, 137, 95, 140, (255, 140, 130, 255))
 c.cam(54, 142, 72, 156); c.kutu(76, 144, 92, 160, (90, 56, 34, 255))
