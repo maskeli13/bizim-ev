@@ -18,37 +18,74 @@ function icPlan(g, y, zemin, kapiGenislik = 2) {
   return satirlar;
 }
 
+// AVM: üç açık dükkan (kıyafet, mobilya, evcil hayvan) ve ortada çeşmeli koridor.
+// Dükkandaki her eşyaya dokununca o dükkanın kasasına yönlendirir.
+const AVM_G = 34, AVM_Y = 20;
+const avmPlan = icPlan(AVM_G, AVM_Y, ".").map((satir, r) => (r >= 3 && r <= 9
+  ? satir.split("").map((h, s) => (h !== "." ? h : s <= 10 ? "a" : s >= 12 && s <= 21 ? "b" : s >= 23 ? "c" : h)).join("") : satir));
+const vitrin = (doku, s, r, w, h, yon, ek = {}) => ({ doku, x: (s + w / 2) * 16, y: (r + h) * 16, alan: [s, r, w, h], yonlendir: yon, ...ek });
 export const avm = {
   ad: "avm",
   baslik: "AVM",
   muzik: "avm",
-  plan: icPlan(30, 18, "."),
+  plan: avmPlan,
   karolar: {
-    ".": { doku: "mermer" }, D: { duvar: "duvarAvm" }, K: { doku: "kenar", engel: true },
+    ".": { doku: "mermer" }, a: { doku: (s, r) => `i_zeminBalikSirti${s & 1}` }, b: { doku: "parke" }, c: { doku: (s, r) => `i_zeminTugla${(s & 1) + (r & 1) * 2}` },
+    D: { duvar: "duvarAvm" }, K: { doku: "kenar", engel: true },
     X: { doku: "esik", kapi: "sehir:avmKapisi" },
   },
-  girisler: { kapi: { kare: [14, 16], yon: "arka" } },
+  girisler: { kapi: { kare: [16, 18], yon: "arka" } },
   susler: [
-    { doku: "tabelaKiyafet", x: 80, y: 46, derinlik: 2000, alt: false, orta: true },
-    { doku: "tabelaMobilya", x: 240, y: 46, derinlik: 2000, orta: true },
-    { doku: "tabelaHayvan", x: 400, y: 46, derinlik: 2000, orta: true },
+    { doku: "tabelaKiyafet", x: 6 * 16, y: 22, derinlik: 2, orta: true },
+    { doku: "tabelaMobilya", x: 17 * 16, y: 22, derinlik: 2, orta: true },
+    { doku: "tabelaHayvan", x: 28 * 16, y: 22, derinlik: 2, orta: true },
+    { doku: "i_pencereGenis", x: 158, y: 14 }, { doku: "i_pencereGenis", x: 334, y: 14 },
+    { doku: "i_tablo7", x: 72, y: 30 }, { doku: "i_dunyaHaritasi", x: 232, y: 26 }, { doku: "i_tablo4", x: 412, y: 30 },
+    // mobilya dükkanında sergilenen halı (üstüne eşya konmuş)
+    { doku: "i_haliKirmizi", x: 17 * 16, y: 9 * 16 + 8, alt: true, derinlik: -6 },
+    { doku: "i_haliCimen", x: 28 * 16, y: 9 * 16 + 4, alt: true, derinlik: -6 },
   ],
   nesneler: {
-    kiyafet: { doku: "dukkanKiyafet", x: 80, y: 104, alan: [2, 3, 6, 3], hedefKare: [5, 6], ozel: "dukkan", dukkan: "kiyafet" },
-    mobilya: { doku: "dukkanMobilya", x: 240, y: 104, alan: [12, 3, 6, 3], hedefKare: [15, 6], ozel: "dukkan", dukkan: "mobilya" },
-    hayvan: { doku: "dukkanHayvan", x: 400, y: 104, alan: [22, 3, 6, 3], hedefKare: [25, 6], ozel: "dukkan", dukkan: "hayvan" },
-    merdiven: { doku: "yuruyenMerdiven", x: 448, y: 240, alan: [26, 11, 3, 4], bilgi: "Üst kat yapım aşamasında 🚧" },
-    bitki1: { doku: "bitki", x: 120, y: 200, alan: [7, 12, 1, 1] },
-    bitki2: { doku: "bitki", x: 360, y: 200, alan: [22, 12, 1, 1] },
-    bank1: { doku: "bank", x: 176, y: 196, alan: [10, 12, 2, 1] },
-    bank2: { doku: "bank", x: 304, y: 196, alan: [18, 12, 2, 1] },
+    // Kasalar (dükkanların işi buradan)
+    kiyafet: { doku: "kasaKiyafet", x: 4 * 16, y: 5 * 16 + 4, alan: [2, 4, 4, 1], hedefKare: [4, 6], ozel: "dukkan", dukkan: "kiyafet" },
+    mobilya: { doku: "kasaMobilya", x: 14 * 16, y: 5 * 16 + 4, alan: [12, 4, 4, 1], hedefKare: [14, 6], ozel: "dukkan", dukkan: "mobilya" },
+    hayvan: { doku: "kasaHayvan", x: 25 * 16, y: 5 * 16 + 4, alan: [23, 4, 4, 1], hedefKare: [25, 6], ozel: "dukkan", dukkan: "hayvan" },
+    // Kıyafet: askılıklar, manken, ayna, dolap
+    askilik1: vitrin("askilik", 1, 8, 3, 1, "kiyafet"),
+    askilik2: vitrin("askilik2", 5, 8, 3, 1, "kiyafet"),
+    manken1: vitrin("mankenElbise", 9, 8, 1, 1, "kiyafet"),
+    ayna: vitrin("i_aynaBoy", 9, 3, 1, 1, "kiyafet"),
+    dolapK: vitrin("i_dolapMor", 7, 3, 2, 1, "kiyafet"),
+    // Mobilya: sergi salonu
+    sergiKanepe: vitrin("i_kanepeGri", 16, 6, 3, 1, "mobilya"),
+    sergiSehpa: vitrin("i_masaSehpa", 16, 8, 2, 1, "mobilya"),
+    sergiLamba: vitrin("i_lambaKrem", 19, 6, 1, 1, "mobilya"),
+    sergiDolap: vitrin("i_dolap1", 18, 3, 2, 1, "mobilya"),
+    sergiKitaplik: vitrin("i_rafKucuk", 20, 3, 1, 1, "mobilya"),
+    sergiAgac: vitrin("i_saksiAgac", 21, 8, 1, 1, "mobilya"),
+    sergiKoltuk: vitrin("i_koltukKirmizi", 13, 8, 1, 1, "mobilya"),
+    // Evcil hayvan: kafesler, akvaryum, mama
+    kafes1: vitrin("hayvanKafesi", 23, 7, 2, 1, "hayvan"),
+    kafes2: vitrin("hayvanKafesi2", 26, 7, 2, 1, "hayvan"),
+    akvaryumSergi: vitrin("akvaryum", 29, 3, 3, 2, "hayvan", { y: 5 * 16 - 2 }),
+    mama1: vitrin("mamaCuvali", 31, 8, 1, 1, "hayvan"),
+    mama2: vitrin("i_raf2", 29, 8, 2, 1, "hayvan"),
+    // Koridor
+    cesme: { doku: "cesme", x: 17 * 16, y: 15 * 16 - 4, alan: [15, 13, 4, 2], bilgi: "Bir dilek tut 💫", ses: "su" },
+    merdiven: { doku: "yuruyenMerdiven", x: 31 * 16, y: 17 * 16, alan: [30, 14, 3, 3], bilgi: "Üst kat yapım aşamasında 🚧" },
+    bank1: { doku: "bank", x: 11 * 16, y: 14 * 16 - 2, alan: [10, 13, 2, 1] },
+    bank2: { doku: "bank", x: 23 * 16, y: 14 * 16 - 2, alan: [22, 13, 2, 1] },
+    bitki1: { doku: "i_saksiAgac2", x: 8 * 16 + 8, y: 14 * 16, alan: [8, 13, 1, 1] },
+    bitki2: { doku: "i_saksiAgac2", x: 25 * 16 + 8, y: 14 * 16, alan: [25, 13, 1, 1] },
+    bitki3: { doku: "buyukBitki", x: 1 * 16 + 8, y: 18 * 16, alan: [1, 17, 1, 1] },
+    bitki4: { doku: "buyukBitki", x: 32 * 16 + 8, y: 11 * 16, alan: [32, 10, 1, 1] },
   },
   sabitNpc: [
-    { kare: [5, 7], yon: "on", nesne: "kiyafet", laf: "Yeni sezon renkler geldi! Dükkana dokun 💕" },
-    { kare: [15, 7], yon: "on", nesne: "mobilya", laf: "Piyano, akvaryum, oyun konsolu… Dükkana dokun 🛋️" },
-    { kare: [24, 7], yon: "on", nesne: "hayvan", laf: "Bir dost sahiplenmeye ne dersin? Dükkana dokun 🐾" },
+    { kare: [4, 3], yon: "on", nesne: "kiyafet", laf: "Yeni sezon renkler geldi! Kasaya dokun 💕" },
+    { kare: [14, 3], yon: "on", nesne: "mobilya", laf: "Her şey depoya gelir, evde 🛠️ ile yerleştirirsin 🛋️" },
+    { kare: [25, 3], yon: "on", nesne: "hayvan", laf: "Bir dost sahiplenmeye ne dersin? 🐾" },
   ],
-  npc: { adet: 5, alanlar: ["."], laflar: ["Bu AVM çok büyük!", "İndirim var mı acaba?", "Sinemaya gidiyoruz 🍿", "Ayakkabı bakıyorum 👟"] },
+  npc: { adet: 6, alanlar: [".", "a", "b", "c"], laflar: ["Bu AVM çok büyük!", "İndirim var mı acaba?", "Sinemaya gidiyoruz 🍿", "Ayakkabı bakıyorum 👟", "Şu kanepe ne güzel 🛋️", "Kedilere bayılıyorum 🐱"] },
 };
 
 export const sinema = {

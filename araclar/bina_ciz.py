@@ -1,0 +1,154 @@
+"""Şehirdeki dükkan binaları (market, dişçi, sinema, AVM): LimeZu Modern Farm
+ve Modern Interiors parçaları + aynı paletle çizilen duvar, cam, tente.
+Kullanım: python3 araclar/bina_ciz.py varliklar/
+(önce limezu_kes.py ve interiors_kes.py çalışmış olmalı)
+"""
+import sys, os, colorsys
+from PIL import Image, ImageDraw
+
+V = sys.argv[1]
+LZ, IN = os.path.join(V, "limezu"), os.path.join(V, "interiors")
+ac = lambda d, ad: Image.open(os.path.join(d, ad + ".png")).convert("RGBA")
+ev1 = ac(LZ, "binaKucukEv1")
+KONTUR = (58, 58, 80, 255)
+TAS = ev1.crop((2, 155, 120, 160))  # taş temel şeridi
+TAHTA_KAPI = ev1.crop((76, 127, 100, 156))
+
+def tuval(w, h): return Image.new("RGBA", (w, h), (0, 0, 0, 0))
+
+def renk_kaydir(im, hue=None, doy=1.0, parlak=1.0):
+    im = im.copy(); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a: continue
+            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            r2, g2, b2 = colorsys.hls_to_rgb(h if hue is None else hue, max(0, min(1, l * parlak)), min(1, s * doy))
+            px[x, y] = (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
+    return im
+
+class Cizim:
+    def __init__(s, w, h): s.im = tuval(w, h); s.d = ImageDraw.Draw(s.im); s.w, s.h = w, h
+    def kutu(s, x0, y0, x1, y1, ic, kenar=KONTUR):
+        s.d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=kenar)
+        if ic: s.d.rectangle([x0 + 1, y0 + 1, x1 - 2, y1 - 2], fill=ic)
+    def dikdortgen(s, x0, y0, x1, y1, c): s.d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=c)
+    def doku(s, x0, y0, x1, y1, t):
+        for y in range(y0, y1, t.height):
+            for x in range(x0, x1, t.width):
+                s.im.alpha_composite(t.crop((0, 0, min(t.width, x1 - x), min(t.height, y1 - y))), (x, y))
+    def yapistir(s, p, x, y): s.im.alpha_composite(p, (int(x), int(y)))
+    def temel(s, x0, x1):
+        for x in range(x0, x1, 112): s.yapistir(TAS.crop((0, 0, min(112, x1 - x), 5)), x, s.h - 5)
+    def cam(s, x0, y0, x1, y1, bolme=0, cerceve=(92, 74, 68, 255)):
+        s.kutu(x0, y0, x1, y1, cerceve)
+        s.dikdortgen(x0 + 2, y0 + 2, x1 - 2, y1 - 2, (142, 201, 230, 255))
+        s.dikdortgen(x0 + 2, y0 + 2, x1 - 2, y0 + 4, (110, 170, 210, 255))
+        for k in range(x0 + 4, x1 - 6, 10):
+            for t in range(6):
+                yy = y0 + 6 + t * 2
+                if yy < y1 - 4 and k + t < x1 - 3:
+                    s.d.point((k + t, yy), fill=(214, 240, 250, 255)); s.d.point((k + t + 1, yy), fill=(214, 240, 250, 255))
+        if bolme:
+            for bx in range(x0 + bolme, x1 - 3, bolme): s.dikdortgen(bx, y0 + 1, bx + 2, y1 - 1, cerceve)
+    def cam_kapi(s, x0, y0, w=26, h=30):
+        s.kutu(x0, y0, x0 + w, y0 + h, (70, 70, 92, 255))
+        for k in (0, 1):
+            gx = x0 + 2 + k * (w // 2 - 1)
+            s.dikdortgen(gx, y0 + 2, gx + w // 2 - 3, y0 + h - 1, (150, 205, 232, 255))
+            s.dikdortgen(gx + 2, y0 + 4, gx + 4, y0 + h - 6, (214, 240, 250, 255))
+            s.dikdortgen(gx + w // 2 - 6, y0 + h // 2, gx + w // 2 - 5, y0 + h // 2 + 4, (200, 200, 210, 255))
+        s.dikdortgen(x0 - 2, y0 + h, x0 + w + 2, y0 + h + 1, (120, 120, 140, 255))
+    def duz_duvar(s, x0, y0, x1, y1, renk, golge, cizgi=6):
+        s.kutu(x0, y0, x1, y1, renk)
+        for y in range(y0 + cizgi, y1 - 1, cizgi): s.dikdortgen(x0 + 1, y, x1 - 1, y + 1, golge)
+    def kaydet(s, ad): s.im.save(os.path.join(LZ, ad + ".png"))
+
+# Tente: LimeZu tezgah tentesinden şerit
+def tente_seridi(kaynak, renk_hue=None):
+    t = ac(LZ, kaynak).crop((8, 9, 28, 31))
+    return renk_kaydir(t, renk_hue) if renk_hue is not None else t
+
+def tente(c, x0, x1, y, kaynak, hue=None):
+    serit = tente_seridi(kaynak, hue)
+    c.dikdortgen(x0 - 2, y - 3, x1 + 2, y, (123, 91, 58, 255)); c.dikdortgen(x0 - 2, y - 3, x1 + 2, y - 2, KONTUR)
+    for x in range(x0, x1, serit.width): c.yapistir(serit.crop((0, 0, min(serit.width, x1 - x), serit.height)), x, y)
+
+tugla = ac(IN, "zeminTugla0")
+tugla_d = Image.new("RGBA", (32, 32))
+for j in range(4): tugla_d.paste(ac(IN, f"zeminTugla{j}"), ((j % 2) * 16, (j // 2) * 16))
+
+# ---------- MARKET (112x96, kapı ortada) ----------
+c = Cizim(112, 96)
+c.duz_duvar(2, 18, 110, 96, (242, 230, 204, 255), (226, 212, 184, 255))
+c.kutu(0, 10, 112, 20, (60, 140, 70, 255)); c.dikdortgen(1, 11, 111, 13, (96, 180, 100, 255))
+tente(c, 2, 110, 36, "tezgahYesil")
+for x0 in (8, 70):
+    c.cam(x0, 60, x0 + 34, 88)
+    for i, ad in enumerate(["ikon_elma", "ikon_portakal", "ikon_karpuz"] if x0 < 50 else ["ikon_ekmek", "ikon_domates", "ikon_uzum"]):
+        c.yapistir(ac(LZ, ad).resize((12, 12), Image.NEAREST), x0 + 3 + i * 10, 74)
+    c.dikdortgen(x0 + 2, 85, x0 + 32, 87, (150, 110, 70, 255))
+c.cam_kapi(43, 60)
+c.temel(2, 110)
+c.yapistir(ac(LZ, "kutukYigini").resize((14, 12), Image.NEAREST) if False else tuval(1, 1), 0, 0)
+c.kaydet("binaMarket")
+
+# ---------- DİŞÇİ (112x112, kapı ortada) ----------
+c = Cizim(112, 112)
+c.duz_duvar(4, 30, 108, 112, (244, 246, 250, 255), (226, 232, 240, 255), 8)
+c.kutu(0, 22, 112, 32, (70, 170, 160, 255)); c.dikdortgen(1, 23, 111, 25, (120, 210, 200, 255))
+pb = ac(IN, "pencereBeyaz")
+for x in (14, 73): c.yapistir(pb, x, 40); c.yapistir(pb, x, 70)
+c.kutu(42, 40, 70, 60, (255, 255, 255, 255)); c.dikdortgen(53, 43, 59, 57, (224, 64, 64, 255)); c.dikdortgen(46, 47, 66, 53, (224, 64, 64, 255))
+c.kutu(36, 72, 76, 78, (70, 170, 160, 255))
+c.cam_kapi(43, 78)
+for x in (6, 92): c.yapistir(ac(IN, "saksiAgac2"), x, 85)
+c.temel(4, 108)
+c.kaydet("binaDisci")
+
+# ---------- SİNEMA (144x128, kapı ortada) ----------
+c = Cizim(144, 128)
+c.kutu(2, 26, 142, 128, None)
+koyu_tugla = renk_kaydir(tugla_d, 0.97, 0.9, 0.7)
+c.doku(3, 27, 141, 127, koyu_tugla)
+c.kutu(0, 16, 144, 28, (60, 40, 70, 255)); c.dikdortgen(1, 17, 143, 19, (100, 70, 110, 255))
+# tabelanın arkasındaki ışıklı pano
+c.kutu(14, 6, 130, 34, (176, 48, 58, 255))
+for x in range(17, 128, 5): c.dikdortgen(x, 8, x + 2, 10, (255, 220, 90, 255)); c.dikdortgen(x, 30, x + 2, 32, (255, 220, 90, 255))
+# ışıklı sayvan
+c.kutu(10, 44, 134, 58, (176, 48, 58, 255)); c.dikdortgen(11, 45, 133, 47, (224, 90, 100, 255))
+for x in range(14, 132, 6): c.dikdortgen(x, 55, x + 2, 57, (255, 220, 90, 255))
+for x in range(14, 132, 6): c.dikdortgen(x + 3, 45, x + 5, 47, (255, 240, 160, 255))
+# afişler
+for x0, renkler in ((14, [(60, 90, 200), (255, 210, 60), (240, 240, 255)]), (106, [(200, 60, 120), (255, 160, 60), (60, 30, 60)])):
+    c.kutu(x0, 66, x0 + 24, 100, (255, 214, 63, 255))
+    c.dikdortgen(x0 + 2, 68, x0 + 22, 98, renkler[0] + (255,))
+    c.d.ellipse([x0 + 6, 72, x0 + 18, 84], fill=renkler[1] + (255,))
+    c.dikdortgen(x0 + 4, 88, x0 + 20, 90, renkler[2] + (255,)); c.dikdortgen(x0 + 6, 92, x0 + 18, 94, renkler[2] + (255,))
+# gişe
+c.kutu(42, 70, 58, 96, (60, 40, 70, 255)); c.cam(44, 72, 56, 86, cerceve=(60, 40, 70, 255)); c.dikdortgen(44, 88, 56, 90, (255, 214, 63, 255))
+c.cam_kapi(59, 96)
+c.kutu(86, 70, 102, 96, (60, 40, 70, 255)); c.cam(88, 72, 100, 86, cerceve=(60, 40, 70, 255)); c.dikdortgen(88, 88, 100, 90, (255, 214, 63, 255))
+c.temel(2, 142)
+c.kaydet("binaSinema")
+
+# ---------- AVM (224x128, kapı ortada: 96..128) ----------
+c = Cizim(224, 128)
+c.duz_duvar(2, 22, 222, 128, (236, 232, 244, 255), (222, 216, 236, 255), 10)
+c.kutu(0, 12, 224, 24, (138, 95, 208, 255)); c.dikdortgen(1, 13, 223, 15, (175, 140, 235, 255))
+# cam cephe (üst kat)
+c.cam(10, 32, 214, 66, 17, cerceve=(70, 70, 92, 255))
+c.kutu(4, 68, 220, 74, (200, 190, 222, 255))
+# vitrinler
+c.cam(10, 80, 86, 120, 19, cerceve=(70, 70, 92, 255))
+c.cam(138, 80, 214, 120, 19, cerceve=(70, 70, 92, 255))
+for i, ad in enumerate(["kanepeKirmizi", "lambaKrem"]): c.yapistir(ac(IN, ad), 16 + i * 40, 118 - ac(IN, ad).height)
+c.yapistir(ac(IN, "saksiAgac2"), 64, 118 - 23)
+for i, ad in enumerate(["dolap2", "koltukBeyaz", "kure"]): im = ac(IN, ad); c.yapistir(im, 146 + i * 22, 118 - im.height)
+# giriş saçağı
+c.kutu(88, 74, 136, 82, (138, 95, 208, 255)); c.dikdortgen(89, 75, 135, 76, (175, 140, 235, 255))
+c.cam_kapi(97, 92, 30, 31)
+c.dikdortgen(90, 82, 94, 123, (200, 190, 222, 255)); c.dikdortgen(130, 82, 134, 123, (200, 190, 222, 255))
+c.temel(2, 222)
+c.kaydet("binaAvm")
+print("tamam")

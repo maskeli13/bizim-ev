@@ -61,6 +61,23 @@ export function binaIciDokulari(sahne) {
     [66, 44, 16, 12, "#c9a070"], [66, 38, 7, 7, "#c9a070"], [64, 38, 3, 6, "#8a6a40"], [69, 41, 1, 1, KONTUR],
     [26, 30, 10, 8, "#5fb8ff"], [28, 32, 4, 2, "#ff8f40"],
   ]);
+  // Yeni AVM: açık dükkanlar (kasa, askılık, kafes)
+  const kasa = (ad, ust, on) => S(ad, 48, 30, [...kutu(0, 10, 48, 20, on), [1, 11, 46, 2, tonla(on, 18)], [0, 6, 48, 6, ust], [0, 6, 48, 1, tonla(ust, 25)],
+    ...kutu(28, 0, 14, 9, "#4a4a5a"), [30, 2, 10, 3, "#7ae0a0"], [6, 2, 10, 5, "#ffffff"], [7, 3, 8, 1, "#d0d0e0"]]);
+  kasa("kasaKiyafet", "#f0a0b8", "#fbe4ec");
+  kasa("kasaMobilya", "#a8714a", "#e8d4b8");
+  kasa("kasaHayvan", "#e8b830", "#fff1c0");
+  const gomlek = (x, c) => [[x + 2, 4, 1, 3, KONTUR], [x, 7, 6, 3, c], [x - 1, 8, 8, 2, c], [x + 1, 10, 4, 10, c], [x + 1, 10, 4, 1, tonla(c, 25)]];
+  S("askilik", 40, 34, [[1, 4, 38, 2, KONTUR], [2, 4, 2, 28, KONTUR], [36, 4, 2, 28, KONTUR], [0, 31, 40, 3, KONTUR],
+    ...gomlek(6, "#e05070"), ...gomlek(13, "#5a8ae8"), ...gomlek(20, "#ffd23f"), ...gomlek(27, "#7ac070")]);
+  S("askilik2", 40, 34, [[1, 4, 38, 2, KONTUR], [2, 4, 2, 28, KONTUR], [36, 4, 2, 28, KONTUR], [0, 31, 40, 3, KONTUR],
+    ...gomlek(6, "#9a60d0"), ...gomlek(13, "#ffffff"), ...gomlek(20, "#ff8f40"), ...gomlek(27, "#3a3a50")]);
+  S("mankenElbise", 18, 40, [[8, 0, 2, 4, KONTUR], [5, 3, 8, 5, "#f6d0aa"], [4, 8, 10, 6, "#e05070"], [2, 14, 14, 18, "#e05070"], [2, 14, 14, 2, "#ff7a98"], [8, 32, 2, 6, KONTUR], [3, 38, 12, 2, KONTUR]]);
+  S("hayvanKafesi", 32, 30, [...kutu(0, 22, 32, 8, "#c08050"), [0, 0, 32, 3, "#8a8aa0"],
+    ...Array.from({ length: 8 }, (_, i) => [1 + i * 4, 3, 1, 19, "#9a9ab0"]), [10, 14, 10, 7, "#ff9a50"], [10, 11, 3, 4, "#ff9a50"], [17, 11, 3, 4, "#ff9a50"], [12, 15, 1, 1, KONTUR], [17, 15, 1, 1, KONTUR]]);
+  S("hayvanKafesi2", 32, 30, [...kutu(0, 22, 32, 8, "#c08050"), [0, 0, 32, 3, "#8a8aa0"],
+    ...Array.from({ length: 8 }, (_, i) => [1 + i * 4, 3, 1, 19, "#9a9ab0"]), [9, 13, 12, 8, "#c9a070"], [7, 12, 4, 7, "#8a6a40"], [12, 16, 1, 1, KONTUR], [18, 9, 4, 3, "#5fb8ff"]]);
+  S("mamaCuvali", 18, 22, [...kutu(0, 2, 18, 20, "#e8c890"), [0, 0, 18, 3, "#c8a060"], [4, 8, 10, 6, "#ff8f40"], [7, 10, 4, 2, "#ffffff"]]);
   yaziDokusu(sahne, "tabelaKiyafet", "KIYAFET", "#ffffff", "#a0304a");
   yaziDokusu(sahne, "tabelaMobilya", "MOBİLYA", "#ffffff", "#2a6a2a");
   yaziDokusu(sahne, "tabelaHayvan", "EVCİL HAYVAN", "#5a3a00", "#ffffff");
