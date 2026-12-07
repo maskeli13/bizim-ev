@@ -100,7 +100,7 @@ for (const [id, doku, w, h, sol, alt, tabelaY, baca] of [
 for (const [id, doku, w, h, sol, alt, kapiSutun] of [
   ["okul", "binaOkul", 11, 7, 3, 117], ["hastane", "binaHastane", 10, 8, 20, 117], ["pastane", "binaPastane", 7, 6, 44, 117],
   ["itfaiye", "binaItfaiye", 9, 7, 52, 117, 7], ["istasyon", "binaIstasyon", 12, 7, 44, 131],
-]) BINALAR.push({ id, doku, w, h, sol, alt, kapiSutun, ozel: "aktivite", aktivite: id, tabela: [`tabela_${id}`, 0, -h * 16 + 22] });
+]) BINALAR.push({ id, doku, w, h, sol, alt, kapiSutun, ozel: "aktivite", aktivite: id, tabela: [`tabela_${id}`, 0, id === "istasyon" ? -58 : -h * 16 + 22] });
 for (const [id, doku, w, h, sol, alt] of [
   ["apt5", "binaApartman3", 6, 9, 60, 131], ["apt6", "binaApartman1", 6, 9, 67, 131], ["komsu1", "binaKucukEv1", 8, 10, 75, 131],
   ["komsu2", "binaKucukEv2", 8, 10, 84, 131], ["komsu3", "binaKucukEv4", 8, 10, 93, 131], ["apt7", "binaApartman2", 6, 9, 112, 131],
