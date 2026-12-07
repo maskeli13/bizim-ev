@@ -19,6 +19,8 @@ import { KONTUR } from "./grafik/renk.js";
 import { aniKaydet } from "./anilar.js";
 
 export const HAMILELIK_SURESI = 3 * 60 * 60 * 1000; // 3 saat
+// 🧪 test modunda (?hile=1) bekleme yok: birkaç saniyede doğar. YAYINDAN ÖNCE KALDIR
+const HILE = new URLSearchParams(location.search).has("hile");
 const AZALMA = { tokluk: 2, temizlik: 1.5, mutluluk: 1 }; // dakikada
 const BESIK = { x: 352, y: 96, alan: [21, 4, 2, 2], yer: [22, 6] }; // evde beşiğin yeri
 const simdi = () => Date.now() + (Ag.saatFarki || 0);
@@ -62,7 +64,7 @@ export function bebekTeklifiGeldi(sahne) {
 export function hamilelikBasla(sahne, kutla) {
   if (!OrtakDurum.veri.bebek) {
     const t = simdi();
-    OrtakDurum.veri.bebek = { durum: "hamile", baslangic: t, dogum: t + HAMILELIK_SURESI };
+    OrtakDurum.veri.bebek = { durum: "hamile", baslangic: t, dogum: t + (HILE ? 6000 : HAMILELIK_SURESI) };
     ortakKaydet();
     aniKaydet("hamilelik");
   }
@@ -70,7 +72,7 @@ export function hamilelikBasla(sahne, kutla) {
     efekt("tamam");
     sahne.kalpYagmuru(14);
     ihtiyacEkle({ sevgi: 30, mutluluk: 20 });
-    UI.bildirim("Bebek yolda! 🤰 3 saat sonra doğacak (oyun kapalı olsa da)");
+    UI.bildirim(HILE ? "Bebek yolda! 🤰 (test modu: hemen doğuyor)" : "Bebek yolda! 🤰 3 saat sonra doğacak (oyun kapalı olsa da)");
   }
 }
 
@@ -146,7 +148,7 @@ export function bebekGuncelle(sahne, dt) {
   if (!b) return;
 
   // Doğum zamanı geldi mi?
-  if (b.durum === "hamile" && simdi() >= b.dogum && !dogumBakildi) {
+  if (b.durum === "hamile" && simdi() >= (HILE ? Math.min(b.dogum, b.baslangic + 6000) : b.dogum) && !dogumBakildi) {
     dogumBakildi = true;
     dogumYap(sahne);
     return;
