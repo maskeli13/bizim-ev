@@ -262,6 +262,7 @@ export function nesneYap(p, def, dolu) {
   else if (c.dz != null) n.derinlik = y + c.dz;
   if (c.ust) { n.ust = c.ust; n.ustDerinlik = y + c.ustDz; }
   if (c.ekler) n.ekler = c.ekler.map((e) => ({ doku: e.doku, x: x + e.x, y: y + e.y, derinlik: y + e.dz, ayna: e.ayna }));
+  if (p.u === "somine") n.ates = p.k; // dokununca: ısın / söndür / yak
   if (c.eylem) {
     n.eylem = c.eylem;
     n.birlikte = c.birlikte;
@@ -327,14 +328,70 @@ export function dekorKur(sahne) {
   if (gece && sahne.textures.exists("isikHalesi")) {
     for (const p of dekorVerisi(anahtar).yer) {
       const c = KATALOG[p.u];
-      if (!c?.isik) continue;
+      if (!c?.isik || p.sonuk) continue;
       const n = sahne.def.nesneler[p.k];
       if (!n) continue;
       const h = sahne.textures.get(c.doku).getSourceImage().height;
       sahne.add.image(n.x, n.y - h + 6, "isikHalesi").setDepth(4001).setBlendMode(Phaser.BlendModes.ADD).setScale(0.9).setTint(renk);
     }
   }
+  atesleriKur(sahne, anahtar);
   if (sahne._duzenAcik) duzenBaslat(sahne); else duzenBandi(null);
+}
+
+// ---------- Şömine ateşi 🔥 ----------
+// Yanıyorsa titreyen alev + kıvılcım + turuncu ışık; söndürülünce kül. Durum ortak: yer kaydında "sonuk".
+function atesDokulari(sahne) {
+  if (sahne.textures.exists("somineKul")) return;
+  const g = sahne.make.graphics({ add: false });
+  g.fillStyle(0xff8f40).fillTriangle(0, 12, 6, 0, 12, 12); g.fillStyle(0xffd23f).fillTriangle(3, 12, 6, 4, 9, 12); g.fillStyle(0xfff6c0).fillRect(5, 9, 2, 3);
+  g.generateTexture("alevDil", 12, 12); g.clear();
+  g.fillStyle(0x1d1414).fillRect(0, 0, 12, 9); g.fillStyle(0x5a3a2a).fillRect(1, 6, 10, 2); g.fillStyle(0x7a5a4a).fillRect(2, 5, 4, 2);
+  g.fillStyle(0x8a8a90).fillRect(1, 8, 10, 1); g.fillStyle(0xb0b0b8).fillRect(4, 7, 2, 1);
+  g.generateTexture("somineKul", 12, 9); g.clear();
+  if (!sahne.textures.exists("kivilcim")) { g.fillStyle(0xffffff).fillRect(0, 0, 2, 2); g.generateTexture("kivilcim", 2, 2); }
+  g.destroy();
+}
+function atesleriKur(sahne, anahtar) {
+  atesDokulari(sahne);
+  sahne._ateslar = {};
+  for (const p of dekorVerisi(anahtar).yer) {
+    if (p.u !== "somine") continue;
+    const n = sahne.def.nesneler[p.k];
+    if (!n) continue;
+    const x = n.x, y = n.y - 7, d = n.y + 1;
+    const kul = sahne.add.image(x, y + 1, "somineKul").setOrigin(0.5, 1).setDepth(d);
+    const alevler = [-3, 0, 3].map((dx, i) => {
+      const a = sahne.add.image(x + dx, y, "alevDil").setOrigin(0.5, 1).setDepth(d + 1).setScale(i === 1 ? 0.9 : 0.6);
+      sahne.tweens.add({ targets: a, scaleY: { from: a.scaleY * 0.7, to: a.scaleY * 1.25 }, duration: 160 + i * 50, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      return a;
+    });
+    const kivilcim = sahne.add.particles(x, y - 6, "kivilcim", {
+      speedY: { min: -26, max: -10 }, speedX: { min: -6, max: 6 }, lifespan: 700, frequency: 220,
+      tint: [0xffd23f, 0xff8f40], alpha: { start: 1, end: 0 }, scale: { start: 0.8, end: 0.3 },
+    }).setDepth(d + 2);
+    const hale = sahne.add.circle(x, y - 6, 20, 0xffa040, 0.1).setDepth(d + 3).setBlendMode(Phaser.BlendModes.ADD);
+    sahne.tweens.add({ targets: hale, scale: 1.15, alpha: 0.16, duration: 260, yoyo: true, repeat: -1 });
+    const goster = (yaniyor) => {
+      alevler.forEach((a) => a.setVisible(yaniyor)); hale.setVisible(yaniyor); kul.setVisible(!yaniyor);
+      if (yaniyor) kivilcim.start(); else kivilcim.stop();
+    };
+    goster(!p.sonuk);
+    sahne._ateslar[p.k] = { p, goster };
+  }
+}
+export function atesMenusu(sahne, id, isin) {
+  const a = sahne._ateslar?.[id];
+  if (!a) return isin();
+  const yaniyor = !a.p.sonuk;
+  const degistir = () => {
+    a.p.sonuk = yaniyor; a.goster(!yaniyor); ortakKaydet();
+    efekt(yaniyor ? "su" : "cizirti");
+    UI.bildirim(yaniyor ? "Şömine söndü 🧯 Kül kaldı" : "Çıtır çıtır yanıyor 🔥");
+  };
+  UI.menuAc("Şömine 🔥", yaniyor
+    ? [{ yazi: "🔥 Şöminede ısın", fn: isin }, { yazi: "🧯 Ateşi söndür", fn: degistir }]
+    : [{ yazi: "🔥 Ateşi yak", fn: degistir }]);
 }
 
 // ---------- 🛠️ Düzenleme düğmesi ----------

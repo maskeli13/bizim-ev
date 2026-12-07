@@ -42,7 +42,7 @@ import ev from "../haritalar/ev.js";
 import sehir from "../haritalar/sehir.js";
 import { avm, sinema, disci, market, kafe, galeri } from "../haritalar/binalar.js";
 import { evKucuk, evUst, EvKucuk } from "../haritalar/evKucuk.js";
-import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani } from "../dekor.js";
+import { dekorUygula, dekorKur, dekorDokunuldu, mobilyaDukkani, atesMenusu } from "../dekor.js";
 import { isikDurumu } from "../gunIsigi.js";
 import { arabaOlustur, arabaDokunuldu, parkArabasiGuncelle, arabaylaKapida, farGuncelle, evKapisiIzni, satilikEvMenusu, galeriMenusu, evSahibiMi } from "../emlak.js";
 import { aniKaydet } from "../anilar.js";
@@ -394,6 +394,8 @@ export class HaritaSahnesi extends Phaser.Scene {
       if (n.hedefKare && this.ben.yuru(n.hedefKare, goster)) return;
       return goster();
     }
+    // Şömine: önce sor (ısın / söndür / yak)
+    if (n.ates && !this._atesOnay) return atesMenusu(this, id, () => { this._atesOnay = true; this.nesneyeGit(id); this._atesOnay = false; });
     // Eylem: sevgilinin kullanmadığı yeri seç
     const p = this.partner.visible !== false && this.partner.sprite.visible ? this.partner.eylem : null;
     const dolu = p?.nesneId === id ? p.yerNo : -1;

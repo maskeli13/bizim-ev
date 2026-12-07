@@ -268,13 +268,37 @@ export function aktiviteMenusu(sahne, n) {
   MENULER[n.aktivite]?.(sahne);
 }
 
-// Kamp ateşi: titreyen alev + kıvılcımlar
+// Ortak küçük dokular: kıvılcım, duman, baca
+function dokular(sahne) {
+  if (sahne.textures.exists("bacaDuman")) return;
+  let g = sahne.make.graphics({ add: false });
+  g.fillStyle(0xffffff).fillRect(0, 0, 2, 2); g.generateTexture("kivilcim", 2, 2); g.clear();
+  g.fillStyle(0xffffff).fillCircle(5, 5, 5); g.generateTexture("bacaDuman", 10, 10); g.clear();
+  // tuğla baca (10x18)
+  g.fillStyle(0x3a3a50).fillRect(0, 0, 12, 18); g.fillStyle(0x9a4a3a).fillRect(1, 3, 10, 15); g.fillStyle(0x5a5a6a).fillRect(0, 0, 12, 4); g.fillStyle(0x7a7a8a).fillRect(1, 1, 10, 1);
+  g.fillStyle(0x7a3428); for (const [x, y] of [[1, 7], [6, 7], [3, 11], [8, 11], [1, 15], [6, 15]]) g.fillRect(x, y, 4, 1);
+  g.generateTexture("baca", 12, 18); g.destroy();
+}
+// Bacadan tüten duman (gece/gündüz, rüzgarla hafif sağa)
+export function bacaDumani(sahne, x, y, derinlik) {
+  dokular(sahne);
+  return sahne.add.particles(x, y, "bacaDuman", {
+    speedY: { min: -16, max: -9 }, speedX: { min: 2, max: 7 }, lifespan: 3200, frequency: 380,
+    alpha: { start: 0.55, end: 0 }, scale: { start: 0.5, end: 1.6 }, tint: [0xd8d8e0, 0xc8c8d4, 0xeaeaf0],
+  }).setDepth(derinlik + 2000);
+}
+
+// Kamp ateşi: titreyen alev + kıvılcımlar; evlerin bacalarından duman
 export function aktiviteleriKur(sahne) {
+  dokular(sahne);
   for (const n of Object.values(sahne.def.nesneler || {})) {
+    for (const b of n.baca || []) {
+      if (b.ciz) sahne.add.image(b.x, b.y, "baca").setOrigin(0.5, 0).setDepth(b.derinlik);
+      bacaDumani(sahne, b.x, b.y, b.derinlik);
+    }
     if (!n.kampAtesi) continue;
     const isik = sahne.add.circle(n.x, n.y - 8, 22, 0xffa040, 0.18).setDepth(n.y + 1).setBlendMode(Phaser.BlendModes.ADD);
     sahne.tweens.add({ targets: isik, scale: 1.25, alpha: 0.28, duration: 300, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-    if (!sahne.textures.exists("kivilcim")) { const g = sahne.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 2, 2); g.generateTexture("kivilcim", 2, 2); g.destroy(); }
     sahne.add.particles(n.x, n.y - 12, "kivilcim", {
       speedY: { min: -40, max: -18 }, speedX: { min: -8, max: 8 }, lifespan: 1100, frequency: 140,
       tint: [0xffd23f, 0xff8f40, 0xff5a3a], alpha: { start: 1, end: 0 }, scale: { start: 1, end: 0.4 },

@@ -77,7 +77,7 @@ export const EV_TIPLERI = {
     stil: { zemin: "i_zeminSariKaro", duvar: "i_duvarBej", pencere: "i_pencereGenis", lamba: "sicak", hali: "i_haliUzun" },
     yer: [["buzdolabi", 1, 3], ["ocak", 3, 3], ["tezgah", 4, 3], ["tezgah", 6, 3], ["masaBuyuk", 3, 9], ["sandalye1", 2, 10], ["sandalye2", 6, 10],
       ["kanepeGri", 12, 8], ["kanepeBeyaz", 16, 8], ["tv", 14, 12], ["somine", 14, 3], ["yatak", 25, 3], ["dolapBuyuk", 22, 3], ["komodinMor", 28, 3],
-      ["saksiAgac", 10, 3], ["saksiAgac2", 28, 13], ["lambaMavi", 19, 8], ["piyano", 22, 11], ["dunyaHaritasi", 11, 0], ["tabloOrman", 18, 0]],
+      ["saksiAgac", 10, 3], ["saksiAgac2", 28, 13], ["lambaMavi", 19, 8], ["piyano", 22, 11], ["tabloGunbatimi", 11, 0], ["tablo3", 18, 0]],
   },
 };
 

@@ -68,7 +68,7 @@ doldur(KARA + 3, 70, 9, 2, "i");
 // Bina dokusunun genişliği/yüksekliği 16'nın katı olmalı.
 // kapiSutun: kapı binanın ortasında değilse soldan kaçıncı sütunda olduğu.
 const BINALAR = [
-  { id: "ev", doku: "binaEv", w: 10, h: 9, sol: 5, alt: 21, kapiSutun: 7, kapi: "ev:kapi", tabela: ["tabelaEv", -28, -66] },
+  { id: "ev", doku: "binaEv", w: 10, h: 9, sol: 5, alt: 21, kapiSutun: 7, baca: [[34, 46]], kapi: "ev:kapi", tabela: ["tabelaEv", -28, -66] },
   { id: "avm", doku: "binaAvm", w: 14, h: 8, sol: 44, alt: 21, kapi: "avm:kapi", tabela: ["tabelaAvm", 0, -110] },
   { id: "kafe", doku: "binaKafe", w: 6, h: 6, sol: 62, alt: 21, kapi: "kafe:kapi", tabela: ["tabelaKafe", 0, -88] },
   { id: "apt1", doku: "binaApartman1", w: 6, h: 9, sol: 71, alt: 21 },
@@ -83,25 +83,25 @@ const BINALAR = [
 ];
 
 // Etkinlik binaları: içine girilmez, dokununca aktiviteler.js menüsü açılır
-for (const [id, doku, w, h, sol, alt, tabelaY] of [
-  ["kutuphane", "binaKutuphane", 9, 7, 11, 34, -79], ["firin", "binaFirin", 7, 6, 43, 34, -77],
+for (const [id, doku, w, h, sol, alt, tabelaY, baca] of [
+  ["kutuphane", "binaKutuphane", 9, 7, 11, 34, -79], ["firin", "binaFirin", 7, 6, 43, 34, -77, [[85, 1, false]]],
   ["spor", "binaSpor", 10, 7, 53, 34, -95], ["restoran", "binaRestoran", 10, 7, 66, 34, -91],
   ["muze", "binaMuze", 12, 8, 17, 66, -86], ["sera", "binaSera", 9, 6, 58, 66, -64],
   ["lunapark", "binaDonmeDolap", 9, 10, 86, 20, -16], ["fener", "binaFener", 4, 9, KARA, 40, null],
-]) BINALAR.push({ id, doku, w, h, sol, alt, ozel: "aktivite", aktivite: id, tabela: tabelaY == null ? null : [`tabela_${id}`, 0, tabelaY] });
+]) BINALAR.push({ id, doku, w, h, sol, alt, baca, ozel: "aktivite", aktivite: id, tabela: tabelaY == null ? null : [`tabela_${id}`, 0, tabelaY] });
 
 // Satılık evler: her ev tipinden haritada yalnızca bir tane (evKucuk.js → evTipi)
 // LimeZu evleri 8 kare genişliğinde; kapı sütunu dokuya göre değişiyor
 const EV_KAPISI = { binaKucukEv1: 5, binaKucukEv2: 5, binaKucukEv3: 2, binaKucukEv4: 5 };
-for (const [id, doku, sol, alt, fiyat] of [
+for (const [id, doku, sol, alt, fiyat, baca] of [
   ["satilik0", "binaKucukEv3", 1, 34, 2500], // stüdyo
-  ["satilik3", "binaKucukEv2", 24, 34, 4000], // küçük ev
+  ["satilik3", "binaKucukEv2", 24, 34, 4000, [[100, 34]]], // küçük ev
   ["satilik6", "binaKucukEv4", 114, 20, 6500], // geniş ev (lunaparkın yanı)
-]) BINALAR.push({ id, doku, w: 8, h: 10, sol, alt, kapiSutun: EV_KAPISI[doku], kapi: `evKucuk:kapi:${id}`, ozel: "satilikEv", fiyat, satilik: true });
+]) BINALAR.push({ id, doku, w: 8, h: 10, sol, alt, baca, kapiSutun: EV_KAPISI[doku], kapi: `evKucuk:kapi:${id}`, ozel: "satilikEv", fiyat, satilik: true });
 // Pahalı evler: iki katlı (güneyde) ve havuzlu villa (sahilde)
-for (const [id, doku, w, h, sol, alt, kapiSutun, fiyat] of [
-  ["ikikat1", "binaIkiKat1", 13, 10, 2, 66, 10, 12000], ["villa1", "binaVilla1", 14, 9, 114, 60, 5, 25000],
-]) BINALAR.push({ id, doku, w, h, sol, alt, kapiSutun, kapi: `evKucuk:kapi:${id}`, ozel: "satilikEv", fiyat, satilik: true, onYolu: true });
+for (const [id, doku, w, h, sol, alt, kapiSutun, fiyat, baca] of [
+  ["ikikat1", "binaIkiKat1", 13, 10, 2, 66, 10, 12000, [[176, 30]]], ["villa1", "binaVilla1", 14, 9, 114, 60, 5, 25000],
+]) BINALAR.push({ id, doku, w, h, sol, alt, baca, kapiSutun, kapi: `evKucuk:kapi:${id}`, ozel: "satilikEv", fiyat, satilik: true, onYolu: true });
 
 const nesneler = {};
 const girisler = {};
@@ -120,6 +120,8 @@ for (const b of BINALAR) {
     bilgi: b.bilgi,
     ozel: b.ozel, dukkan: b.dukkan, aktivite: b.aktivite,
     tabela: b.tabela,
+    // Bacalar: [x, y (bacanın tepesi), çizilsin mi]; duman doga/aktiviteler'de
+    baca: b.baca?.map(([ix, iy, ciz = true]) => ({ x: b.sol * 16 + ix, y: (b.alt - b.h) * 16 + iy, ciz, derinlik: b.alt * 16 + 1 })),
   };
   if (b.satilik) nesneler[b.id + "Tabela"] = { doku: "satilikTabela", x: b.sol * 16 + 14, y: y + 14, alan: null, yonlendir: b.id, tabela: ["tabelaSatilik", 0, -19], satilikTabelasi: b.id };
   if (b.kapi) {
