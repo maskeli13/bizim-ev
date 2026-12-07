@@ -19,8 +19,8 @@ import { isikDurumu } from "./gunIsigi.js";
 import { AYARLAR } from "./ayarlar.js";
 
 export const REHBERLER = {
-  melis: { ad: "Melis", gorunum: { sayfa: "oyuncu2", sac: "#d8a040", ust: "#5aa0e0", ten: "#e0ac7e" } },
-  arda: { ad: "Arda", gorunum: { sayfa: "oyuncu1", sac: "#3a2418", ust: "#e07a3a", ten: "#c68a5c" } },
+  melis: { ad: "Emma", gorunum: { sayfa: "oyuncu2", sac: "#d8a040", ust: "#5aa0e0", ten: "#e0ac7e" } },
+  arda: { ad: "Lucas", gorunum: { sayfa: "oyuncu1", sac: "#3a2418", ust: "#e07a3a", ten: "#c68a5c" } },
 };
 
 const ben = () => AYARLAR.karakterler[Durum.benimId].ad;
@@ -31,7 +31,7 @@ export const BOLUMLER = [
   { baslik: "Şehri Tanı", hedefler: [{ olay: "harita:kafe", yazi: "Kafeye uğrayın ☕" }, { olay: "harita:market", yazi: "Marketi gezin 🛒" }], odul: 150,
     bitis: [["arda", "Kafenin kruvasanını denediniz mi? Şehrin en iyisi!"], ["melis", "Bu şehirde yaşamak güzel ama biraz para da lazım 😅 Bir işe girmeye ne dersiniz? Dişçi, kafe, market… hepsi eleman arıyor."]] },
   { baslik: "İlk Maaş", hedefler: [{ olay: "maas", yazi: "Bir işte mesai bitirin 💼" }], odul: 200,
-    bitis: [["melis", "İlk maaş kutlu olsun! 🎉"], ["arda", "Ben boş zamanlarımda gölde balık tutarım, Melis de bahçesiyle uğraşır. Siz de denemelisiniz!"]] },
+    bitis: [["arda", "Duyduk, artık çalışan bir çiftsiniz 😄 Ben boş zamanlarımda gölde balık tutarım, Emma da bahçesiyle uğraşır. Siz de denemelisiniz!"]] },
   { baslik: "Göl ve Toprak", hedefler: [{ olay: "balik", yazi: "Gölde bir balık tutun 🎣" }, { olay: "hasat", yazi: "Bahçenizden hasat yapın 🧺" }], odul: 250,
     bitis: [["arda", "Vay, balıkçı Rıza Amca bile sizi konuşuyor!"], ["melis", "Şehirdekiler sizi merak ediyor. Komşularla tanışın, biri yardım isterse geri çevirmeyin 💛"]] },
   { baslik: "Komşuluk", hedefler: [{ olay: "sohbet", n: 3, yazi: "Komşularla sohbet edin 💬" }, { olay: "yanGorev", yazi: "Birinin yan görevini tamamlayın ❗" }], odul: 300,
@@ -39,7 +39,7 @@ export const BOLUMLER = [
       ["melis", "Ama festivalin büyük feneri yıllar önce kaybolmuş. Herkes mağaranın derinlerinde olduğunu söylüyor."], ["arda", "Mağaranın girişi şehrin güneyinde. Dikkatli olun, içeride tuhaf yaratıklar varmış! Önce silah dükkanına uğrayın."]] },
   { baslik: "Kayıp Fener", hedefler: [{ olay: "magara", n: 5, yazi: "Mağaranın 5. katına inip eski feneri bulun 🏮" }], odul: 500,
     bitis: [["arda", "Bu… bu gerçekten o fener! İnanamıyorum!"], ["melis", "Festivali yeniden yapabiliriz! Ama biraz hazırlık lazım: fenerler, süsler… Herkes katkı yapıyor."]] },
-  { baslik: "Festival Hazırlığı", hedefler: [{ olay: "bagis", yazi: "Festival için 1000 ₺ bağışlayın (Melis ve Arda'ya dokunun)" }, { olay: "cicek", yazi: "Birbirinize çiçek verin 💐" }], odul: 300,
+  { baslik: "Festival Hazırlığı", hedefler: [{ olay: "bagis", yazi: "Festival için 1000 ₺ bağışlayın (Emma ve Lucas'a dokunun)" }, { olay: "cicek", yazi: "Birbirinize çiçek verin 💐" }], odul: 300,
     bitis: [["melis", "Her şey hazır! Festival bu gece parkta, çeşmenin başında 🏮"], ["arda", "Hava kararınca gelin, sizi bekliyoruz!"]] },
   { baslik: "Işık Festivali", hedefler: [{ olay: "festival", yazi: "Hava kararınca parktaki çeşmenin başına gelin 🏮🌙" }], odul: 1000, bitis: [] },
 ];
@@ -79,9 +79,25 @@ async function bolumBitir() {
   paraEkle(b.odul);
   ortakKaydet(); durumKaydet(); Ag.kayitGonder(Durum.kayit);
   efekt("tamam");
-  if (b.bitis.length) await diyalog(b.bitis);
   const yeni = BOLUMLER[h.bolum];
-  UI.bildirim(`📖 Bölüm tamam: ${b.baslik} +${b.odul} ₺${yeni ? ` · Sıradaki: ${yeni.baslik} (📋)` : ""}`);
+  // Rehberler yanımızda değilse uzaktan konuşmasınlar: yanlarına gidince anlatırlar
+  if (b.bitis.length && rehberYakin(sonSahne)) await diyalog(b.bitis);
+  else if (b.bitis.length) { Durum.kayit.bekleyenSohbet = b.bitis; durumKaydet(); }
+  const not = Durum.kayit.bekleyenSohbet ? ` · ${REHBERLER.melis.ad} ve ${REHBERLER.arda.ad} parkta sizi bekliyor 💬` : "";
+  UI.bildirim(`📖 Bölüm tamam: ${b.baslik} +${b.odul} ₺${yeni ? ` · Sıradaki: ${yeni.baslik} (📋)` : ""}${not}`);
+}
+
+// Rehber çift (parktaki sabit NPC'ler) birkaç kare yakınımızda mı?
+let sonSahne = null;
+function rehberYakin(sahne, kare = 6) {
+  if (!sahne || sahne.def?.ad !== "sehir" || !sahne.ben) return false;
+  return sahne.npcler.some((n) => n.rehber && Math.hypot(n.x - sahne.ben.x, n.y - sahne.ben.y) < kare * 16);
+}
+function bekleyenSohbet() {
+  const s = Durum.kayit.bekleyenSohbet;
+  if (!s) return null;
+  delete Durum.kayit.bekleyenSohbet; durumKaydet();
+  return diyalog(s);
 }
 
 // 📋 panelinin en üstüne
@@ -207,7 +223,7 @@ export async function girisSinematigi(sahne) {
   melis.yon = "sol"; arda.yon = "sol";
   await diyalog([
     ["melis", "Merhaba! Siz yeni taşınan çift olmalısınız. Hoş geldiniz! 👋"],
-    ["arda", "Ben Arda, bu da Melis. Belediye sizi karşılamamızı rica etti 😄"],
+    ["arda", "Ben Lucas, bu da Emma. Biz de birkaç yıl önce yurt dışından buraya taşındık; belediye sizi karşılamamızı rica etti 😄"],
     ["melis", "Eviniz hemen şurada, sol taraftaki kırmızı çatılı ev. Buyurun, anahtarınız 🔑"],
     ["arda", "Bir şeye ihtiyacınız olursa bizi parkta, çeşmenin yanında bulabilirsiniz!"],
     ["melis", "Hadi, önce evinize bir göz atın. Sonra görüşürüz! 😊"],
@@ -227,12 +243,13 @@ export async function girisSinematigi(sahne) {
   UI.bildirim("📖 Bölüm 1: Yeni Başlangıç · Evinize girin (hedefler 📋 panelinde)");
 }
 
-// ---------------- Parktaki Melis ve Arda ----------------
+// ---------------- Parktaki Emma ve Lucas (kodda melis/arda) ----------------
 export function rehberMenusu(sahne) {
+  if (Durum.kayit.bekleyenSohbet) return bekleyenSohbet();
   const h = hikaye();
   const arkadas = h.bolum >= 5;
   if (hikayeBitti()) {
-    return diyalog([["melis", Phaser.Utils.Array.GetRandom(["Festival gecesini hiç unutmayacağım 🏮", "Bu akşam bize yemeğe gelin, Arda makarna yapacak 🍝", "Siz bu şehrin en tatlı çiftisiniz 💕"])],
+    return diyalog([["melis", Phaser.Utils.Array.GetRandom(["Festival gecesini hiç unutmayacağım 🏮", "Bu akşam bize yemeğe gelin, Lucas makarna yapacak 🍝", "Siz bu şehrin en tatlı çiftisiniz 💕"])],
       ["arda", Phaser.Utils.Array.GetRandom(["Yarın gölde balık tutalım mı? 🎣", "Mağarada 10. kata indiniz mi? Ben 7'de kaçtım 😅", "Seneye festivali yine birlikte hazırlarız!"])]]);
   }
   const b = BOLUMLER[h.bolum];
@@ -245,15 +262,18 @@ export function rehberMenusu(sahne) {
       diyalog([["melis", "Çok teşekkürler! Bu parayla yüzlerce fener alırız 🏮"]]).then(() => hikayeOlay("bagis"));
     } });
   }
-  UI.menuAc(`Melis ve Arda · 📖 Bölüm ${h.bolum + 1}: ${b.baslik}`, s);
+  UI.menuAc(`${REHBERLER.melis.ad} ve ${REHBERLER.arda.ad} · 📖 Bölüm ${h.bolum + 1}: ${b.baslik}`, s);
 }
 
 // ---------------- FİNAL: Işık Festivali ----------------
 let festivalSayac = 0;
 export function hikayeGuncelle(sahne, dt) {
-  if (sahne.def.ad !== "sehir" || sahne.sinematik || hikayeBitti()) return;
+  sonSahne = sahne;
+  if (sahne.def.ad !== "sehir" || sahne.sinematik) return;
   if ((festivalSayac -= dt) > 0) return;
   festivalSayac = 1500;
+  if (Durum.kayit.bekleyenSohbet && rehberYakin(sahne, 3) && document.getElementById("diyalog")?.hidden !== false) { bekleyenSohbet(); return; }
+  if (hikayeBitti()) return;
   const h = hikaye();
   if (BOLUMLER[h.bolum].hedefler[0].olay !== "festival") return;
   const c = sahne.def.nesneler.cesme;

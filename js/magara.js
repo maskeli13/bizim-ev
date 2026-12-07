@@ -369,7 +369,7 @@ function sandikAc(sahne) {
   madenDusur(sahne, true);
   if (s.fener) {
     const h = OrtakDurum.veri.hikaye;
-    if (h && h.bolum === 5) diyalog([["ben", "Bu… eski bir fener! Üstünde \"Işık Festivali\" yazıyor 🏮"], ["partner", "Melis ve Arda'nın bahsettiği fener bu olmalı! Hemen götürelim!"]]).then(() => hikayeOlay("magara:5"));
+    if (h && h.bolum === 5) diyalog([["ben", "Bu… eski bir fener! Üstünde \"Işık Festivali\" yazıyor 🏮"], ["partner", "Emma ile Lucas'ın bahsettiği fener bu olmalı! Hemen götürelim!"]]).then(() => hikayeOlay("magara:5"));
     else UI.bildirim(`🏮 Eski bir fener ve +${para} ₺ buldun!`);
   } else UI.bildirim(`🎁 Sandıktan +${para} ₺ ve maden çıktı!`);
 }
