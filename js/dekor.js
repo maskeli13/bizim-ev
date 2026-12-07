@@ -240,7 +240,11 @@ function doluKareler(def, yer, haric) {
 }
 function yerleriCoz(c, p, def, dolu, n) {
   const sonuc = [];
-  for (const y of c.yerler) {
+  const YON = { sag: "sol", sol: "sag" };
+  // Döndürülmüş (aynalanmış) eşyada oturma yerleri de ters tarafa geçer
+  const cevir = (y) => (p.ayna ? { ...y, dx: c.w - 1 - y.dx, yon: YON[y.yon] || y.yon, poz: y.poz && [-y.poz[0], y.poz[1]], alt: y.alt?.map(cevir) } : y);
+  for (const y0 of c.yerler) {
+    const y = cevir(y0);
     const adaylar = [y, ...(y.alt || [])];
     const sec = adaylar.find((a) => durulabilir(def, dolu, p.s + a.dx, p.r + a.dy)) || y;
     const yer = { kare: [p.s + sec.dx, p.r + sec.dy], yon: sec.yon || y.yon };
@@ -256,12 +260,12 @@ export function nesneYap(p, def, dolu) {
   const h = c.h || 1;
   const x = (p.s + c.w / 2) * K + (c.ox || 0);
   const y = c.tur === "duvar" ? 42 + (c.oy || 0) : (p.r + h) * K + (c.oy || 0);
-  const n = { doku: c.doku, x, y, alan: !c.tur ? [p.s, p.r, c.w, h] : null, dekor: p.k };
+  const n = { doku: c.doku, x, y, alan: !c.tur ? [p.s, p.r, c.w, h] : null, dekor: p.k, ayna: !!p.ayna };
   if (c.tur === "duvar") n.derinlik = 1;
   else if (c.tur === "hali") n.derinlik = -6;
   else if (c.dz != null) n.derinlik = y + c.dz;
   if (c.ust) { n.ust = c.ust; n.ustDerinlik = y + c.ustDz; }
-  if (c.ekler) n.ekler = c.ekler.map((e) => ({ doku: e.doku, x: x + e.x, y: y + e.y, derinlik: y + e.dz, ayna: e.ayna }));
+  if (c.ekler) n.ekler = c.ekler.map((e) => ({ doku: e.doku, x: x + (p.ayna ? -e.x : e.x), y: y + e.y, derinlik: y + e.dz, ayna: p.ayna ? !e.ayna : e.ayna }));
   if (p.u === "somine") n.ates = p.k; // dokununca: ısın / söndür / yak
   if (c.eylem) {
     n.eylem = c.eylem;
@@ -423,6 +427,7 @@ export function evMenusu(sahne) {
   const depoListe = Object.entries(depo()).filter(([, n]) => n > 0);
   UI.menuAc("Evi düzenle 🛠️ · Eşyaları taşı, depodan koy, görünümü değiştir", [
     { yazi: "↔️ Eşya taşı", fn: () => duzenBaslat(sahne, "tasi") },
+    { yazi: "🔄 Eşya döndür", fn: () => duzenBaslat(sahne, "dondur") },
     { yazi: `📦 Depodan koy (${depoListe.reduce((t, [, n]) => t + n, 0)})`, fn: () => depoMenusu(sahne) },
     { yazi: "🧺 Eşyayı depoya kaldır", fn: () => duzenBaslat(sahne, "kaldir") },
     ...Object.entries(STILLER).map(([tur, st]) => ({ yazi: `${st.baslik.split(" ").pop()} ${st.baslik.replace(/\s*\S+$/, "")} değiştir`, fn: () => stilMenusu(sahne, tur) })),
@@ -486,7 +491,8 @@ function duzenBaslat(sahne, mod, u) {
   sahne._duzenAcik = true;
   sahne.ben.durdur();
   const d = sahne.duzen;
-  const metin = d.mod === "kaldir" ? "Depoya kaldırmak istediğin eşyaya dokun 🧺"
+  const metin = d.mod === "dondur" ? "Döndürmek istediğin eşyaya dokun 🔄 (her dokunuşta yön değişir)"
+    : d.mod === "kaldir" ? "Depoya kaldırmak istediğin eşyaya dokun 🧺"
     : d.mod === "koy" ? `${KATALOG[d.u].ad}: koymak istediğin yere dokun 📍`
       : d.secili ? `${KATALOG[d.secili.u].ad}: yeni yerine dokun 📍` : "Taşımak istediğin eşyaya dokun ↔️";
   duzenBandi(metin, sahne);
@@ -572,9 +578,16 @@ export function dekorDokunuldu(sahne, x, y) {
   if (!d) return false;
   const anahtar = evAnahtari(sahne.def);
   const kayit = dekorVerisi(anahtar);
-  if (d.mod === "kaldir" || (d.mod === "tasi" && !d.secili)) {
+  if (d.mod === "kaldir" || d.mod === "dondur" || (d.mod === "tasi" && !d.secili)) {
     const p = esyaBul(sahne, kayit, x, y);
     if (!p) { efekt("hata"); UI.bildirim("Orada eşya yok 🤔"); return true; }
+    if (d.mod === "dondur") {
+      p.ayna = !p.ayna;
+      if (!p.ayna) delete p.ayna;
+      kaydet();
+      efekt("pop");
+      return yenidenKur(sahne), true;
+    }
     if (d.mod === "kaldir") {
       kayit.yer = kayit.yer.filter((q) => q.k !== p.k);
       depo()[p.u] = (depo()[p.u] || 0) + 1;

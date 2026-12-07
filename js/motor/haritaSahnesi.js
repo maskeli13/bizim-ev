@@ -213,7 +213,7 @@ export class HaritaSahnesi extends Phaser.Scene {
     for (const [id, n] of Object.entries(this.def.nesneler)) {
       if (n.satilikTabelasi && evSahibiMi(n.satilikTabelasi)) continue; // ev alındıysa tabela kalkar
       if (n.sadeceSevgililerGunu && !sevgililerGunuMu()) continue;
-      const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y);
+      const sp = this.add.image(n.x, n.y, n.doku).setOrigin(0.5, 1).setDepth(n.derinlik ?? n.y).setFlipX(!!n.ayna);
       if (n.ayna) sp.setFlipX(true);
       this.nesneSpritelari[id] = sp;
       for (const e of n.ekler || []) this.add.image(e.x, e.y, e.doku).setOrigin(0.5, 1).setDepth(e.derinlik ?? e.y).setFlipX(!!e.ayna);
